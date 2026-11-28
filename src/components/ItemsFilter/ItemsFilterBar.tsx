@@ -1,4 +1,4 @@
-import { type FC, useId, useRef, useState } from 'react'
+import { type FC, memo, useId, useRef, useState } from 'react'
 import { MdFilterAlt, MdFilterAltOff } from 'react-icons/md'
 
 import { Button, IconButton, Popover, Tooltip } from '@mui/material'
@@ -193,4 +193,4 @@ const ItemsFilterBar: FC<ItemsFilterBarProps> = (props) => {
   )
 }
 
-export default ItemsFilterBar
+export default memo(ItemsFilterBar)

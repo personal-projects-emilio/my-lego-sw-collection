@@ -1,9 +1,8 @@
 import {
   type FC,
+  type MouseEvent,
   type PropsWithChildren,
   type ReactNode,
-  useEffect,
-  useRef,
   useState,
 } from 'react'
 
@@ -25,36 +24,26 @@ const OverflowTypography: FC<PropsWithChildren<OverflowTypographyProps>> = ({
   tooltipTitle,
   ...props
 }) => {
-  const textElementRef = useRef<HTMLSpanElement>(null)
-  const [showTooltip, setShowTooltip] = useState(false)
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false)
 
-  const compareSize = () => {
-    if (!textElementRef?.current) return
+  const typography = (
+    <Typography
+      {...props}
+      noWrap
+      onMouseEnter={({ currentTarget }: MouseEvent<HTMLElement>) =>
+        setIsTooltipOpen(currentTarget.scrollWidth > currentTarget.clientWidth)
+      }
+      onMouseLeave={() => setIsTooltipOpen(false)}
+    >
+      {children}
+    </Typography>
+  )
 
-    const compare =
-      textElementRef.current.scrollWidth > textElementRef.current.clientWidth
-    setShowTooltip(compare)
-  }
-
-  useEffect(() => {
-    compareSize()
-    window.addEventListener('resize', compareSize)
-    return () => window.removeEventListener('resize', compareSize)
-  }, [])
-
-  const typographyProps = {
-    ...props,
-    ref: textElementRef,
-    noWrap: true,
-  }
-
-  if (!showTooltip) {
-    return <Typography {...typographyProps}>{children}</Typography>
-  }
+  if (!isTooltipOpen) return typography
 
   return (
-    <Tooltip arrow title={tooltipTitle ?? children} {...tooltipProps}>
-      <Typography {...typographyProps}>{children}</Typography>
+    <Tooltip arrow open title={tooltipTitle ?? children} {...tooltipProps}>
+      {typography}
     </Tooltip>
   )
 }
