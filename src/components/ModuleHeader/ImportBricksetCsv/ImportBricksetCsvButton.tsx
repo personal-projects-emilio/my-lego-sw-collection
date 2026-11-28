@@ -175,10 +175,7 @@ const ImportBricksetCsvButton: FC = () => {
   return (
     <>
       <Tooltip title="Import Brickset CSV">
-        <IconButton
-          aria-label="Import Brickset CSV"
-          onClick={() => setOpen(true)}
-        >
+        <IconButton onClick={() => setOpen(true)}>
           <MdUpload />
         </IconButton>
       </Tooltip>

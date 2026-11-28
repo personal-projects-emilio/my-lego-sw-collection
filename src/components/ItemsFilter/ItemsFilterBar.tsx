@@ -1,4 +1,4 @@
-import { type FC, memo, useId, useRef, useState } from 'react'
+import { type FC, useId, useRef, useState } from 'react'
 import { MdFilterAlt, MdFilterAltOff } from 'react-icons/md'
 
 import { Button, IconButton, Popover, Tooltip } from '@mui/material'
@@ -144,7 +144,6 @@ const ItemsFilterBar: FC<ItemsFilterBarProps> = (props) => {
       {activeFields.length > 0 && (
         <Tooltip title="Clear all filters">
           <IconButton
-            aria-label="Clear all filters"
             onClick={() =>
               onChange({
                 ...filter,
@@ -183,14 +182,15 @@ const ItemsFilterBar: FC<ItemsFilterBarProps> = (props) => {
           </div>
         )}
       </Popover>
-      <FilterDrawer
-        {...props}
-        id={drawerId}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-      />
+      {isDrawerOpen && (
+        <FilterDrawer
+          {...props}
+          id={drawerId}
+          onClose={() => setIsDrawerOpen(false)}
+        />
+      )}
     </div>
   )
 }
 
-export default memo(ItemsFilterBar)
+export default ItemsFilterBar

@@ -125,12 +125,12 @@ const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
             Add root
           </Button>
           <Tooltip title="Expand all">
-            <IconButton aria-label="Expand all" onClick={tree.expandAll}>
+            <IconButton onClick={tree.expandAll}>
               <MdUnfoldMore />
             </IconButton>
           </Tooltip>
           <Tooltip title="Collapse all">
-            <IconButton aria-label="Collapse all" onClick={tree.collapseAll}>
+            <IconButton onClick={tree.collapseAll}>
               <MdUnfoldLess />
             </IconButton>
           </Tooltip>
@@ -144,22 +144,14 @@ const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
               {error}
             </Alert>
           )}
-          <Tooltip
-            title={
-              lastDescription ? `Undo: ${lastDescription}` : 'Nothing to undo'
-            }
+          <Button
+            disabled={!lastDescription}
+            loading={isPending}
+            onClick={undo}
+            startIcon={<MdUndo />}
           >
-            <span>
-              <Button
-                disabled={!lastDescription}
-                loading={isPending}
-                onClick={undo}
-                startIcon={<MdUndo />}
-              >
-                Undo
-              </Button>
-            </span>
-          </Tooltip>
+            Undo
+          </Button>
           {lastDescription && (
             <Typography
               className={classes.label}

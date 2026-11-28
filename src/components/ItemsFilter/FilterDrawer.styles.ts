@@ -16,6 +16,6 @@ export default makeStyles({ name: 'FilterDrawer' })((theme) => ({
     color: theme.palette.text.secondary,
     marginLeft: theme.spacing(0.5),
     pointerEvents: 'auto',
-    verticalAlign: 'text-bottom',
+    verticalAlign: '-0.125em',
   },
 }))

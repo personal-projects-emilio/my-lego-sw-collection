@@ -23,7 +23,6 @@ import type { ItemsFilterBarProps } from './ItemsFilterBar'
 
 type FilterDrawerProps = Omit<ItemsFilterBarProps, 'request'> & {
   id: string
-  isOpen: boolean
   onClose: () => void
 }
 
@@ -31,7 +30,6 @@ const FilterDrawer: FC<FilterDrawerProps> = ({
   fields,
   filter,
   id,
-  isOpen,
   mapFieldsToOptions,
   onChange,
   onClose,
@@ -58,7 +56,6 @@ const FilterDrawer: FC<FilterDrawerProps> = ({
       }
       defaultWidth={360}
       id={id}
-      isOpen={isOpen}
       minWidth={280}
       onClose={onClose}
       storageKey="filtersDrawerWidth"
@@ -95,7 +92,6 @@ const FilterDrawer: FC<FilterDrawerProps> = ({
                         {label}
                         <Tooltip title="Not applied on this page">
                           <MdInfoOutline
-                            aria-label="Not applied on this page"
                             className={classes.notApplied}
                             role="img"
                           />

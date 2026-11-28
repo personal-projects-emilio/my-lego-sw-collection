@@ -62,7 +62,7 @@ const ColumnChooserDrawer = <TData,>({
       onClose={onClose}
       storageKey="columnChooserWidth"
       subheader={
-        <search className={classes.search}>
+        <div className={classes.toolbar}>
           <Checkbox
             checked={showAll === 'checked'}
             indeterminate={showAll === 'indeterminate'}
@@ -82,12 +82,14 @@ const ColumnChooserDrawer = <TData,>({
               },
             }}
           />
-          <SearchField
-            label="Search columns"
-            onChange={setSearch}
-            value={search}
-          />
-        </search>
+          <search className={classes.search}>
+            <SearchField
+              label="Search columns"
+              onChange={setSearch}
+              value={search}
+            />
+          </search>
+        </div>
       }
       title="Columns"
     >

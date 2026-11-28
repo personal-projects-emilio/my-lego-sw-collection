@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { saveFilter, useFilterQuery } from 'api/filter'
+import { useQueryClient } from '@tanstack/react-query'
+import { getFilterQueryKey, saveFilter, useFilterQuery } from 'api/filter'
 import debounce from 'lodash/debounce'
 import { useAuth } from 'providers/AuthProvider'
 import type { FilterSearch } from 'types/itemsFilter'
@@ -16,7 +17,8 @@ const useFilterSync = ({
   setFilterSearch: (search: FilterSearch) => void
 }) => {
   const { idToken, userId } = useAuth()
-  const { data: saved, isSuccess } = useFilterQuery()
+  const queryClient = useQueryClient()
+  const { isSuccess } = useFilterQuery()
   const restoredUserId = useRef<string>(undefined)
   const lastSaved = useRef<string>(undefined)
   const [debouncedSave] = useState(() =>
@@ -33,6 +35,9 @@ const useFilterSync = ({
     if (!isSuccess || !userId || !idToken) return
     if (restoredUserId.current !== userId) {
       restoredUserId.current = userId
+      const saved = queryClient.getQueryData<FilterSearch | null>(
+        getFilterQueryKey(userId)
+      )
       lastSaved.current = JSON.stringify(pickFilterSearch(saved ?? {}))
       if (saved && !hasFilterSearch(filterSearch)) {
         setFilterSearch(saved)
@@ -48,7 +53,7 @@ const useFilterSync = ({
     filterSearch,
     idToken,
     isSuccess,
-    saved,
+    queryClient,
     setFilterSearch,
     userId,
   ])

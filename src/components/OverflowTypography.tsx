@@ -24,26 +24,25 @@ const OverflowTypography: FC<PropsWithChildren<OverflowTypographyProps>> = ({
   tooltipTitle,
   ...props
 }) => {
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false)
-
-  const typography = (
-    <Typography
-      {...props}
-      noWrap
-      onMouseEnter={({ currentTarget }: MouseEvent<HTMLElement>) =>
-        setIsTooltipOpen(currentTarget.scrollWidth > currentTarget.clientWidth)
-      }
-      onMouseLeave={() => setIsTooltipOpen(false)}
-    >
-      {children}
-    </Typography>
-  )
-
-  if (!isTooltipOpen) return typography
+  const [isOverflowing, setIsOverflowing] = useState(false)
 
   return (
-    <Tooltip arrow open title={tooltipTitle ?? children} {...tooltipProps}>
-      {typography}
+    <Tooltip
+      arrow
+      title={isOverflowing ? (tooltipTitle ?? children) : ''}
+      {...tooltipProps}
+    >
+      <Typography
+        {...props}
+        noWrap
+        onMouseEnter={({ currentTarget }: MouseEvent<HTMLElement>) =>
+          setIsOverflowing(
+            currentTarget.scrollWidth > currentTarget.clientWidth
+          )
+        }
+      >
+        {children}
+      </Typography>
     </Tooltip>
   )
 }

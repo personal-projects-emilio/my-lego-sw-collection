@@ -3,10 +3,14 @@ import { makeStyles } from 'tss-react/mui'
 import { gridColors } from '../table/gridColors'
 
 export default makeStyles({ name: 'ColumnChooser' })((theme) => ({
-  search: {
+  toolbar: {
     alignItems: 'center',
     display: 'flex',
     marginLeft: theme.spacing(-1.5),
+  },
+  search: {
+    display: 'flex',
+    flex: 1,
     '& .MuiTextField-root': {
       flex: 1,
     },

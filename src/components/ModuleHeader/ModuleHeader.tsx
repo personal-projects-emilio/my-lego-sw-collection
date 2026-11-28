@@ -39,12 +39,7 @@ const ModuleHeader: FC<PropsWithChildren<ModuleHeaderProps>> = ({
         <ImportBricksetCsvButton />
       </DisplayIfAuthenticated>
       <Tooltip title={addLabel}>
-        <IconButton
-          aria-label={addLabel}
-          color="primary"
-          component={Link}
-          to={addTo}
-        >
+        <IconButton color="primary" component={Link} to={addTo}>
           <MdAdd />
         </IconButton>
       </Tooltip>

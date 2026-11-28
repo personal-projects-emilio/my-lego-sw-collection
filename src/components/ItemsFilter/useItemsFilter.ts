@@ -68,7 +68,7 @@ const useItemsFilter = <Item>({
 
   const fields = useMemo(() => getConfigFields(config), [config])
   const { q, ...fieldsSearch } = filterSearch
-  const fieldsSearchKey = useDeferredValue(JSON.stringify(fieldsSearch))
+  const fieldsSearchKey = JSON.stringify(fieldsSearch)
   const quickFilterText = useDeferredValue(q === undefined ? '' : String(q))
   const appliedFilter = useMemo(
     () => getAppliedFilter(parseFilterSearch(JSON.parse(fieldsSearchKey))),
