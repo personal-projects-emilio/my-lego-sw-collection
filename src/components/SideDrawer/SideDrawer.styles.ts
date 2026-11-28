@@ -36,12 +36,35 @@ export default makeStyles({ name: 'SideDrawer' })((theme) => ({
     },
   },
   header: {
-    alignItems: 'center',
-    display: 'flex',
+    borderBottom: `1px solid ${theme.palette.divider}`,
+    display: 'grid',
     gap: theme.spacing(1),
     padding: theme.spacing(1, 1, 1, 2),
   },
+  titleRow: {
+    alignItems: 'center',
+    display: 'flex',
+    gap: theme.spacing(1),
+  },
   title: {
     flex: 1,
+  },
+  content: {
+    flex: 1,
+    minHeight: 0,
+    overflowX: 'hidden',
+    overflowY: 'auto',
+    padding: theme.spacing(1),
+  },
+  footer: {
+    alignItems: 'center',
+    borderTop: `1px solid ${theme.palette.divider}`,
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1, 2),
+    '& > .MuiAlert-root': {
+      flexBasis: '100%',
+    },
   },
 }))

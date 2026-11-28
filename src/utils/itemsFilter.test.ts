@@ -49,7 +49,7 @@ const items: Item[] = [
   },
 ]
 
-const config: ItemsFilterConfig<Item> = {
+const config = {
   getBooleanValues: { owned: ({ owned }) => owned },
   getListValues: {
     minifigId: ({ minifigs }) =>
@@ -58,8 +58,7 @@ const config: ItemsFilterConfig<Item> = {
     subtheme: ({ subtheme }) => [{ label: subtheme, value: subtheme }],
     tags: ({ tags }) => tags.map((value) => ({ label: value, value })),
   },
-  mapColumnIdsToFields: {},
-}
+} satisfies ItemsFilterConfig<Item>
 
 test.for([
   { search: {}, passing: ['75192', '75313', '75257'] },
@@ -94,7 +93,6 @@ test.for([
   { search: { q: 75192 }, expected: { q: 75192 } },
   { search: { setId: '1,2' }, expected: { setId: '1,2' } },
   { search: { owned: false }, expected: { owned: false } },
-  { search: { owned: 'true' }, expected: { owned: true } },
   { search: { character: 'Han Solo' }, expected: { character: 'Han Solo' } },
   {
     search: { character: 'Clone Trooper%2C 501st,100%25 Yoda' },

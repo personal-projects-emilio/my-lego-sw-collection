@@ -39,7 +39,7 @@ import ReportSection from './ReportSection'
 import SetsGrid from './SetsGrid'
 import UpdatesGrid from './UpdatesGrid'
 
-const ImportBricksetCsv: FC = () => {
+const ImportBricksetCsvButton: FC = () => {
   const { classes } = useImportBricksetCsvStyles()
   const [open, setOpen] = useState(false)
   const [fileName, setFileName] = useState<string>()
@@ -290,4 +290,4 @@ const ImportBricksetCsv: FC = () => {
   )
 }
 
-export default ImportBricksetCsv
+export default ImportBricksetCsvButton

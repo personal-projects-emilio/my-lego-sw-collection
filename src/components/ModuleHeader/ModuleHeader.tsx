@@ -6,7 +6,7 @@ import { Link, type LinkProps } from '@tanstack/react-router'
 import DisplayIfAuthenticated from 'components/DisplayIfAuthenticated'
 import { makeStyles } from 'tss-react/mui'
 
-import ImportBricksetCsv from './ImportBricksetCsv'
+import ImportBricksetCsvButton from './ImportBricksetCsv'
 
 type ModuleHeaderProps = {
   addLabel: string
@@ -36,7 +36,7 @@ const ModuleHeader: FC<PropsWithChildren<ModuleHeaderProps>> = ({
     <header className={classes.header}>
       {children}
       <DisplayIfAuthenticated>
-        <ImportBricksetCsv />
+        <ImportBricksetCsvButton />
       </DisplayIfAuthenticated>
       <Tooltip title={addLabel}>
         <IconButton

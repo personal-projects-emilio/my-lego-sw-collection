@@ -64,55 +64,53 @@ const FilterDrawer: FC<FilterDrawerProps> = ({
       storageKey="filtersDrawerWidth"
       title="Filters"
     >
-      <div className={classes.body}>
-        {filterCategories.map(({ category, title }) => {
-          const definitions = filterFieldDefinitions.filter(
-            (definition) => definition.category === category
-          )
-          return (
-            <Accordion
-              key={category}
-              className={classes.accordion}
-              defaultExpanded
-              disableGutters
-              elevation={0}
-              square
-            >
-              <AccordionSummary expandIcon={<MdExpandMore />}>
-                <Typography variant="subtitle2">{title}</Typography>
-              </AccordionSummary>
-              <AccordionDetails className={classes.group}>
-                {definitions.map(({ field, label }) => (
-                  <FilterFieldEditor
-                    key={field}
-                    field={field}
-                    filter={filter}
-                    id={`${id}-${field}`}
-                    label={
-                      fields.includes(field) ? (
-                        label
-                      ) : (
-                        <>
-                          {label}
-                          <Tooltip title="Not applied on this page">
-                            <MdInfoOutline
-                              aria-label="Not applied on this page"
-                              className={classes.notApplied}
-                              role="img"
-                            />
-                          </Tooltip>
-                        </>
-                      )
-                    }
-                    onChange={onChange}
-                    mapFieldsToOptions={mapFieldsToOptions}
-                  />
-                ))}
-              </AccordionDetails>
-            </Accordion>
-          )
-        })}
-      </div>
+      {filterCategories.map(({ category, title }) => {
+        const definitions = filterFieldDefinitions.filter(
+          (definition) => definition.category === category
+        )
+        return (
+          <Accordion
+            key={category}
+            className={classes.accordion}
+            defaultExpanded
+            disableGutters
+            elevation={0}
+            square
+          >
+            <AccordionSummary expandIcon={<MdExpandMore />}>
+              <Typography variant="subtitle2">{title}</Typography>
+            </AccordionSummary>
+            <AccordionDetails className={classes.group}>
+              {definitions.map(({ field, label }) => (
+                <FilterFieldEditor
+                  key={field}
+                  field={field}
+                  filter={filter}
+                  id={`${id}-${field}`}
+                  label={
+                    fields.includes(field) ? (
+                      label
+                    ) : (
+                      <>
+                        {label}
+                        <Tooltip title="Not applied on this page">
+                          <MdInfoOutline
+                            aria-label="Not applied on this page"
+                            className={classes.notApplied}
+                            role="img"
+                          />
+                        </Tooltip>
+                      </>
+                    )
+                  }
+                  onChange={onChange}
+                  mapFieldsToOptions={mapFieldsToOptions}
+                />
+              ))}
+            </AccordionDetails>
+          </Accordion>
+        )
+      })}
     </SideDrawer>
   )
 }

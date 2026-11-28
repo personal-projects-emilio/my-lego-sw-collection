@@ -9,6 +9,7 @@ import useSideDrawerStyles from './SideDrawer.styles'
 type SideDrawerProps = PropsWithChildren<{
   actions?: ReactNode
   defaultWidth: number
+  footer?: ReactNode
   id?: string
   isCloseDisabled?: boolean
   isDocked?: boolean
@@ -17,13 +18,15 @@ type SideDrawerProps = PropsWithChildren<{
   minWidth: number
   onClose: () => void
   storageKey: string
-  title: ReactNode
+  subheader?: ReactNode
+  title: string
 }>
 
 const SideDrawer: FC<SideDrawerProps> = ({
   actions,
   children,
   defaultWidth,
+  footer,
   id,
   isCloseDisabled,
   isDocked,
@@ -32,6 +35,7 @@ const SideDrawer: FC<SideDrawerProps> = ({
   minWidth,
   onClose,
   storageKey,
+  subheader,
   title,
 }) => {
   const { classes } = useSideDrawerStyles()
@@ -49,25 +53,29 @@ const SideDrawer: FC<SideDrawerProps> = ({
   const frame = (
     <>
       <div className={classes.resizeHandle} {...handleProps} />
-      <div className={classes.header}>
-        <Typography
-          className={classes.title}
-          component="h2"
-          id={titleId}
-          variant="h6"
-        >
-          {title}
-        </Typography>
-        {actions}
-        <IconButton
-          aria-label="Close"
-          disabled={isCloseDisabled}
-          onClick={close}
-        >
-          <MdClose />
-        </IconButton>
-      </div>
-      {children}
+      <header className={classes.header}>
+        <div className={classes.titleRow}>
+          <Typography
+            className={classes.title}
+            component="h2"
+            id={titleId}
+            variant="h6"
+          >
+            {title}
+          </Typography>
+          {actions}
+          <IconButton
+            aria-label="Close"
+            disabled={isCloseDisabled}
+            onClick={close}
+          >
+            <MdClose />
+          </IconButton>
+        </div>
+        {subheader}
+      </header>
+      <div className={classes.content}>{children}</div>
+      {footer && <footer className={classes.footer}>{footer}</footer>}
     </>
   )
 

@@ -72,43 +72,41 @@ const ColumnChooserList = <TData,>({
       onDragEnd={onDragEnd}
       sensors={sensors}
     >
-      <div className={classes.groups}>
-        {groupLabels.map(({ group, label }) => {
-          const items = groups[group].filter(({ headerName }) =>
-            headerName.toLowerCase().includes(query)
-          )
-          if (!items.length) return null
-          return (
-            <section key={group} aria-labelledby={`${headingId}-${group}`}>
-              <Typography
-                className={classes.subheader}
-                component="h3"
-                id={`${headingId}-${group}`}
-                variant="overline"
-              >
-                {label}
-              </Typography>
-              <SortableContext
-                items={items.map(({ colId }) => colId)}
-                strategy={verticalListSortingStrategy}
-              >
-                <ul className={classes.list}>
-                  {items.map((column) => (
-                    <ColumnChooserRow
-                      key={column.colId}
-                      column={column}
-                      isDragDisabled={!!query}
-                      onToggle={(visible) =>
-                        api.setColumnsVisible([column.colId], visible)
-                      }
-                    />
-                  ))}
-                </ul>
-              </SortableContext>
-            </section>
-          )
-        })}
-      </div>
+      {groupLabels.map(({ group, label }) => {
+        const items = groups[group].filter(({ headerName }) =>
+          headerName.toLowerCase().includes(query)
+        )
+        if (!items.length) return null
+        return (
+          <section key={group} aria-labelledby={`${headingId}-${group}`}>
+            <Typography
+              className={classes.subheader}
+              component="h3"
+              id={`${headingId}-${group}`}
+              variant="overline"
+            >
+              {label}
+            </Typography>
+            <SortableContext
+              items={items.map(({ colId }) => colId)}
+              strategy={verticalListSortingStrategy}
+            >
+              <ul className={classes.list}>
+                {items.map((column) => (
+                  <ColumnChooserRow
+                    key={column.colId}
+                    column={column}
+                    isDragDisabled={!!query}
+                    onToggle={(visible) =>
+                      api.setColumnsVisible([column.colId], visible)
+                    }
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </section>
+        )
+      })}
     </DndContext>
   )
 }

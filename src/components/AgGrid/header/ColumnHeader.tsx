@@ -9,6 +9,7 @@ import {
 import { IconButton } from '@mui/material'
 import type { CustomHeaderProps } from 'ag-grid-react'
 import { Menu, type MenuAnchor } from 'components/Menu'
+import { getColumnFilterField } from 'utils/itemsFilter'
 
 import { useColumnLayoutActions } from '../table/columnLayoutContext'
 import useColumnHeaderStyles from './ColumnHeader.styles'
@@ -32,13 +33,18 @@ const ColumnHeader: FC<CustomHeaderProps & ColumnHeaderParams> = ({
 }) => {
   const { classes } = useColumnHeaderStyles()
   const actions = useColumnLayoutActions()
-  const columnId = column.getColId()
   const filterActions = actions?.filter
-  const openFilter = filterActions?.isColumnFilterable(columnId)
-    ? () =>
-        filterActions.openColumnFilter({ anchorElement: eGridHeader, columnId })
-    : undefined
-  const isFiltered = !!filterActions?.isColumnFiltered(columnId)
+  const filterField = getColumnFilterField(column.getColDef())
+  const openFilter =
+    filterField && filterActions?.fields.includes(filterField)
+      ? () =>
+          filterActions.openFieldFilter({
+            anchorElement: eGridHeader,
+            field: filterField,
+          })
+      : undefined
+  const isFiltered =
+    !!filterField && !!filterActions?.isFieldFiltered(filterField)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [anchor, setAnchor] = useState<MenuAnchor>()
   const { direction, position } = useColumnSort({ api, column })

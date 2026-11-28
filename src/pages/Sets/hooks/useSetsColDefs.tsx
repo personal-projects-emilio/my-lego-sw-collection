@@ -9,6 +9,7 @@ import type {
 import { useAgGridStyles } from 'components/AgGrid'
 import {
   buildActionsColDef,
+  buildFilterContext,
   buildTagsColDef,
   buildTimelineColDef,
   buildTotalContext,
@@ -58,7 +59,10 @@ const useSetsColDefs = () => {
           initialPinned: 'left',
           cellDataType: 'text',
           comparator: compareIds,
-          context: buildTotalContext({ aggregation: 'count' }),
+          context: {
+            ...buildTotalContext({ aggregation: 'count' }),
+            ...buildFilterContext('setId'),
+          },
           cellClass: [agGridClasses.flexAlignCenter, agGridClasses.gap1],
           cellRenderer: ItemIdCellRenderer,
           cellRendererParams: {
@@ -76,6 +80,7 @@ const useSetsColDefs = () => {
           minWidth: 120,
         },
         {
+          context: buildFilterContext('subtheme'),
           field: 'subtheme',
           headerName: 'Subtheme',
           cellRenderer: OverflowTypographyCellRenderer,
@@ -99,6 +104,7 @@ const useSetsColDefs = () => {
         },
         {
           colId: 'retired',
+          context: buildFilterContext('retired'),
           headerName: 'Retired',
           cellDataType: 'boolean',
           valueGetter: ({ data }) => (data ? isSetRetired(data) : false),
@@ -114,12 +120,15 @@ const useSetsColDefs = () => {
         {
           field: 'content.minifigs',
           headerName: 'Minifigs',
-          context: buildTotalContext<CollectionSet>({
-            aggregation: 'sum',
-            getValue: ({ content }) =>
-              sumBy(content.minifigs ?? [], 'quantity'),
-            formatValue: formatFrNumber,
-          }),
+          context: {
+            ...buildTotalContext<CollectionSet>({
+              aggregation: 'sum',
+              getValue: ({ content }) =>
+                sumBy(content.minifigs ?? [], 'quantity'),
+              formatValue: formatFrNumber,
+            }),
+            ...buildFilterContext('minifigId'),
+          },
           valueFormatter: ({
             value,
           }: ValueFormatterParams<
@@ -190,7 +199,10 @@ const useSetsColDefs = () => {
           ...numberColDef,
           field: 'ownedQuantity',
           headerName: 'Owned Quantity',
-          context: buildTotalContext({ aggregation: 'sum' }),
+          context: {
+            ...buildTotalContext({ aggregation: 'sum' }),
+            ...buildFilterContext('owned'),
+          },
           width: 100,
         },
         {

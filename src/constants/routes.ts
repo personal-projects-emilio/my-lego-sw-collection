@@ -1,18 +1,20 @@
 import { boolean, number, object, string, union } from 'zod'
 
-const filterParam = union([string(), number(), boolean()]).optional()
+const textParam = union([string(), number()]).optional().catch(undefined)
+
+const booleanParam = boolean().optional().catch(undefined)
 
 export const filterSearchSchema = object({
-  character: filterParam,
-  minifigId: filterParam,
-  off: filterParam,
-  owned: filterParam,
-  q: filterParam,
-  retired: filterParam,
-  setId: filterParam,
-  subtheme: filterParam,
-  tags: filterParam,
-  timeline: filterParam,
+  character: textParam,
+  minifigId: textParam,
+  off: textParam,
+  owned: booleanParam,
+  q: textParam,
+  retired: booleanParam,
+  setId: textParam,
+  subtheme: textParam,
+  tags: textParam,
+  timeline: textParam,
 })
 
 export const addMinifigSearchSchema = object({

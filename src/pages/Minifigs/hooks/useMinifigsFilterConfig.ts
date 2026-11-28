@@ -4,9 +4,9 @@ import { useCollection } from 'hooks'
 import type { FilterOption, ItemsFilterConfig } from 'types/itemsFilter'
 import type { CollectionMinifig } from 'types/minifigs'
 import {
-  toFilterOptions,
-  toMinifigIdOption,
+  minifigListGetters,
   toSetIdOption,
+  vocabularyListGetters,
 } from 'utils/itemsFilter'
 
 const useMinifigsFilterConfig = (): ItemsFilterConfig<CollectionMinifig> => {
@@ -24,18 +24,9 @@ const useMinifigsFilterConfig = (): ItemsFilterConfig<CollectionMinifig> => {
     return {
       getBooleanValues: { owned: ({ owned }) => owned.total > 0 },
       getListValues: {
-        characterName: ({ characterName }) => toFilterOptions([characterName]),
-        minifigId: (minifig) => [toMinifigIdOption(minifig)],
+        ...minifigListGetters,
+        ...vocabularyListGetters,
         setId: ({ id }) => mapMinifigIdsToSets.get(id) ?? [],
-        tags: ({ effectiveTags }) => toFilterOptions(effectiveTags),
-        timeline: ({ effectiveTimeline }) => toFilterOptions(effectiveTimeline),
-      },
-      mapColumnIdsToFields: {
-        characterName: 'characterName',
-        id: 'minifigId',
-        owned: 'owned',
-        tags: 'tags',
-        timeline: 'timeline',
       },
     }
   }, [setsList])

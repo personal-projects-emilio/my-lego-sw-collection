@@ -2,6 +2,7 @@ import type { ColDef } from 'ag-grid-community'
 import type { TimelineId, TimelineItem } from 'types/timeline'
 import type { Timeline } from 'utils/timeline'
 
+import { buildFilterContext } from './buildFilterContext'
 import TimelineCellRenderer from './TimelineCellRenderer'
 
 export const buildTimelineColDef = <TData extends TimelineItem>(
@@ -25,6 +26,7 @@ export const buildTimelineColDef = <TData extends TimelineItem>(
   return {
     cellRenderer: TimelineCellRenderer,
     colId: 'timeline',
+    context: buildFilterContext('timeline'),
     comparator: (a, b) => {
       const left = getRank(a)
       const right = getRank(b)

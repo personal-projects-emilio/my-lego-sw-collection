@@ -3,13 +3,9 @@ import type { ResaleSet } from 'types/resale'
 import { toSetIdOption } from 'utils/itemsFilter'
 import { isSetRetired } from 'utils/lego'
 
-export const resaleSetsFilterConfig: ItemsFilterConfig<ResaleSet> = {
+export const resaleSetsFilterConfig = {
   getBooleanValues: { retired: (resaleSet) => isSetRetired(resaleSet) },
   getListValues: {
     setId: (resaleSet) => [toSetIdOption(resaleSet)],
   },
-  mapColumnIdsToFields: {
-    id: 'setId',
-    retired: 'retired',
-  },
-}
+} satisfies ItemsFilterConfig<ResaleSet>

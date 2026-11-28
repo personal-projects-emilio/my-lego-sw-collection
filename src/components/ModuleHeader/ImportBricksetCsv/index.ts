@@ -1,1 +1,1 @@
-export { default } from './ImportBricksetCsv'
+export { default } from './ImportBricksetCsvButton'

@@ -4,6 +4,7 @@ import { PiLegoSmiley } from 'react-icons/pi'
 import type { ColDef, ValueSetterParams } from 'ag-grid-community'
 import { useAgGridStyles } from 'components/AgGrid'
 import {
+  buildFilterContext,
   buildTotalContext,
   ExternalLinksCellRenderer,
   type ExternalLinksCellRenderProps,
@@ -57,7 +58,10 @@ const useLooseMinifigsColDefs = () => {
           icon: <PiLegoSmiley />,
           variant: 'minifig',
         } satisfies ItemIdCellRenderProps,
-        context: buildTotalContext({ aggregation: 'count' }),
+        context: {
+          ...buildTotalContext({ aggregation: 'count' }),
+          ...buildFilterContext('minifigId'),
+        },
         field: 'id',
         headerName: 'Id',
         initialPinned: 'left',

@@ -22,7 +22,7 @@ type UpdateRow = {
 const formatValue = (value: unknown) =>
   value === null || value === undefined || value === '' ? '—' : String(value)
 
-const columnDefs: ColDef<UpdateRow>[] = [
+const columnDefs = [
   { field: 'id', headerName: 'Set', flex: 1, minWidth: 80 },
   { field: 'name', headerName: 'Name', flex: 2, minWidth: 120 },
   { field: 'field', headerName: 'Field', flex: 2, minWidth: 160 },
@@ -53,12 +53,12 @@ const columnDefs: ColDef<UpdateRow>[] = [
     flex: 1,
     minWidth: 80,
   },
-]
+] satisfies ColDef<UpdateRow>[]
 
-const rowSelection: RowSelectionOptions<UpdateRow> = {
+const rowSelection = {
   mode: 'multiRow',
   selectAll: 'filtered',
-}
+} satisfies RowSelectionOptions<UpdateRow>
 
 type UpdatesGridProps = {
   updates: BricksetReport['updates']

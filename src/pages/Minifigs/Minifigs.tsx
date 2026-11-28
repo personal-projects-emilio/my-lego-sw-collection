@@ -1,4 +1,4 @@
-import { type FC, useMemo } from 'react'
+import type { FC } from 'react'
 
 import { Skeleton } from '@mui/material'
 import { Outlet } from '@tanstack/react-router'
@@ -14,7 +14,6 @@ const Minifigs: FC = () => {
   const { minifigsList, isLoading } = useCollection()
   const minifigsColumnDefs = useMinifigsColDefs()
   const minifigsFilterConfig = useMinifigsFilterConfig()
-  const rows = useMemo(() => structuredClone(minifigsList), [minifigsList])
   const itemsFilter = useItemsFilter({
     config: minifigsFilterConfig,
     items: minifigsList,
@@ -34,7 +33,7 @@ const Minifigs: FC = () => {
         defaultColDef={defaultMinifigsColumnDefs}
         getRowId={({ data }) => data.id}
         {...itemsFilter.gridProps}
-        rowData={rows}
+        rowData={minifigsList}
       />
       <Outlet />
     </>

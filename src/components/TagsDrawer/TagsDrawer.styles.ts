@@ -5,15 +5,10 @@ import { indent } from './tagTree'
 export default makeStyles<void, 'addButton'>({
   name: 'TagsDrawer',
 })((theme, _params, classes) => ({
-  alert: {
-    margin: theme.spacing(0, 2, 1),
-  },
   list: {
-    flex: 1,
     listStyle: 'none',
     margin: 0,
-    overflowY: 'auto',
-    padding: theme.spacing(0, 1, 2),
+    padding: 0,
   },
   row: {
     alignItems: 'center',
@@ -65,13 +60,6 @@ export default makeStyles<void, 'addButton'>({
     '&[data-refused]': {
       color: theme.palette.error.main,
     },
-  },
-  footer: {
-    alignItems: 'center',
-    borderTop: `1px solid ${theme.palette.divider}`,
-    display: 'flex',
-    gap: theme.spacing(1),
-    padding: theme.spacing(1, 2),
   },
   handle: {
     alignItems: 'center',

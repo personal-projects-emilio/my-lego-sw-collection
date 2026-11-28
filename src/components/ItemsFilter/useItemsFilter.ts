@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { IRowNode } from 'ag-grid-community'
+import { useCollectionOptions } from 'hooks'
 import type {
   ColumnFilterActions,
   FilterOption,
@@ -9,6 +10,7 @@ import type {
   FilterSearch,
   ItemsFilter,
   ItemsFilterConfig,
+  ListFilterField,
 } from 'types/itemsFilter'
 import {
   doesItemPass,
@@ -26,8 +28,7 @@ import {
   toFilterSearch,
 } from 'utils/itemsFilter'
 
-import useCollectionFilterOptions from './useCollectionFilterOptions'
-import useSavedFilterSync from './useSavedFilterSync'
+import useFilterSync from './useFilterSync'
 
 const noItems: never[] = []
 
@@ -63,18 +64,21 @@ const useItemsFilter = <Item>({
     [setFilterSearch]
   )
 
-  useSavedFilterSync({ filterSearch, setFilterSearch })
+  useFilterSync({ filterSearch, setFilterSearch })
 
   const fields = useMemo(() => getConfigFields(config), [config])
-  const deferredFilter = useDeferredValue(filter)
+  const { q, ...fieldsSearch } = filterSearch
+  const fieldsSearchKey = useDeferredValue(JSON.stringify(fieldsSearch))
+  const quickFilterText = useDeferredValue(q === undefined ? '' : String(q))
   const appliedFilter = useMemo(
-    () => getAppliedFilter(deferredFilter),
-    [deferredFilter]
+    () => getAppliedFilter(parseFilterSearch(JSON.parse(fieldsSearchKey))),
+    [fieldsSearchKey]
   )
   const appliedFields = getActiveFields({ fields, filter: appliedFilter })
   const appliedFieldsKey = appliedFields.join()
 
-  const collectionOptions = useCollectionFilterOptions()
+  const collectionOptions: Partial<Record<ListFilterField, FilterOption[]>> =
+    useCollectionOptions()
   const mapFieldsToOptions = useMemo(() => {
     const pageOptions = getOptionsByField({ config, items })
     return Object.fromEntries(
@@ -109,17 +113,11 @@ const useItemsFilter = <Item>({
 
   const columnFilter = useMemo(
     (): ColumnFilterActions => ({
-      isColumnFilterable: (columnId) => columnId in config.mapColumnIdsToFields,
-      isColumnFiltered: (columnId) =>
-        appliedFieldsKey
-          .split(',')
-          .includes(config.mapColumnIdsToFields[columnId]),
-      openColumnFilter: ({ anchorElement, columnId }) => {
-        const field = config.mapColumnIdsToFields[columnId]
-        if (field) setRequest({ anchorElement, field })
-      },
+      fields,
+      isFieldFiltered: (field) => appliedFieldsKey.split(',').includes(field),
+      openFieldFilter: setRequest,
     }),
-    [appliedFieldsKey, config]
+    [appliedFieldsKey, fields]
   )
 
   return {
@@ -135,7 +133,7 @@ const useItemsFilter = <Item>({
       doesExternalFilterPass,
       isExternalFilterPresent,
       onReset: () => onChange(emptyItemsFilter),
-      quickFilterText: appliedFilter.search,
+      quickFilterText,
     },
   }
 }

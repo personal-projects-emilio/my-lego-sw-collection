@@ -1,11 +1,11 @@
 import { makeStyles } from 'tss-react/mui'
 
 export default makeStyles({ name: 'FilterDrawer' })((theme) => ({
-  body: { overflowX: 'hidden', overflowY: 'auto' },
   accordion: {
     background: 'transparent',
     borderTop: `1px solid ${theme.palette.divider}`,
     '&::before': { display: 'none' },
+    '&:first-of-type': { borderTop: 'none' },
   },
   group: {
     display: 'grid',

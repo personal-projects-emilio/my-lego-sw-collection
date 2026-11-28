@@ -1,12 +1,8 @@
 import type { ItemsFilterConfig } from 'types/itemsFilter'
 import type { CollectionMinifig } from 'types/minifigs'
-import { toFilterOptions, toMinifigIdOption } from 'utils/itemsFilter'
+import { minifigListGetters } from 'utils/itemsFilter'
 
-export const looseMinifigsFilterConfig: ItemsFilterConfig<CollectionMinifig> = {
+export const looseMinifigsFilterConfig = {
   getBooleanValues: {},
-  getListValues: {
-    characterName: ({ characterName }) => toFilterOptions([characterName]),
-    minifigId: (minifig) => [toMinifigIdOption(minifig)],
-  },
-  mapColumnIdsToFields: { id: 'minifigId' },
-}
+  getListValues: minifigListGetters,
+} satisfies ItemsFilterConfig<CollectionMinifig>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { saveFilter, useSavedFilterQuery } from 'api/savedFilter'
+import { saveFilter, useFilterQuery } from 'api/filter'
 import debounce from 'lodash/debounce'
 import { useAuth } from 'providers/AuthProvider'
 import type { FilterSearch } from 'types/itemsFilter'
@@ -8,7 +8,7 @@ import { hasFilterSearch, pickFilterSearch } from 'utils/itemsFilter'
 
 const saveDelay = 400
 
-const useSavedFilterSync = ({
+const useFilterSync = ({
   filterSearch,
   setFilterSearch,
 }: {
@@ -16,7 +16,7 @@ const useSavedFilterSync = ({
   setFilterSearch: (search: FilterSearch) => void
 }) => {
   const { idToken, userId } = useAuth()
-  const { data: saved, isSuccess } = useSavedFilterQuery()
+  const { data: saved, isSuccess } = useFilterQuery()
   const restoredUserId = useRef<string>(undefined)
   const lastSaved = useRef<string>(undefined)
   const [debouncedSave] = useState(() =>
@@ -54,4 +54,4 @@ const useSavedFilterSync = ({
   ])
 }
 
-export default useSavedFilterSync
+export default useFilterSync

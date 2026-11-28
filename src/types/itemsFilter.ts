@@ -1,9 +1,15 @@
-export type ListFilterField =
-  'characterName' | 'minifigId' | 'setId' | 'subtheme' | 'tags' | 'timeline'
+import type { filterSearchSchema } from 'constants/routes'
+import type {
+  booleanFilterFields,
+  filterFieldDefinitions,
+} from 'utils/itemsFilter'
+import type { output } from 'zod'
 
-export type BooleanFilterField = 'owned' | 'retired'
+export type FilterField = (typeof filterFieldDefinitions)[number]['field']
 
-export type FilterField = ListFilterField | BooleanFilterField
+export type BooleanFilterField = (typeof booleanFilterFields)[number]
+
+export type ListFilterField = Exclude<FilterField, BooleanFilterField>
 
 export type FilterCategory = 'set' | 'minifig' | 'shared'
 
@@ -13,21 +19,9 @@ export type ItemsFilter = Record<ListFilterField, string[]> &
     search: string
   }
 
-export type FilterParam =
-  | 'character'
-  | 'minifigId'
-  | 'off'
-  | 'owned'
-  | 'q'
-  | 'retired'
-  | 'setId'
-  | 'subtheme'
-  | 'tags'
-  | 'timeline'
+export type FilterSearch = output<typeof filterSearchSchema>
 
-export type FilterSearch = Partial<
-  Record<FilterParam, string | number | boolean | undefined>
->
+export type FilterParam = keyof FilterSearch
 
 export type FilterOption = { label: string; value: string }
 
@@ -36,16 +30,12 @@ export type ItemsFilterConfig<Item> = {
   getListValues: Partial<
     Record<ListFilterField, (item: Item) => FilterOption[]>
   >
-  mapColumnIdsToFields: Record<string, FilterField>
 }
 
 export type ColumnFilterActions = {
-  isColumnFilterable: (columnId: string) => boolean
-  isColumnFiltered: (columnId: string) => boolean
-  openColumnFilter: (params: {
-    anchorElement: Element
-    columnId: string
-  }) => void
+  fields: FilterField[]
+  isFieldFiltered: (field: FilterField) => boolean
+  openFieldFilter: (request: FilterRequest) => void
 }
 
 export type FilterRequest = {

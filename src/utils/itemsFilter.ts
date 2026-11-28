@@ -1,3 +1,4 @@
+import type { ColDef } from 'ag-grid-community'
 import type {
   BooleanFilterField,
   FilterCategory,
@@ -10,20 +11,13 @@ import type {
   ListFilterField,
 } from 'types/itemsFilter'
 
-type FilterFieldDefinition = {
-  category: FilterCategory
-  field: FilterField
-  label: string
-  param: FilterParam
-}
-
-export const filterCategories: { category: FilterCategory; title: string }[] = [
+export const filterCategories = [
   { category: 'minifig', title: 'Minifig' },
   { category: 'set', title: 'Set' },
   { category: 'shared', title: 'Shared' },
-]
+] as const satisfies { category: FilterCategory; title: string }[]
 
-export const filterFieldDefinitions: FilterFieldDefinition[] = [
+export const filterFieldDefinitions = [
   {
     field: 'characterName',
     label: 'Character',
@@ -47,17 +41,25 @@ export const filterFieldDefinitions: FilterFieldDefinition[] = [
     category: 'shared',
     param: 'timeline',
   },
-]
+] as const satisfies {
+  category: FilterCategory
+  field: string
+  label: string
+  param: FilterParam
+}[]
 
-export const booleanFilterFields: BooleanFilterField[] = ['owned', 'retired']
+export const booleanFilterFields = [
+  'owned',
+  'retired',
+] as const satisfies FilterField[]
 
-export const filterParams: FilterParam[] = [
+export const filterParams = [
   'q',
   'off',
   ...filterFieldDefinitions.map(({ param }) => param),
-]
+] satisfies FilterParam[]
 
-export const emptyItemsFilter: ItemsFilter = {
+export const emptyItemsFilter = {
   characterName: [],
   disabledFields: [],
   minifigId: [],
@@ -68,15 +70,20 @@ export const emptyItemsFilter: ItemsFilter = {
   subtheme: [],
   tags: [],
   timeline: [],
-}
+} satisfies ItemsFilter
 
 const listSeparator = ','
 
 const isBooleanField = (field: FilterField): field is BooleanFilterField =>
   booleanFilterFields.some((booleanField) => booleanField === field)
 
-const isFilterField = (value: string): value is FilterField =>
+const isFilterField = (value: unknown): value is FilterField =>
   filterFieldDefinitions.some(({ field }) => field === value)
+
+export const getColumnFilterField = (columnDef: ColDef) => {
+  const filterField: unknown = columnDef.context?.filterField
+  return isFilterField(filterField) ? filterField : undefined
+}
 
 const formatListItem = (value: string) =>
   value.split('%').join('%25').split(listSeparator).join('%2C')
@@ -90,11 +97,7 @@ const splitList = (value: FilterSearch[FilterParam]) =>
     : String(value).split(listSeparator).filter(Boolean).map(parseListItem)
 
 const parseBoolean = (value: FilterSearch[FilterParam]) =>
-  value === true || value === 'true'
-    ? true
-    : value === false || value === 'false'
-      ? false
-      : null
+  typeof value === 'boolean' ? value : null
 
 const toParamValue = (value: string) =>
   value.trim() !== '' && String(Number(value)) === value ? Number(value) : value
@@ -268,4 +271,19 @@ export const getOptionsByField = <Item>({
       mapFieldsToOptions[field] = getFilterOptions({ getValues, items })
   }
   return mapFieldsToOptions
+}
+
+export const minifigListGetters = {
+  characterName: ({ characterName }: { characterName: string }) =>
+    toFilterOptions([characterName]),
+  minifigId: (minifig: { characterName: string; id: string }) => [
+    toMinifigIdOption(minifig),
+  ],
+}
+
+export const vocabularyListGetters = {
+  tags: ({ effectiveTags }: { effectiveTags: string[] }) =>
+    toFilterOptions(effectiveTags),
+  timeline: ({ effectiveTimeline }: { effectiveTimeline: string[] }) =>
+    toFilterOptions(effectiveTimeline),
 }

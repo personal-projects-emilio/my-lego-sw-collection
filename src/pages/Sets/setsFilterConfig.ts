@@ -4,10 +4,11 @@ import {
   toFilterOptions,
   toMinifigIdOption,
   toSetIdOption,
+  vocabularyListGetters,
 } from 'utils/itemsFilter'
 import { isSetRetired } from 'utils/lego'
 
-export const setsFilterConfig: ItemsFilterConfig<CollectionSet> = {
+export const setsFilterConfig = {
   getBooleanValues: {
     owned: ({ ownedQuantity }) => ownedQuantity > 0,
     retired: (set) => isSetRetired(set),
@@ -20,16 +21,6 @@ export const setsFilterConfig: ItemsFilterConfig<CollectionSet> = {
     minifigId: ({ content }) => content.minifigs.map(toMinifigIdOption),
     setId: (set) => [toSetIdOption(set)],
     subtheme: ({ subtheme }) => toFilterOptions([subtheme]),
-    tags: ({ effectiveTags }) => toFilterOptions(effectiveTags),
-    timeline: ({ effectiveTimeline }) => toFilterOptions(effectiveTimeline),
+    ...vocabularyListGetters,
   },
-  mapColumnIdsToFields: {
-    'content.minifigs': 'minifigId',
-    id: 'setId',
-    ownedQuantity: 'owned',
-    retired: 'retired',
-    subtheme: 'subtheme',
-    tags: 'tags',
-    timeline: 'timeline',
-  },
-}
+} satisfies ItemsFilterConfig<CollectionSet>

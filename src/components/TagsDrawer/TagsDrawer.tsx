@@ -3,14 +3,7 @@ import { MdAdd, MdUndo, MdUnfoldLess, MdUnfoldMore } from 'react-icons/md'
 
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
-import {
-  Alert,
-  Button,
-  Divider,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import { Alert, Button, IconButton, Tooltip, Typography } from '@mui/material'
 import SideDrawer from 'components/SideDrawer'
 import type { Tag, TagId } from 'types/tags'
 import { addTag, editTag } from 'utils/tags'
@@ -144,33 +137,46 @@ const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
         </>
       }
       defaultWidth={480}
+      footer={
+        <>
+          {error && (
+            <Alert onClose={() => setError(undefined)} severity="error">
+              {error}
+            </Alert>
+          )}
+          <Tooltip
+            title={
+              lastDescription ? `Undo: ${lastDescription}` : 'Nothing to undo'
+            }
+          >
+            <span>
+              <Button
+                disabled={!lastDescription}
+                loading={isPending}
+                onClick={undo}
+                startIcon={<MdUndo />}
+              >
+                Undo
+              </Button>
+            </span>
+          </Tooltip>
+          {lastDescription && (
+            <Typography
+              className={classes.label}
+              color="textSecondary"
+              variant="caption"
+            >
+              {lastDescription}
+            </Typography>
+          )}
+        </>
+      }
       isCloseDisabled={isPending}
       minWidth={360}
       onClose={onClose}
       storageKey="tagsDrawerWidth"
-      title={
-        <>
-          Tags
-          {tagsCount !== undefined && (
-            <Typography
-              color="textSecondary"
-              component="span"
-              variant="body2"
-            >{` · ${tagsCount}`}</Typography>
-          )}
-        </>
-      }
+      title={tagsCount === undefined ? 'Tags' : `Tags (${tagsCount})`}
     >
-      {error && (
-        <Alert
-          className={classes.alert}
-          onClose={() => setError(undefined)}
-          severity="error"
-        >
-          {error}
-        </Alert>
-      )}
-      <Divider />
       <DndContext collisionDetection={closestCenter} {...contextProps}>
         <SortableContext items={sortableItems} strategy={keepInPlace}>
           <ul aria-label="Tag tree" className={classes.list}>
@@ -229,33 +235,6 @@ const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
           tag={deleting}
         />
       )}
-      <div className={classes.footer}>
-        <Tooltip
-          title={
-            lastDescription ? `Undo: ${lastDescription}` : 'Nothing to undo'
-          }
-        >
-          <span>
-            <Button
-              disabled={!lastDescription}
-              loading={isPending}
-              onClick={undo}
-              startIcon={<MdUndo />}
-            >
-              Undo
-            </Button>
-          </span>
-        </Tooltip>
-        {lastDescription && (
-          <Typography
-            className={classes.label}
-            color="textSecondary"
-            variant="caption"
-          >
-            {lastDescription}
-          </Typography>
-        )}
-      </div>
     </SideDrawer>
   )
 }

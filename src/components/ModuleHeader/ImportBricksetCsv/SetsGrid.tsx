@@ -6,7 +6,7 @@ import { compareIds } from 'utils/array'
 
 import ReportGrid from './ReportGrid'
 
-const columnDefs: ColDef<Set>[] = [
+const columnDefs = [
   {
     field: 'id',
     headerName: 'Set',
@@ -17,7 +17,7 @@ const columnDefs: ColDef<Set>[] = [
   },
   { field: 'name', headerName: 'Name', flex: 2, minWidth: 140 },
   { field: 'subtheme', headerName: 'Subtheme', flex: 1, minWidth: 100 },
-]
+] satisfies ColDef<Set>[]
 
 /** Sets of the collection that a report section lists without changing them. */
 const SetsGrid: FC<{ sets: Set[] }> = ({ sets }) => (

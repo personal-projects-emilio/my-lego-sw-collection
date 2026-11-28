@@ -7,7 +7,7 @@ export type Spacing = 'ordinal' | 'proportional'
 
 export type Side = 'left' | 'right'
 
-export const sides: Side[] = ['left', 'right']
+export const sides = ['left', 'right'] satisfies Side[]
 
 export type Row = {
   year?: number

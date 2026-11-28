@@ -5,6 +5,7 @@ import type { ColDef } from 'ag-grid-community'
 import { useAgGridStyles } from 'components/AgGrid'
 import {
   buildActionsColDef,
+  buildFilterContext,
   ItemActionsCellRenderer,
   ItemIdCellRenderer,
   type ItemIdCellRenderProps,
@@ -61,6 +62,7 @@ const useResaleSetsColDefs = () => {
             icon: <PiLego />,
             variant: 'set',
           } satisfies ItemIdCellRenderProps,
+          context: buildFilterContext('setId'),
           field: 'id',
           headerName: 'Id',
           initialPinned: 'left',
@@ -95,6 +97,7 @@ const useResaleSetsColDefs = () => {
         {
           cellDataType: 'boolean',
           colId: 'retired',
+          context: buildFilterContext('retired'),
           headerName: 'Retired',
           valueGetter: ({ data }) => (data ? isSetRetired(data) : null),
           width: 110,

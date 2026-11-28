@@ -27,8 +27,8 @@ export const ignoreFields = [
   buttonLabel: string
 }[]
 
-export const ignoreReasonLabels: Record<IgnoreReason, string> = {
+export const ignoreReasonLabels = {
   id: 'Set ID',
   theme: 'Theme',
   subtheme: 'Subtheme',
-}
+} satisfies Record<IgnoreReason, string>

@@ -4,6 +4,7 @@ import type { TaggedItem, TagId } from 'types/tags'
 import type { TagsVocabulary } from 'utils/tags'
 
 import type { ColumnHeaderParams } from '../header'
+import { buildFilterContext } from './buildFilterContext'
 import TagsCellRenderer from './TagsCellRenderer'
 
 export const buildTagsColDef = <TData extends TaggedItem>(
@@ -11,6 +12,7 @@ export const buildTagsColDef = <TData extends TaggedItem>(
 ): ColDef<TData, TagId[]> => ({
   cellRenderer: TagsCellRenderer,
   colId: 'tags',
+  context: buildFilterContext('tags'),
   comparator: (a, b) =>
     tagsVocabulary
       .getGroupedLabel(a ?? [])

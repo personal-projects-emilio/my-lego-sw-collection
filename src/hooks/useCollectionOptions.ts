@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 
-import { useCollection } from 'hooks'
 import type { FilterOption, ListFilterField } from 'types/itemsFilter'
 import {
   getFilterOptions,
@@ -9,10 +8,12 @@ import {
   toSetIdOption,
 } from 'utils/itemsFilter'
 
-const useCollectionFilterOptions = () => {
+import useCollection from './useCollection'
+
+const useCollectionOptions = () => {
   const { minifigsList, setsList } = useCollection()
 
-  return useMemo((): Partial<Record<ListFilterField, FilterOption[]>> => {
+  return useMemo(() => {
     const sets = setsList ?? []
     const minifigs = minifigsList ?? []
     return {
@@ -32,8 +33,8 @@ const useCollectionFilterOptions = () => {
         getValues: ({ subtheme }) => toFilterOptions([subtheme]),
         items: sets,
       }),
-    }
+    } satisfies Partial<Record<ListFilterField, FilterOption[]>>
   }, [minifigsList, setsList])
 }
 
-export default useCollectionFilterOptions
+export default useCollectionOptions
