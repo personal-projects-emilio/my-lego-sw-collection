@@ -1,8 +1,16 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { IRowNode } from 'ag-grid-community'
-import { useCollectionOptions } from 'hooks'
+import { useTagsQuery } from 'api/tags'
+import { useTimelineQuery } from 'api/timeline'
+import { useCollection, useCollectionOptions } from 'hooks'
 import type {
   ColumnFilterActions,
   FilterOption,
@@ -25,6 +33,7 @@ import {
   parseFilterSearch,
   pickFilterSearch,
   removeInactiveDisabledFields,
+  removeUnknownValues,
   toFilterSearch,
 } from 'utils/itemsFilter'
 
@@ -34,11 +43,12 @@ const noItems: never[] = []
 
 const useItemsFilter = <Item>({
   config,
-  items = noItems,
+  items: pageItems,
 }: {
   config: ItemsFilterConfig<Item>
   items?: Item[]
 }) => {
+  const items = pageItems ?? noItems
   const search: FilterSearch = useSearch({ strict: false })
   const navigate = useNavigate()
   const filterSearchKey = JSON.stringify(pickFilterSearch(search))
@@ -100,6 +110,32 @@ const useItemsFilter = <Item>({
       )
     )
   }, [collectionOptions, config, items])
+
+  const { setsList } = useCollection()
+  const { data: tagsList } = useTagsQuery()
+  const { data: timelineList } = useTimelineQuery()
+  const mapFieldsToKnownValues = useMemo(
+    () =>
+      setsList && pageItems && tagsList && timelineList
+        ? {
+            ...Object.fromEntries(
+              Object.entries(mapFieldsToOptions).map(([field, options]) => [
+                field,
+                new Set(options.map(({ value }) => value)),
+              ])
+            ),
+            tags: new Set(tagsList.map(({ id }) => id)),
+            timeline: new Set(timelineList.map(({ id }) => id)),
+          }
+        : undefined,
+    [mapFieldsToOptions, pageItems, setsList, tagsList, timelineList]
+  )
+
+  useEffect(() => {
+    if (!mapFieldsToKnownValues) return
+    const knownFilter = removeUnknownValues({ filter, mapFieldsToKnownValues })
+    if (knownFilter !== filter) onChange(knownFilter)
+  }, [filter, mapFieldsToKnownValues, onChange])
 
   const isExternalFilterPresent = useCallback(
     () => appliedFieldsKey !== '',

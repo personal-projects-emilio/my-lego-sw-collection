@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import type { FilterSearch, ItemsFilterConfig } from 'types/itemsFilter'
+import type {
+  FilterSearch,
+  ItemsFilter,
+  ItemsFilterConfig,
+} from 'types/itemsFilter'
 import { test } from 'vitest'
 
 import {
@@ -14,6 +18,7 @@ import {
   parseFilterSearch,
   pickFilterSearch,
   removeInactiveDisabledFields,
+  removeUnknownValues,
   toFilterSearch,
 } from './itemsFilter.ts'
 
@@ -204,3 +209,52 @@ test.for([
     )
   }
 )
+
+test.for([
+  {
+    name: 'drops a deleted set ID and keeps the others',
+    filter: { setId: ['75192', '1'] },
+    expected: { setId: ['75192'] },
+  },
+  {
+    name: 'drops the disabled flag of a field left empty',
+    filter: { setId: ['1'], disabledFields: ['setId'] },
+    expected: { setId: [], disabledFields: [] },
+  },
+  {
+    name: 'keeps values of a field with no known values given',
+    filter: { subtheme: ['Gone'] },
+    expected: { subtheme: ['Gone'] },
+  },
+  {
+    name: 'drops a deleted tag',
+    filter: { tags: ['vehicle', 'deleted'] },
+    expected: { tags: ['vehicle'] },
+  },
+] satisfies {
+  name: string
+  filter: Partial<ItemsFilter>
+  expected: Partial<ItemsFilter>
+}[])('removeUnknownValues $name', ({ filter, expected }) => {
+  assert.deepEqual(
+    removeUnknownValues({
+      filter: { ...emptyItemsFilter, ...filter },
+      mapFieldsToKnownValues: {
+        setId: new Set(['75192']),
+        tags: new Set(['vehicle']),
+      },
+    }),
+    { ...emptyItemsFilter, ...expected }
+  )
+})
+
+test('removeUnknownValues returns the same filter when nothing is unknown', () => {
+  const filter = { ...emptyItemsFilter, setId: ['75192'] }
+  assert.equal(
+    removeUnknownValues({
+      filter,
+      mapFieldsToKnownValues: { setId: new Set(['75192']) },
+    }),
+    filter
+  )
+})

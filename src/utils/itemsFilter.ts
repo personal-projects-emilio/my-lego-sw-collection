@@ -182,6 +182,35 @@ export const removeInactiveDisabledFields = (
   ),
 })
 
+export const removeUnknownValues = ({
+  filter,
+  mapFieldsToKnownValues,
+}: {
+  filter: ItemsFilter
+  mapFieldsToKnownValues: Partial<Record<ListFilterField, Set<string>>>
+}): ItemsFilter => {
+  const unknownFields = filterFieldDefinitions
+    .map(({ field }) => field)
+    .filter(isListFilterField)
+    .filter((field) =>
+      filter[field].some(
+        (value) => mapFieldsToKnownValues[field]?.has(value) === false
+      )
+    )
+  if (!unknownFields.length) return filter
+  return removeInactiveDisabledFields({
+    ...filter,
+    ...Object.fromEntries(
+      unknownFields.map((field) => [
+        field,
+        filter[field].filter(
+          (value) => mapFieldsToKnownValues[field]?.has(value) !== false
+        ),
+      ])
+    ),
+  })
+}
+
 export const getConfigFields = <Item>(
   config: ItemsFilterConfig<Item>
 ): FilterField[] =>
