@@ -1,64 +1,100 @@
-import { useId } from 'react'
+import { useState } from 'react'
+import { MdRestartAlt } from 'react-icons/md'
 
-import { Drawer, type Theme, useMediaQuery } from '@mui/material'
-import { useDrawerWidth } from 'hooks'
+import {
+  Alert,
+  Button,
+  Checkbox,
+  type Theme,
+  useMediaQuery,
+} from '@mui/material'
+import type { GridApi } from 'ag-grid-community'
+import SearchField from 'components/inputs/SearchField'
+import SideDrawer from 'components/SideDrawer'
+import { getToggleableColIds, toShowAllState } from 'utils/columnLayout'
 
-import ColumnChooser, { type ColumnChooserProps } from './ColumnChooser'
 import useColumnChooserStyles from './ColumnChooser.styles'
+import ColumnChooserList from './ColumnChooserList'
+import useChooserColumns from './useChooserColumns'
 
-type ColumnChooserDrawerProps<TData> = Omit<
-  ColumnChooserProps<TData>,
-  'titleId'
-> & { id: string }
+type ColumnChooserDrawerProps<TData> = {
+  api: GridApi<TData>
+  id: string
+  onClearSaveError: () => void
+  onClose: () => void
+  onReset: () => void
+  saveError?: string
+}
 
 const ColumnChooserDrawer = <TData,>({
+  api,
   id,
-  ...chooserProps
+  onClearSaveError,
+  onClose,
+  onReset,
+  saveError,
 }: ColumnChooserDrawerProps<TData>) => {
   const { classes } = useColumnChooserStyles()
-  const titleId = useId()
   const isWide = useMediaQuery<Theme>((theme) => theme.breakpoints.up('md'))
-  const { width, handleProps } = useDrawerWidth({
-    storageKey: 'columnChooserWidth',
-    defaultWidth: 320,
-    minWidth: 240,
-    maxWidth: isWide ? window.innerWidth / 2 : undefined,
-  })
-  const content = (
-    <>
-      <div className={classes.resizeHandle} {...handleProps} />
-      <ColumnChooser titleId={titleId} {...chooserProps} />
-    </>
-  )
-
-  if (isWide)
-    return (
-      <aside
-        aria-labelledby={titleId}
-        className={classes.besideGrid}
-        id={id}
-        style={{ width }}
-      >
-        {content}
-      </aside>
-    )
+  const [search, setSearch] = useState('')
+  const columns = useChooserColumns(api)
+  const showAll = toShowAllState(columns)
 
   return (
-    <Drawer
-      anchor="right"
-      onClose={chooserProps.onClose}
-      open
-      slotProps={{
-        paper: {
-          'aria-labelledby': titleId,
-          className: classes.overlayPaper,
-          id,
-          style: { width },
-        },
-      }}
+    <SideDrawer
+      defaultWidth={320}
+      footer={
+        <>
+          {saveError && (
+            <Alert onClose={onClearSaveError} severity="error">
+              {saveError}
+            </Alert>
+          )}
+          <Button color="error" onClick={onReset} startIcon={<MdRestartAlt />}>
+            Reset columns
+          </Button>
+        </>
+      }
+      id={id}
+      isDocked={isWide}
+      maxWidth={isWide ? window.innerWidth / 2 : undefined}
+      minWidth={240}
+      onClose={onClose}
+      storageKey="columnChooserWidth"
+      subheader={
+        <div className={classes.toolbar}>
+          <Checkbox
+            checked={showAll === 'checked'}
+            indeterminate={showAll === 'indeterminate'}
+            onChange={() =>
+              api.setColumnsVisible(
+                getToggleableColIds(columns),
+                showAll !== 'checked'
+              )
+            }
+            size="small"
+            slotProps={{
+              input: {
+                'aria-label': 'Show all columns',
+                ref: (input: HTMLInputElement | null) => {
+                  if (input) input.indeterminate = showAll === 'indeterminate'
+                },
+              },
+            }}
+          />
+          <search className={classes.search}>
+            <SearchField
+              label="Search columns"
+              onChange={setSearch}
+              value={search}
+            />
+          </search>
+        </div>
+      }
+      title="Columns"
     >
-      {content}
-    </Drawer>
+      <ColumnChooserList api={api} columns={columns} search={search} />
+    </SideDrawer>
   )
 }
 

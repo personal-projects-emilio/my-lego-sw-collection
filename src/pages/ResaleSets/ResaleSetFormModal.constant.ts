@@ -1,6 +1,6 @@
 import type { ResaleSetFormInput } from 'types/resale'
 
-export const defaultResaleSetFormValues: ResaleSetFormInput = {
+export const defaultResaleSetFormValues = {
   id: '',
   frenchName: '',
   name: '',
@@ -14,4 +14,4 @@ export const defaultResaleSetFormValues: ResaleSetFormInput = {
   setCondition: 'sealed',
   boxCondition: 'good',
   location: '',
-}
+} satisfies ResaleSetFormInput

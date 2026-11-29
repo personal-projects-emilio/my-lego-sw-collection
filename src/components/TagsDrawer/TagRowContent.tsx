@@ -96,7 +96,6 @@ const TagRowContent = memo<TagRowContentProps>(
           {!editing && (
             <Tooltip title={`Add a tag inside ${label}`}>
               <IconButton
-                aria-label={`Add a tag inside ${label}`}
                 className={classes.addButton}
                 disabled={disabled}
                 onClick={() => rowActions.add(id)}

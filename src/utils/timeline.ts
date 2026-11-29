@@ -11,7 +11,7 @@ import { createUniqueId } from './tags'
 import { buildTree, byLabel } from './tree'
 import { removeUndefined } from './typescript'
 
-export const kinds: Kind[] = ['movie', 'show', 'game', 'book', 'other']
+export const kinds = ['movie', 'show', 'game', 'book', 'other'] satisfies Kind[]
 
 export const isKind = (value: string): value is Kind =>
   kinds.some((kind) => kind === value)

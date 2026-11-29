@@ -16,11 +16,8 @@ import {
   TagsAutocomplete,
 } from 'components/inputs'
 import { TimelineField } from 'components/Timeline'
-import { useCollection } from 'hooks'
-import {
-  useMinifigsAutocompleteOptions,
-  useMinifigsMutations,
-} from 'pages/Minifigs/hooks'
+import { useCollection, useCollectionOptions } from 'hooks'
+import { useMinifigsMutations } from 'pages/Minifigs/hooks'
 import {
   type Minifig,
   type MinifigFormInput,
@@ -35,7 +32,11 @@ const MinifigFormModal: FC<MinifigFormModalProps> = ({
   isEdit,
   minifigData,
 }) => {
-  const { characterNames, ids } = useMinifigsAutocompleteOptions()
+  const collectionOptions = useCollectionOptions()
+  const characterNames = collectionOptions.characterName.map(
+    ({ value }) => value
+  )
+  const ids = collectionOptions.minifigId.map(({ value }) => value)
   const { minifigsList } = useCollection()
   const collectionMinifig = isEdit
     ? minifigsList?.find(({ id }) => id === minifigData.id)
@@ -140,6 +141,7 @@ const MinifigFormModal: FC<MinifigFormModalProps> = ({
               <TimelineField
                 inherited={collectionMinifig?.inheritedTimeline}
                 onChange={field.onChange}
+                placeholder="Pick eras, trilogies or titles"
                 value={field.value}
               />
             )}

@@ -3,6 +3,7 @@ import type { ColumnLayoutTarget } from 'types/columnLayout'
 export const queryKeys = {
   bricksetIgnoreList: 'bricksetIgnoreList',
   columnLayout: 'columnLayout',
+  filter: 'filter',
   looseMinifigs: 'looseMinifigs',
   minifigs: 'minifigs',
   resaleSets: 'resaleSets',
@@ -26,3 +27,6 @@ export const getColumnLayoutEndPoint = ({
   columnLayoutId,
 }: ColumnLayoutTarget) =>
   `/userPreferences/${userId}/grids/${columnLayoutId}.json`
+
+export const getFilterEndPoint = (userId: string) =>
+  `/userPreferences/${userId}/filter.json`

@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { useMinifigsQuery } from 'api/minifigs'
 import { Autocomplete, Checkbox, FormTextField } from 'components/inputs'
-import { useMinifigsAutocompleteOptions } from 'pages/Minifigs/hooks'
+import { useCollectionOptions } from 'hooks'
 import { parseInteger } from 'utils/parse'
 
 import type { SetIndividualMinifigProps } from './SetMinifigs.constant'
@@ -30,7 +30,7 @@ const SetMinifigDialog: FC<SetMinifigDialogProps> = ({
   takenIds,
 }) => {
   const { data: minifigsList, isLoading } = useMinifigsQuery()
-  const { ids } = useMinifigsAutocompleteOptions()
+  const ids = useCollectionOptions().minifigId.map(({ value }) => value)
   const { classes } = useSetMinifigsStyles()
   const minifigEditId = minifig.id || null
   const { control, setValue, handleSubmit } =

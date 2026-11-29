@@ -33,29 +33,26 @@ type VocabularyConfig<Entry, State extends ItemsState> = {
   listOf: (state: State) => Entry[]
 }
 
-export const tagsVocabularyConfig: VocabularyConfig<
-  Tag,
-  VocabularyState<'tagsList', Tag>
-> = {
+export const tagsVocabularyConfig = {
   queryKey: queryKeys.tags,
   useList: () => useTagsQuery().data,
   setQueryData: setTagsQueryData,
   save: mutateTags,
   toState: ({ list, ...items }) => ({ tagsList: list, ...items }),
   listOf: ({ tagsList }) => tagsList,
-}
+} satisfies VocabularyConfig<Tag, VocabularyState<'tagsList', Tag>>
 
-export const timelineVocabularyConfig: VocabularyConfig<
-  TimelineEntry,
-  VocabularyState<'timelineList', TimelineEntry>
-> = {
+export const timelineVocabularyConfig = {
   queryKey: queryKeys.timeline,
   useList: () => useTimelineQuery().data,
   setQueryData: setTimelineQueryData,
   save: mutateTimeline,
   toState: ({ list, ...items }) => ({ timelineList: list, ...items }),
   listOf: ({ timelineList }) => timelineList,
-}
+} satisfies VocabularyConfig<
+  TimelineEntry,
+  VocabularyState<'timelineList', TimelineEntry>
+>
 
 const useVocabularyMutations = <Entry, State extends ItemsState>(
   config: VocabularyConfig<Entry, State>

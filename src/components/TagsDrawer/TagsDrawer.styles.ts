@@ -5,46 +5,10 @@ import { indent } from './tagTree'
 export default makeStyles<void, 'addButton'>({
   name: 'TagsDrawer',
 })((theme, _params, classes) => ({
-  drawer: {
-    zIndex: theme.zIndex.modal,
-  },
-  paper: {
-    display: 'flex',
-    flexDirection: 'column',
-    maxWidth: '100vw',
-  },
-  resizeHandle: {
-    bottom: 0,
-    cursor: 'col-resize',
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    touchAction: 'none',
-    width: 6,
-    zIndex: 1,
-    '&:hover, &:focus-visible, &:active': {
-      backgroundColor: theme.palette.primary.main,
-      outline: 'none',
-    },
-  },
-  header: {
-    alignItems: 'center',
-    display: 'flex',
-    gap: theme.spacing(1),
-    padding: theme.spacing(1, 1, 1, 2),
-  },
-  title: {
-    flex: 1,
-  },
-  alert: {
-    margin: theme.spacing(0, 2, 1),
-  },
   list: {
-    flex: 1,
     listStyle: 'none',
     margin: 0,
-    overflowY: 'auto',
-    padding: theme.spacing(0, 1, 2),
+    padding: 0,
   },
   row: {
     alignItems: 'center',
@@ -96,13 +60,6 @@ export default makeStyles<void, 'addButton'>({
     '&[data-refused]': {
       color: theme.palette.error.main,
     },
-  },
-  footer: {
-    alignItems: 'center',
-    borderTop: `1px solid ${theme.palette.divider}`,
-    display: 'flex',
-    gap: theme.spacing(1),
-    padding: theme.spacing(1, 2),
   },
   handle: {
     alignItems: 'center',

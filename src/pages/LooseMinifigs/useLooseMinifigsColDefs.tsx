@@ -4,6 +4,7 @@ import { PiLegoSmiley } from 'react-icons/pi'
 import type { ColDef, ValueSetterParams } from 'ag-grid-community'
 import { useAgGridStyles } from 'components/AgGrid'
 import {
+  buildFilterContext,
   buildTotalContext,
   ExternalLinksCellRenderer,
   type ExternalLinksCellRenderProps,
@@ -21,8 +22,6 @@ type LooseField = Exclude<keyof LooseMinifig, 'isInFrame'>
 
 const euroColDef = {
   cellDataType: 'number',
-  filter: 'agNumberColumnFilter',
-  suppressFloatingFilterButton: false,
   valueFormatter: ({ value }) => formatFrEuroCurrency(value ?? 0),
   width: 150,
 } as const satisfies ColDef<CollectionMinifig>
@@ -59,7 +58,10 @@ const useLooseMinifigsColDefs = () => {
           icon: <PiLegoSmiley />,
           variant: 'minifig',
         } satisfies ItemIdCellRenderProps,
-        context: buildTotalContext({ aggregation: 'count' }),
+        context: {
+          ...buildTotalContext({ aggregation: 'count' }),
+          ...buildFilterContext('minifigId'),
+        },
         field: 'id',
         headerName: 'Id',
         initialPinned: 'left',
@@ -129,8 +131,6 @@ const useLooseMinifigsColDefs = () => {
         } satisfies ExternalLinksCellRenderProps,
         colId: 'externalLinks',
         field: 'id',
-        filter: false,
-        floatingFilter: false,
         headerName: 'Links',
         resizable: false,
         sortable: false,

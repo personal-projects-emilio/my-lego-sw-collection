@@ -9,6 +9,7 @@ import type {
 import { useAgGridStyles } from 'components/AgGrid'
 import {
   buildActionsColDef,
+  buildFilterContext,
   buildTagsColDef,
   buildTimelineColDef,
   buildTotalContext,
@@ -58,7 +59,10 @@ const useSetsColDefs = () => {
           initialPinned: 'left',
           cellDataType: 'text',
           comparator: compareIds,
-          context: buildTotalContext({ aggregation: 'count' }),
+          context: {
+            ...buildTotalContext({ aggregation: 'count' }),
+            ...buildFilterContext('setId'),
+          },
           cellClass: [agGridClasses.flexAlignCenter, agGridClasses.gap1],
           cellRenderer: ItemIdCellRenderer,
           cellRendererParams: {
@@ -76,6 +80,7 @@ const useSetsColDefs = () => {
           minWidth: 120,
         },
         {
+          context: buildFilterContext('subtheme'),
           field: 'subtheme',
           headerName: 'Subtheme',
           cellRenderer: OverflowTypographyCellRenderer,
@@ -83,7 +88,7 @@ const useSetsColDefs = () => {
           minWidth: 120,
         },
         buildTimelineColDef<CollectionSet>(timeline),
-        buildTagsColDef<CollectionSet>({ tagsVocabulary, itemType: 'sets' }),
+        buildTagsColDef<CollectionSet>(tagsVocabulary),
         {
           cellDataType: 'number',
           field: 'releaseYear',
@@ -94,17 +99,15 @@ const useSetsColDefs = () => {
           field: 'exitDate',
           headerName: 'Exit date',
           cellDataType: 'dateString',
-          filter: 'agDateColumnFilter',
-          suppressFloatingFilterButton: false,
           valueFormatter: ({ value }) => formatFrDate(value),
           width: 130,
         },
         {
           colId: 'retired',
+          context: buildFilterContext('retired'),
           headerName: 'Retired',
           cellDataType: 'boolean',
           valueGetter: ({ data }) => (data ? isSetRetired(data) : false),
-          suppressFloatingFilterButton: false,
           width: 110,
         },
         {
@@ -117,12 +120,15 @@ const useSetsColDefs = () => {
         {
           field: 'content.minifigs',
           headerName: 'Minifigs',
-          context: buildTotalContext<CollectionSet>({
-            aggregation: 'sum',
-            getValue: ({ content }) =>
-              sumBy(content.minifigs ?? [], 'quantity'),
-            formatValue: formatFrNumber,
-          }),
+          context: {
+            ...buildTotalContext<CollectionSet>({
+              aggregation: 'sum',
+              getValue: ({ content }) =>
+                sumBy(content.minifigs ?? [], 'quantity'),
+              formatValue: formatFrNumber,
+            }),
+            ...buildFilterContext('minifigId'),
+          },
           valueFormatter: ({
             value,
           }: ValueFormatterParams<
@@ -134,7 +140,6 @@ const useSetsColDefs = () => {
             ),
           cellClass: [agGridClasses.flexAlignCenter],
           cellRenderer: SetMinifigsCellRenderer,
-          filter: false,
           getQuickFilterText: ({
             data: {
               content: { minifigs },
@@ -153,8 +158,6 @@ const useSetsColDefs = () => {
             isExcluded: idToken === undefined,
             ...buildTotalContext({ aggregation: 'sum' }),
           },
-          filter: 'agNumberColumnFilter',
-          suppressFloatingFilterButton: false,
           valueFormatter: ({ value }) => formatFrEuroCurrency(value),
           width: 100,
         })),
@@ -167,8 +170,6 @@ const useSetsColDefs = () => {
           cellRendererParams: {
             variant: 'set',
           } satisfies ExternalLinksCellRenderProps,
-          filter: false,
-          floatingFilter: false,
           resizable: false,
           sortable: false,
           width: 100,
@@ -198,7 +199,10 @@ const useSetsColDefs = () => {
           ...numberColDef,
           field: 'ownedQuantity',
           headerName: 'Owned Quantity',
-          context: buildTotalContext({ aggregation: 'sum' }),
+          context: {
+            ...buildTotalContext({ aggregation: 'sum' }),
+            ...buildFilterContext('owned'),
+          },
           width: 100,
         },
         {

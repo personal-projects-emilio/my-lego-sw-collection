@@ -131,12 +131,12 @@ export const renameMinifigInSets = ({
       : set
   )
 
-const defaultLoose: LooseMinifig = {
+const defaultLoose = {
   isInFrame: false,
   quantity: 0,
   unitBoughtPrice: 0,
   unitMarketValue: 0,
-}
+} satisfies LooseMinifig
 
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
 

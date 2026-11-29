@@ -1,4 +1,5 @@
 export { buildActionsColDef } from './buildActionsColDef'
+export { buildFilterContext } from './buildFilterContext'
 export { buildTagsColDef } from './buildTagsColDef'
 export { buildTimelineColDef } from './buildTimelineColDef'
 export { buildTotalContext } from './buildTotalContext'

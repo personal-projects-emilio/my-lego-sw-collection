@@ -14,13 +14,13 @@ type IgnoredRow = {
   subtheme: string
 }
 
-const columnDefs: ColDef<IgnoredRow>[] = [
+const columnDefs = [
   { field: 'set', headerName: 'Set', flex: 1, minWidth: 90 },
   { field: 'name', headerName: 'Name', flex: 2, minWidth: 140 },
   { field: 'reason', headerName: 'Ignored By', flex: 1, minWidth: 100 },
   { field: 'theme', headerName: 'Theme', flex: 1, minWidth: 100 },
   { field: 'subtheme', headerName: 'Subtheme', flex: 1, minWidth: 100 },
-]
+] satisfies ColDef<IgnoredRow>[]
 
 type IgnoredRowsGridProps = {
   ignored: BricksetReport['ignored']

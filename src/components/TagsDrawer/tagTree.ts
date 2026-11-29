@@ -12,7 +12,7 @@ export const saveError = (fallback: string) => (error: unknown) =>
 
 export type Target = 'sets' | 'minifigs'
 
-export const targets: Target[] = ['sets', 'minifigs']
+export const targets = ['sets', 'minifigs'] satisfies Target[]
 
 type TargetCheck = { appliesTo: Tag['appliesTo']; target: Target }
 

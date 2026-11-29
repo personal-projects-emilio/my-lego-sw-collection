@@ -34,12 +34,7 @@ const TagsDrawerButton: FC<{ className?: string }> = ({ className }) => {
 
   return (
     <Tooltip title={tagsDrawerButtonLabel}>
-      <IconButton
-        ref={ref}
-        aria-label={tagsDrawerButtonLabel}
-        className={className}
-        size="small"
-      >
+      <IconButton ref={ref} className={className} size="small">
         <MdEdit fontSize="inherit" />
       </IconButton>
     </Tooltip>

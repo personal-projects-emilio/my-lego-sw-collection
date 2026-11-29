@@ -19,7 +19,8 @@ import {
   TagsAutocomplete,
 } from 'components/inputs'
 import { TimelineField } from 'components/Timeline'
-import { useSetsAutocompleteOptions, useSetsMutations } from 'pages/Sets/hooks'
+import { useCollectionOptions } from 'hooks'
+import { useSetsMutations } from 'pages/Sets/hooks'
 import { type SetFormInput, setValidationSchema } from 'types/sets'
 import { formatFrDate } from 'utils/format'
 import { isSetRetired } from 'utils/lego'
@@ -37,7 +38,9 @@ import type { SetFormModalProps } from './SetFormModal.types'
 import SetMinifigs from './SetMinifigs'
 
 const SetFormModal: FC<SetFormModalProps> = ({ isEdit, setData }) => {
-  const { subthemes, ids } = useSetsAutocompleteOptions()
+  const collectionOptions = useCollectionOptions()
+  const subthemes = collectionOptions.subtheme.map(({ value }) => value)
+  const ids = collectionOptions.setId.map(({ value }) => value)
   const { addSet, editSet, isPending } = useSetsMutations()
   const navigate = useNavigate()
   const { classes } = useSetFormModalStyles()
@@ -47,8 +50,8 @@ const SetFormModal: FC<SetFormModalProps> = ({ isEdit, setData }) => {
       setValidationSchema
         .refine(
           ({ id }) => {
-            if (!isEdit) return !ids.includes(id)
-            return setData.id === id || !ids.includes(id)
+            if (!isEdit) return !ids.includes(String(id))
+            return setData.id === id || !ids.includes(String(id))
           },
           {
             path: ['id'],
@@ -138,6 +141,7 @@ const SetFormModal: FC<SetFormModalProps> = ({ isEdit, setData }) => {
               <TimelineField
                 className={classes.gridSpan12}
                 onChange={field.onChange}
+                placeholder="Pick eras, trilogies or titles"
                 value={field.value}
               />
             )}

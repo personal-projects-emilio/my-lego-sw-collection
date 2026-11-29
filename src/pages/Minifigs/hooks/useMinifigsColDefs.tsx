@@ -5,6 +5,7 @@ import type { ColDef, GetQuickFilterTextParams } from 'ag-grid-community'
 import { useAgGridStyles } from 'components/AgGrid'
 import {
   buildActionsColDef,
+  buildFilterContext,
   buildTagsColDef,
   buildTimelineColDef,
   buildTotalContext,
@@ -39,7 +40,10 @@ const useMinifigsColDefs = () => {
             icon: <PiLegoSmiley />,
             variant: 'minifig',
           } satisfies ItemIdCellRenderProps,
-          context: buildTotalContext({ aggregation: 'count' }),
+          context: {
+            ...buildTotalContext({ aggregation: 'count' }),
+            ...buildFilterContext('minifigId'),
+          },
           field: 'id',
           headerName: 'Id',
           initialPinned: 'left',
@@ -54,29 +58,27 @@ const useMinifigsColDefs = () => {
           minWidth: 120,
         },
         {
+          context: buildFilterContext('characterName'),
           field: 'characterName',
           headerName: 'Character Name',
         },
         buildTimelineColDef<CollectionMinifig>(timeline),
-        buildTagsColDef<CollectionMinifig>({
-          tagsVocabulary,
-          itemType: 'minifigs',
-        }),
+        buildTagsColDef<CollectionMinifig>(tagsVocabulary),
         {
           cellClass: agGridClasses.flexAlignCenter,
           cellRenderer: OwnedCellRenderer,
-          context: buildTotalContext<CollectionMinifig>({
-            aggregation: 'sum',
-            getValue: ({ owned }) => owned.total,
-            formatValue: formatFrNumber,
-          }),
+          context: {
+            ...buildTotalContext<CollectionMinifig>({
+              aggregation: 'sum',
+              getValue: ({ owned }) => owned.total,
+              formatValue: formatFrNumber,
+            }),
+            ...buildFilterContext('owned'),
+          },
           field: 'owned',
           headerName: 'Owned',
           resizable: false,
           valueFormatter: ({ value }) => value.total,
-          filter: 'agNumberColumnFilter',
-          filterValueGetter: ({ data }) => data?.owned.total,
-          suppressFloatingFilterButton: false,
           width: 100,
           getQuickFilterText: ({
             data: { owned },
@@ -94,8 +96,6 @@ const useMinifigsColDefs = () => {
           } satisfies ExternalLinksCellRenderProps,
           colId: 'externalLinks',
           field: 'id',
-          filter: false,
-          floatingFilter: false,
           headerName: 'Links',
           resizable: false,
           sortable: false,
