@@ -5,7 +5,11 @@ import { getFilterQueryKey, saveFilter, useFilterQuery } from 'api/filter'
 import debounce from 'lodash/debounce'
 import { useAuth } from 'providers/AuthProvider'
 import type { FilterSearch } from 'types/itemsFilter'
-import { hasFilterSearch, pickFilterSearch } from 'utils/itemsFilter'
+import {
+  parseFilterSearch,
+  pickFilterSearch,
+  toFilterSearch,
+} from 'utils/itemsFilter'
 
 const saveDelay = 400
 
@@ -39,8 +43,8 @@ const useFilterSync = ({
         getFilterQueryKey(userId)
       )
       lastSaved.current = JSON.stringify(pickFilterSearch(saved ?? {}))
-      if (saved && !hasFilterSearch(filterSearch)) {
-        setFilterSearch(saved)
+      if (saved) {
+        setFilterSearch(toFilterSearch(parseFilterSearch(saved)))
         return
       }
     }

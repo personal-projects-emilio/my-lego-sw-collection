@@ -12,6 +12,7 @@ import { useResaleSetsQuery } from 'api/resaleSets'
 import { useTagsQuery } from 'api/tags'
 import { useTimelineQuery } from 'api/timeline'
 import { useCollection, useCollectionOptions } from 'hooks'
+import { useAuth } from 'providers/AuthProvider'
 import type {
   ColumnFilterActions,
   FilterOption,
@@ -117,11 +118,11 @@ const useItemsFilter = <Item>({
   const { setsList } = useCollection()
   const { data: tagsList } = useTagsQuery()
   const { data: timelineList } = useTimelineQuery()
-  const { data: resaleSetsList, isLoading: isResaleSetsLoading } =
-    useResaleSetsQuery()
+  const { idToken } = useAuth()
+  const { data: resaleSetsList } = useResaleSetsQuery()
   const mapFieldsToKnownValues = useMemo(
     () =>
-      setsList && pageItems && tagsList && timelineList && !isResaleSetsLoading
+      setsList && pageItems && tagsList && timelineList
         ? {
             ...Object.fromEntries(
               Object.entries(mapFieldsToOptions).map(([field, options]) => [
@@ -129,16 +130,21 @@ const useItemsFilter = <Item>({
                 new Set(options.map(({ value }) => value)),
               ])
             ),
-            setId: new Set([
-              ...(mapFieldsToOptions.setId ?? []).map(({ value }) => value),
-              ...(resaleSetsList ?? []).map(({ id }) => String(id)),
-            ]),
+            setId:
+              idToken && !resaleSetsList
+                ? undefined
+                : new Set([
+                    ...(mapFieldsToOptions.setId ?? []).map(
+                      ({ value }) => value
+                    ),
+                    ...(resaleSetsList ?? []).map(({ id }) => String(id)),
+                  ]),
             tags: new Set(tagsList.map(({ id }) => id)),
             timeline: new Set(timelineList.map(({ id }) => id)),
           }
         : undefined,
     [
-      isResaleSetsLoading,
+      idToken,
       mapFieldsToOptions,
       pageItems,
       resaleSetsList,
