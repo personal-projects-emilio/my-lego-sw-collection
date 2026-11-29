@@ -14,6 +14,7 @@ import {
   getConfigFields,
   getFieldLabel,
   getFilterOptions,
+  getKnownSetIds,
   hasFilterSearch,
   parseFilterSearch,
   pickFilterSearch,
@@ -256,5 +257,40 @@ test('removeUnknownValues returns the same filter when nothing is unknown', () =
       mapFieldsToKnownValues: { setId: new Set(['75192']) },
     }),
     filter
+  )
+})
+
+test.for([
+  {
+    name: 'checks only the collection when logged out',
+    isLoggedIn: false,
+    resaleSetIds: undefined,
+    expected: ['75192'],
+  },
+  {
+    name: 'knows nothing yet while the resale sets load',
+    isLoggedIn: true,
+    resaleSetIds: undefined,
+    expected: undefined,
+  },
+  {
+    name: 'adds every resale set once loaded',
+    isLoggedIn: true,
+    resaleSetIds: [10179, '75313'],
+    expected: ['75192', '10179', '75313'],
+  },
+] satisfies {
+  name: string
+  isLoggedIn: boolean
+  resaleSetIds?: Array<number | string>
+  expected?: string[]
+}[])('getKnownSetIds $name', ({ isLoggedIn, resaleSetIds, expected }) => {
+  assert.deepEqual(
+    getKnownSetIds({
+      isLoggedIn,
+      resaleSetIds,
+      setIdOptions: [{ label: '75192 · Millennium Falcon', value: '75192' }],
+    }),
+    expected && new Set(expected)
   )
 })

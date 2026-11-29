@@ -211,6 +211,22 @@ export const removeUnknownValues = ({
   })
 }
 
+export const getKnownSetIds = ({
+  isLoggedIn,
+  resaleSetIds,
+  setIdOptions,
+}: {
+  isLoggedIn: boolean
+  resaleSetIds?: Array<number | string>
+  setIdOptions: FilterOption[]
+}) =>
+  isLoggedIn && !resaleSetIds
+    ? undefined
+    : new Set([
+        ...setIdOptions.map(({ value }) => value),
+        ...(resaleSetIds ?? []).map(String),
+      ])
+
 export const getConfigFields = <Item>(
   config: ItemsFilterConfig<Item>
 ): FilterField[] =>

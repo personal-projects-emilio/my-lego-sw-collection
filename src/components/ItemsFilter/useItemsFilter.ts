@@ -30,6 +30,7 @@ import {
   getAppliedFilter,
   getConfigFields,
   getFilterOptions,
+  getKnownSetIds,
   getOptionsByField,
   isListFilterField,
   parseFilterSearch,
@@ -119,7 +120,9 @@ const useItemsFilter = <Item>({
   const { data: tagsList } = useTagsQuery()
   const { data: timelineList } = useTimelineQuery()
   const { idToken } = useAuth()
-  const { data: resaleSetsList } = useResaleSetsQuery()
+  const { data: resaleSetsList } = useResaleSetsQuery({
+    isEnabled: filter.setId.length > 0,
+  })
   const mapFieldsToKnownValues = useMemo(
     () =>
       setsList && pageItems && tagsList && timelineList
@@ -130,15 +133,11 @@ const useItemsFilter = <Item>({
                 new Set(options.map(({ value }) => value)),
               ])
             ),
-            setId:
-              idToken && !resaleSetsList
-                ? undefined
-                : new Set([
-                    ...(mapFieldsToOptions.setId ?? []).map(
-                      ({ value }) => value
-                    ),
-                    ...(resaleSetsList ?? []).map(({ id }) => String(id)),
-                  ]),
+            setId: getKnownSetIds({
+              isLoggedIn: !!idToken,
+              resaleSetIds: resaleSetsList?.map(({ id }) => id),
+              setIdOptions: mapFieldsToOptions.setId ?? [],
+            }),
             tags: new Set(tagsList.map(({ id }) => id)),
             timeline: new Set(timelineList.map(({ id }) => id)),
           }
@@ -155,10 +154,25 @@ const useItemsFilter = <Item>({
   )
 
   useEffect(() => {
-    if (!mapFieldsToKnownValues) return
-    const knownFilter = removeUnknownValues({ filter, mapFieldsToKnownValues })
-    if (knownFilter !== filter) onChange(knownFilter)
-  }, [filter, mapFieldsToKnownValues, onChange])
+    if (
+      !mapFieldsToKnownValues ||
+      removeUnknownValues({ filter, mapFieldsToKnownValues }) === filter
+    )
+      return
+    void navigate({
+      to: '.',
+      search: (previous: FilterSearch) => ({
+        ...previous,
+        ...toFilterSearch(
+          removeUnknownValues({
+            filter: parseFilterSearch(previous),
+            mapFieldsToKnownValues,
+          })
+        ),
+      }),
+      replace: true,
+    })
+  }, [filter, mapFieldsToKnownValues, navigate])
 
   const isExternalFilterPresent = useCallback(
     () => appliedFieldsKey !== '',
