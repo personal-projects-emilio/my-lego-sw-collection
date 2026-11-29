@@ -1,5 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { filterSearchSchema } from 'constants/routes'
+import isEqual from 'lodash/isEqual'
 import { useAuth } from 'providers/AuthProvider'
 import type { FilterSearch } from 'types/itemsFilter'
 import { hasFilterSearch } from 'utils/itemsFilter'
@@ -36,13 +37,14 @@ export const saveFilter = async ({
   const config = { params: { auth: idToken } }
   const queryKey = getFilterQueryKey(userId)
   const previous = queryClient.getQueryData<FilterSearch | null>(queryKey)
-  queryClient.setQueryData(queryKey, hasFilterSearch(filter) ? filter : null)
+  const saved = hasFilterSearch(filter) ? filter : null
+  queryClient.setQueryData(queryKey, saved)
   try {
-    if (hasFilterSearch(filter))
-      await api.put(getFilterEndPoint(userId), filter, config)
+    if (saved) await api.put(getFilterEndPoint(userId), filter, config)
     else await api.delete(getFilterEndPoint(userId), config)
   } catch (saveFailure) {
-    queryClient.setQueryData(queryKey, previous)
+    if (isEqual(queryClient.getQueryData(queryKey), saved))
+      queryClient.setQueryData(queryKey, previous)
     throw saveFailure
   }
 }

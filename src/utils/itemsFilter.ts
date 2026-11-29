@@ -302,7 +302,7 @@ export const getOptionsByField = <Item>({
   return mapFieldsToOptions
 }
 
-export const minifigListGetters = {
+export const mapMinifigFieldsToGetters = {
   characterName: ({ characterName }: { characterName: string }) =>
     toFilterOptions([characterName]),
   minifigId: (minifig: { characterName: string; id: string }) => [
@@ -310,7 +310,7 @@ export const minifigListGetters = {
   ],
 }
 
-export const vocabularyListGetters = {
+export const mapVocabularyFieldsToGetters = {
   tags: ({ effectiveTags }: { effectiveTags: string[] }) =>
     toFilterOptions(effectiveTags),
   timeline: ({ effectiveTimeline }: { effectiveTimeline: string[] }) =>

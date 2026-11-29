@@ -32,7 +32,7 @@ const ResaleSets: FC = () => {
 
   const itemsFilter = useItemsFilter({
     config: resaleSetsFilterConfig,
-    items: resaleSetsList && rows,
+    items: rows,
   })
 
   if (!idToken) return <Navigate to="/sets" />

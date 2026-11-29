@@ -8,6 +8,7 @@ import {
 
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { IRowNode } from 'ag-grid-community'
+import { useResaleSetsQuery } from 'api/resaleSets'
 import { useTagsQuery } from 'api/tags'
 import { useTimelineQuery } from 'api/timeline'
 import { useCollection, useCollectionOptions } from 'hooks'
@@ -77,9 +78,11 @@ const useItemsFilter = <Item>({
   useFilterSync({ filterSearch, setFilterSearch })
 
   const fields = useMemo(() => getConfigFields(config), [config])
-  const { q, ...fieldsSearch } = filterSearch
+  const { q: searchText, ...fieldsSearch } = filterSearch
   const fieldsSearchKey = JSON.stringify(fieldsSearch)
-  const quickFilterText = useDeferredValue(q === undefined ? '' : String(q))
+  const quickFilterText = useDeferredValue(
+    searchText === undefined ? '' : String(searchText)
+  )
   const appliedFilter = useMemo(
     () => getAppliedFilter(parseFilterSearch(JSON.parse(fieldsSearchKey))),
     [fieldsSearchKey]
@@ -114,9 +117,11 @@ const useItemsFilter = <Item>({
   const { setsList } = useCollection()
   const { data: tagsList } = useTagsQuery()
   const { data: timelineList } = useTimelineQuery()
+  const { data: resaleSetsList, isLoading: isResaleSetsLoading } =
+    useResaleSetsQuery()
   const mapFieldsToKnownValues = useMemo(
     () =>
-      setsList && pageItems && tagsList && timelineList
+      setsList && pageItems && tagsList && timelineList && !isResaleSetsLoading
         ? {
             ...Object.fromEntries(
               Object.entries(mapFieldsToOptions).map(([field, options]) => [
@@ -124,11 +129,23 @@ const useItemsFilter = <Item>({
                 new Set(options.map(({ value }) => value)),
               ])
             ),
+            setId: new Set([
+              ...(mapFieldsToOptions.setId ?? []).map(({ value }) => value),
+              ...(resaleSetsList ?? []).map(({ id }) => String(id)),
+            ]),
             tags: new Set(tagsList.map(({ id }) => id)),
             timeline: new Set(timelineList.map(({ id }) => id)),
           }
         : undefined,
-    [mapFieldsToOptions, pageItems, setsList, tagsList, timelineList]
+    [
+      isResaleSetsLoading,
+      mapFieldsToOptions,
+      pageItems,
+      resaleSetsList,
+      setsList,
+      tagsList,
+      timelineList,
+    ]
   )
 
   useEffect(() => {

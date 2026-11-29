@@ -1,10 +1,10 @@
 import type { ItemsFilterConfig } from 'types/itemsFilter'
 import type { CollectionSet } from 'types/sets'
 import {
+  mapVocabularyFieldsToGetters,
   toFilterOptions,
   toMinifigIdOption,
   toSetIdOption,
-  vocabularyListGetters,
 } from 'utils/itemsFilter'
 import { isSetRetired } from 'utils/lego'
 
@@ -21,6 +21,6 @@ export const setsFilterConfig = {
     minifigId: ({ content }) => content.minifigs.map(toMinifigIdOption),
     setId: (set) => [toSetIdOption(set)],
     subtheme: ({ subtheme }) => toFilterOptions([subtheme]),
-    ...vocabularyListGetters,
+    ...mapVocabularyFieldsToGetters,
   },
 } satisfies ItemsFilterConfig<CollectionSet>
