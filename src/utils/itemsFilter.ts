@@ -211,6 +211,25 @@ export const removeUnknownValues = ({
   })
 }
 
+export const getRemovedValuesNotice = ({
+  filter,
+  cleanedFilter,
+}: {
+  filter: ItemsFilter
+  cleanedFilter: ItemsFilter
+}) => {
+  const removed = filterFieldDefinitions.flatMap(({ field, label }) => {
+    if (!isListFilterField(field)) return []
+    const values = filter[field].filter(
+      (value) => !cleanedFilter[field].includes(value)
+    )
+    return values.length ? [`${label}: ${values.join(', ')}`] : []
+  })
+  return removed.length
+    ? `Removed from the filter because they no longer exist: ${removed.join('; ')}`
+    : undefined
+}
+
 export const getKnownSetIds = ({
   isLoggedIn,
   resaleSetIds,

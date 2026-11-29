@@ -6,6 +6,7 @@ import { auth } from 'api/firebase'
 import { onAuthStateChanged } from 'firebase/auth'
 import debounce from 'lodash/debounce'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { FilterSearch } from 'types/itemsFilter'
 import {
   parseFilterSearch,
@@ -33,10 +34,11 @@ const useFilterSync = ({
   const { idToken, userId } = useAuth()
   const queryClient = useQueryClient()
   const { isSuccess } = useFilterQuery()
+  const showSnackbar = useSnackbar()
   const [debouncedSave] = useState(() =>
     debounce((target: Parameters<typeof saveFilter>[0]) => {
-      saveFilter(target).catch((saveFailure) =>
-        console.error('Unable to save the filter', saveFailure)
+      saveFilter(target).catch((cause: unknown) =>
+        showSnackbar({ message: 'Unable to save the filter', cause })
       )
     }, saveDelay)
   )

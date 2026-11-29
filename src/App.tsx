@@ -3,14 +3,21 @@ import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 
-import { QueryClientProvider, RouterProvider, ThemeProvider } from 'providers'
+import {
+  QueryClientProvider,
+  RouterProvider,
+  SnackbarProvider,
+  ThemeProvider,
+} from 'providers'
 
 function App() {
   return (
     <ThemeProvider>
-      <QueryClientProvider>
-        <RouterProvider />
-      </QueryClientProvider>
+      <SnackbarProvider>
+        <QueryClientProvider>
+          <RouterProvider />
+        </QueryClientProvider>
+      </SnackbarProvider>
     </ThemeProvider>
   )
 }

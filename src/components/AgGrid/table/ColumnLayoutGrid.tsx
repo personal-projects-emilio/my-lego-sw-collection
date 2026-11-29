@@ -134,10 +134,8 @@ const ColumnLayoutGrid = <TData,>({
           <ColumnChooserDrawer
             api={layout.api}
             id={chooserId}
-            onClearSaveError={layout.clearSaveError}
             onClose={() => setIsChooserOpen(false)}
             onReset={actions.requestReset}
-            saveError={layout.saveError}
           />
         )}
         <Button
