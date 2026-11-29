@@ -10,16 +10,22 @@ import { useSetsQuery } from 'api/sets'
 import useLooseMinifigsMutations from 'pages/LooseMinifigs/useLooseMinifigsMutations'
 import { useSetsMutations } from 'pages/Sets/hooks'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { Minifig, MinifigsList } from 'types/minifigs'
-import { renameLooseMinifig, renameMinifigInSets } from 'utils/lego'
+import {
+  renameLooseMinifig,
+  renameMinifigInSets,
+  updateLooseMinifig,
+} from 'utils/lego'
 import { assert, isNotNullOrUndefined } from 'utils/typescript'
 
 const useMinifigsMutations = () => {
   const { data: minifigsList } = useMinifigsQuery()
   const { idToken } = useAuth()
+  const showSnackbar = useSnackbar()
   const { data: setsList } = useSetsQuery()
   const { editSetsList } = useSetsMutations()
-  const { editLooseMinifig, editLooseMinifigsList, looseMinifigsList } =
+  const { editLooseMinifigsList, looseMinifigsList } =
     useLooseMinifigsMutations()
 
   const { mutateAsync, isPending } = useMutation({
@@ -40,11 +46,12 @@ const useMinifigsMutations = () => {
         return
       }
 
-      await mutateAsync(updatedMinifigsList, {
-        onError: (err) => console.error('Unable to add the minifig', err),
+      await mutateAsync(updatedMinifigsList).catch((cause: unknown) => {
+        showSnackbar({ message: 'Unable to add the minifig', cause })
+        throw cause
       })
     },
-    [idToken, minifigsList, mutateAsync]
+    [idToken, minifigsList, mutateAsync, showSnackbar]
   )
 
   const deleteMinifig = useCallback(
@@ -60,14 +67,30 @@ const useMinifigsMutations = () => {
         return
       }
 
-      await mutateAsync(updatedMinifigsList, {
-        onError: (err) => console.error('Unable to delete the minifig', err),
-      })
-      if (looseMinifigsList?.some(({ id }) => id === minifigId)) {
-        await editLooseMinifig(minifigId, { quantity: 0 })
+      try {
+        await mutateAsync(updatedMinifigsList)
+        if (looseMinifigsList?.some(({ id }) => id === minifigId)) {
+          await editLooseMinifigsList(
+            updateLooseMinifig({
+              looseMinifigsList,
+              minifigId,
+              changes: { quantity: 0 },
+            })
+          )
+        }
+      } catch (cause) {
+        showSnackbar({ message: 'Unable to delete the minifig', cause })
+        throw cause
       }
     },
-    [idToken, minifigsList, mutateAsync, looseMinifigsList, editLooseMinifig]
+    [
+      idToken,
+      minifigsList,
+      mutateAsync,
+      looseMinifigsList,
+      editLooseMinifigsList,
+      showSnackbar,
+    ]
   )
 
   const editMinifig = useCallback(
@@ -93,25 +116,28 @@ const useMinifigsMutations = () => {
             })
           : setsList
 
-      if (!idToken) {
-        setMinifigsQueryData(updatedMinifigsList)
-      } else {
-        await mutateAsync(updatedMinifigsList, {
-          onError: (err) => console.error('Unable to edit the minifig', err),
-        })
-      }
-      if (renamedSetsList && renamedSetsList !== setsList) {
-        await editSetsList(renamedSetsList)
-      }
-      if (looseMinifigsList && previousMinifig.id !== newMinifig.id) {
-        const renamedLooseMinifigsList = renameLooseMinifig({
-          looseMinifigsList,
-          previousId: previousMinifig.id,
-          newId: newMinifig.id,
-        })
-        if (renamedLooseMinifigsList !== looseMinifigsList) {
-          await editLooseMinifigsList(renamedLooseMinifigsList)
+      try {
+        if (!idToken) {
+          setMinifigsQueryData(updatedMinifigsList)
+        } else {
+          await mutateAsync(updatedMinifigsList)
         }
+        if (renamedSetsList && renamedSetsList !== setsList) {
+          await editSetsList(renamedSetsList)
+        }
+        if (looseMinifigsList && previousMinifig.id !== newMinifig.id) {
+          const renamedLooseMinifigsList = renameLooseMinifig({
+            looseMinifigsList,
+            previousId: previousMinifig.id,
+            newId: newMinifig.id,
+          })
+          if (renamedLooseMinifigsList !== looseMinifigsList) {
+            await editLooseMinifigsList(renamedLooseMinifigsList)
+          }
+        }
+      } catch (cause) {
+        showSnackbar({ message: 'Unable to edit the minifig', cause })
+        throw cause
       }
     },
     [
@@ -122,6 +148,7 @@ const useMinifigsMutations = () => {
       editSetsList,
       looseMinifigsList,
       editLooseMinifigsList,
+      showSnackbar,
     ]
   )
 
@@ -134,9 +161,7 @@ const useMinifigsMutations = () => {
         return
       }
 
-      await mutateAsync(newMinifigsList, {
-        onError: (err) => console.error('Unable to edit minifigs list', err),
-      })
+      await mutateAsync(newMinifigsList)
     },
     [idToken, minifigsList, mutateAsync]
   )

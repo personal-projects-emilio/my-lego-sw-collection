@@ -13,6 +13,7 @@ import {
 } from 'api/columnLayout'
 import debounce from 'lodash/debounce'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { ColumnLayout, ColumnLayoutId } from 'types/columnLayout'
 import {
   hideExcluded,
@@ -43,9 +44,8 @@ const useColumnLayout = <TData>({
     error,
     isLoading,
   } = useColumnLayoutQuery(columnLayoutId)
+  const showSnackbar = useSnackbar()
   const [api, setApi] = useState<GridApi<TData>>()
-  const [saveError, setSaveError] = useState<string>()
-  const [dismissedLoadError, setDismissedLoadError] = useState<Error>()
   const [isResetting, setIsResetting] = useState(false)
   const [resetCount, setResetCount] = useState(0)
   const [totalRowOverride, setTotalRowOverride] = useState<{
@@ -65,20 +65,23 @@ const useColumnLayout = <TData>({
   )
   const [debouncedSave] = useState(() =>
     debounce((target: Parameters<typeof saveColumnLayout>[0]) => {
-      saveColumnLayout(target)
-        .then(() => setSaveError(undefined))
-        .catch((saveFailure) => {
-          console.error('Unable to save the column layout', saveFailure)
-          setSaveError('Unable to save the column layout')
-        })
+      saveColumnLayout(target).catch((cause: unknown) =>
+        showSnackbar({ message: 'Unable to save the column layout', cause })
+      )
     }, saveDelay)
   )
 
   useEffect(() => () => void debouncedSave.flush(), [debouncedSave, userId])
 
   useEffect(() => {
-    if (error) console.error('Unable to load the column layout', error)
-  }, [error])
+    if (error)
+      showSnackbar({
+        message:
+          'Unable to load your column layout, so column changes are not saved',
+        severity: 'warning',
+        cause: error,
+      })
+  }, [error, showSnackbar])
 
   const saveLayout = useCallback(
     (next: ColumnLayout) => {
@@ -126,10 +129,8 @@ const useColumnLayout = <TData>({
       setIsResetting(true)
       try {
         await deleteColumnLayout({ idToken, userId, columnLayoutId })
-        setSaveError(undefined)
-      } catch (resetFailure) {
-        console.error('Unable to reset the column layout', resetFailure)
-        setSaveError('Unable to reset the column layout')
+      } catch (cause) {
+        showSnackbar({ message: 'Unable to reset the column layout', cause })
       } finally {
         setIsResetting(false)
       }
@@ -140,10 +141,6 @@ const useColumnLayout = <TData>({
   return {
     api,
     canSave: !!userId && !!idToken,
-    clearSaveError: () => {
-      setSaveError(undefined)
-      setDismissedLoadError(error ?? undefined)
-    },
     columnDefs: useMemo(() => hideExcluded(columnDefs), [columnDefs]),
     excludedColIds,
     gridKey: resetCount,
@@ -161,11 +158,6 @@ const useColumnLayout = <TData>({
     reset,
     isTotalRowShown,
     toggleTotalRow,
-    saveError:
-      saveError ??
-      (error && error !== dismissedLoadError
-        ? 'Unable to load your column layout, so column changes are not saved'
-        : undefined),
   }
 }
 

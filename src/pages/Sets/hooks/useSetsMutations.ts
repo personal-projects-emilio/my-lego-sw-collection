@@ -3,12 +3,14 @@ import { useCallback } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { mutateSets, setSetsQueryData, useSetsQuery } from 'api/sets'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { Set, SetsList } from 'types/sets'
 import { assert, isNotNullOrUndefined } from 'utils/typescript'
 
 const useSetsMutations = () => {
   const { data: setsList } = useSetsQuery()
   const { idToken } = useAuth()
+  const showSnackbar = useSnackbar()
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: mutateSets,
@@ -28,11 +30,12 @@ const useSetsMutations = () => {
         return
       }
 
-      await mutateAsync(updatedSetsList, {
-        onError: (err) => console.error('Unable to add the set', err),
+      await mutateAsync(updatedSetsList).catch((cause: unknown) => {
+        showSnackbar({ message: 'Unable to add the set', cause })
+        throw cause
       })
     },
-    [idToken, setsList, mutateAsync]
+    [idToken, setsList, mutateAsync, showSnackbar]
   )
 
   const deleteSet = useCallback(
@@ -46,11 +49,12 @@ const useSetsMutations = () => {
         return
       }
 
-      await mutateAsync(updatedSetsList, {
-        onError: (err) => console.error('Unable to delete the set', err),
+      await mutateAsync(updatedSetsList).catch((cause: unknown) => {
+        showSnackbar({ message: 'Unable to delete the set', cause })
+        throw cause
       })
     },
-    [idToken, setsList, mutateAsync]
+    [idToken, setsList, mutateAsync, showSnackbar]
   )
 
   const editSet = useCallback(
@@ -71,11 +75,12 @@ const useSetsMutations = () => {
         return
       }
 
-      await mutateAsync(updatedSetsList, {
-        onError: (err) => console.error('Unable to edit the set', err),
+      await mutateAsync(updatedSetsList).catch((cause: unknown) => {
+        showSnackbar({ message: 'Unable to edit the set', cause })
+        throw cause
       })
     },
-    [idToken, setsList, mutateAsync]
+    [idToken, setsList, mutateAsync, showSnackbar]
   )
 
   const editSetsList = useCallback(
@@ -87,9 +92,7 @@ const useSetsMutations = () => {
         return
       }
 
-      await mutateAsync(newSetsList, {
-        onError: (err) => console.error('Unable to edit sets list', err),
-      })
+      await mutateAsync(newSetsList)
     },
     [idToken, setsList, mutateAsync]
   )

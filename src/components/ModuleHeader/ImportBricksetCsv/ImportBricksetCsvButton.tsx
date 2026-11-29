@@ -19,6 +19,7 @@ import {
 import { useSetsQuery } from 'api/sets'
 import { getDefaultSetFormValues } from 'pages/Sets/components/SetFormModal/SetFormModal.constant'
 import { useSetsMutations } from 'pages/Sets/hooks'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { BricksetIgnoreList, BricksetRow } from 'types/brickset'
 import { compareIds, toUniqueSortedArray } from 'utils/array'
 import {
@@ -53,6 +54,7 @@ const ImportBricksetCsvButton: FC = () => {
   const { editSetsList, isPending: isSetsPending } = useSetsMutations()
   const { mutateAsync: saveIgnoreList, isPending: isIgnoreListPending } =
     useBricksetIgnoreListMutation()
+  const showSnackbar = useSnackbar()
 
   const ignoreList = editedIgnoreList ?? savedIgnoreList
   const report = useMemo(
@@ -157,15 +159,19 @@ const ImportBricksetCsvButton: FC = () => {
 
   const onValidate = async () => {
     if (!report || !ignoreList) return
-    await saveIgnoreList(ignoreList)
-    if (appliedUpdatesCount > 0 || addedSets.length > 0) {
-      await editSetsList(
-        [...skipChanges({ report, skippedKeys }), ...addedSets].sort((a, b) =>
-          compareIds(a.id, b.id)
+    try {
+      await saveIgnoreList(ignoreList)
+      if (appliedUpdatesCount > 0 || addedSets.length > 0) {
+        await editSetsList(
+          [...skipChanges({ report, skippedKeys }), ...addedSets].sort((a, b) =>
+            compareIds(a.id, b.id)
+          )
         )
-      )
+      }
+      onClose()
+    } catch (cause) {
+      showSnackbar({ message: 'Unable to save the Brickset import', cause })
     }
-    onClose()
   }
 
   const hasChanges = Boolean(

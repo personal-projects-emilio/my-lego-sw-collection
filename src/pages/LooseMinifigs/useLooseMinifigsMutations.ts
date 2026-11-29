@@ -7,6 +7,7 @@ import {
   useLooseMinifigsQuery,
 } from 'api/looseMinifigs'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { LooseMinifig, LooseMinifigsList, Minifig } from 'types/minifigs'
 import { updateLooseMinifig } from 'utils/lego'
 import { assert, isNotNullOrUndefined } from 'utils/typescript'
@@ -14,6 +15,7 @@ import { assert, isNotNullOrUndefined } from 'utils/typescript'
 const useLooseMinifigsMutations = () => {
   const { data: looseMinifigsList } = useLooseMinifigsQuery()
   const { idToken } = useAuth()
+  const showSnackbar = useSnackbar()
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (data: LooseMinifigsList) => mutateLooseMinifigs(data),
@@ -28,10 +30,7 @@ const useLooseMinifigsMutations = () => {
       if (!idToken) return
 
       await mutateAsync(newLooseMinifigsList, {
-        onError: (err) => {
-          setLooseMinifigsQueryData(looseMinifigsList)
-          console.error('Unable to edit the loose minifigs list', err)
-        },
+        onError: () => setLooseMinifigsQueryData(looseMinifigsList),
       })
     },
     [idToken, looseMinifigsList, mutateAsync]
@@ -42,9 +41,12 @@ const useLooseMinifigsMutations = () => {
       assert(isNotNullOrUndefined(looseMinifigsList))
       await editLooseMinifigsList(
         updateLooseMinifig({ looseMinifigsList, minifigId, changes })
-      )
+      ).catch((cause: unknown) => {
+        showSnackbar({ message: 'Unable to edit the loose minifig', cause })
+        throw cause
+      })
     },
-    [editLooseMinifigsList, looseMinifigsList]
+    [editLooseMinifigsList, looseMinifigsList, showSnackbar]
   )
 
   return {

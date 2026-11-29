@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { MdRestartAlt } from 'react-icons/md'
 
-import {
-  Alert,
-  Button,
-  Checkbox,
-  type Theme,
-  useMediaQuery,
-} from '@mui/material'
+import { Button, Checkbox, type Theme, useMediaQuery } from '@mui/material'
 import type { GridApi } from 'ag-grid-community'
 import SearchField from 'components/inputs/SearchField'
 import SideDrawer from 'components/SideDrawer'
@@ -20,19 +14,15 @@ import useChooserColumns from './useChooserColumns'
 type ColumnChooserDrawerProps<TData> = {
   api: GridApi<TData>
   id: string
-  onClearSaveError: () => void
   onClose: () => void
   onReset: () => void
-  saveError?: string
 }
 
 const ColumnChooserDrawer = <TData,>({
   api,
   id,
-  onClearSaveError,
   onClose,
   onReset,
-  saveError,
 }: ColumnChooserDrawerProps<TData>) => {
   const { classes } = useColumnChooserStyles()
   const isWide = useMediaQuery<Theme>((theme) => theme.breakpoints.up('md'))
@@ -44,16 +34,9 @@ const ColumnChooserDrawer = <TData,>({
     <SideDrawer
       defaultWidth={320}
       footer={
-        <>
-          {saveError && (
-            <Alert onClose={onClearSaveError} severity="error">
-              {saveError}
-            </Alert>
-          )}
-          <Button color="error" onClick={onReset} startIcon={<MdRestartAlt />}>
-            Reset columns
-          </Button>
-        </>
+        <Button color="error" onClick={onReset} startIcon={<MdRestartAlt />}>
+          Reset columns
+        </Button>
       }
       id={id}
       isDocked={isWide}

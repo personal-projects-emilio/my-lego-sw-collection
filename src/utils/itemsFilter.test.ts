@@ -15,6 +15,7 @@ import {
   getFieldLabel,
   getFilterOptions,
   getKnownSetIds,
+  getRemovedValuesNotice,
   hasFilterSearch,
   parseFilterSearch,
   pickFilterSearch,
@@ -257,6 +258,42 @@ test('removeUnknownValues returns the same filter when nothing is unknown', () =
       mapFieldsToKnownValues: { setId: new Set(['75192']) },
     }),
     filter
+  )
+})
+
+test.for([
+  {
+    name: 'returns nothing when no value was removed',
+    filter: { setId: ['75192'] },
+    cleanedFilter: { setId: ['75192'] },
+    expected: undefined,
+  },
+  {
+    name: 'names the removed values of one field',
+    filter: { setId: ['75192', '1', '2'] },
+    cleanedFilter: { setId: ['75192'] },
+    expected:
+      'Removed from the filter because they no longer exist: Set ID: 1, 2',
+  },
+  {
+    name: 'lists each field with removed values',
+    filter: { setId: ['1'], tags: ['vehicle', 'deleted'] },
+    cleanedFilter: { tags: ['vehicle'] },
+    expected:
+      'Removed from the filter because they no longer exist: Set ID: 1; Tags: deleted',
+  },
+] satisfies {
+  name: string
+  filter: Partial<ItemsFilter>
+  cleanedFilter: Partial<ItemsFilter>
+  expected: string | undefined
+}[])('getRemovedValuesNotice $name', ({ filter, cleanedFilter, expected }) => {
+  assert.equal(
+    getRemovedValuesNotice({
+      filter: { ...emptyItemsFilter, ...filter },
+      cleanedFilter: { ...emptyItemsFilter, ...cleanedFilter },
+    }),
+    expected
   )
 })
 

@@ -13,6 +13,7 @@ import { useTagsQuery } from 'api/tags'
 import { useTimelineQuery } from 'api/timeline'
 import { useCollection, useCollectionOptions } from 'hooks'
 import { useAuth } from 'providers/AuthProvider'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type {
   ColumnFilterActions,
   FilterOption,
@@ -32,6 +33,7 @@ import {
   getFilterOptions,
   getKnownSetIds,
   getOptionsByField,
+  getRemovedValuesNotice,
   isListFilterField,
   parseFilterSearch,
   pickFilterSearch,
@@ -120,6 +122,7 @@ const useItemsFilter = <Item>({
   const { data: tagsList } = useTagsQuery()
   const { data: timelineList } = useTimelineQuery()
   const { idToken } = useAuth()
+  const showSnackbar = useSnackbar()
   const { data: resaleSetsList } = useResaleSetsQuery({
     isEnabled: filter.setId.length > 0,
   })
@@ -154,11 +157,14 @@ const useItemsFilter = <Item>({
   )
 
   useEffect(() => {
-    if (
-      !mapFieldsToKnownValues ||
-      removeUnknownValues({ filter, mapFieldsToKnownValues }) === filter
-    )
-      return
+    if (!mapFieldsToKnownValues) return
+    const cleanedFilter = removeUnknownValues({
+      filter,
+      mapFieldsToKnownValues,
+    })
+    if (cleanedFilter === filter) return
+    const notice = getRemovedValuesNotice({ filter, cleanedFilter })
+    if (notice) showSnackbar({ message: notice, severity: 'warning' })
     void navigate({
       to: '.',
       search: (previous: FilterSearch) => ({
@@ -172,7 +178,7 @@ const useItemsFilter = <Item>({
       }),
       replace: true,
     })
-  }, [filter, mapFieldsToKnownValues, navigate])
+  }, [filter, mapFieldsToKnownValues, navigate, showSnackbar])
 
   const isExternalFilterPresent = useCallback(
     () => appliedFieldsKey !== '',

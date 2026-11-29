@@ -3,7 +3,7 @@ import { MdAdd, MdUndo, MdUnfoldLess, MdUnfoldMore } from 'react-icons/md'
 
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
-import { Alert, Button, IconButton, Tooltip, Typography } from '@mui/material'
+import { Button, IconButton, Tooltip, Typography } from '@mui/material'
 import SideDrawer from 'components/SideDrawer'
 import type { Tag, TagId } from 'types/tags'
 import { addTag, editTag } from 'utils/tags'
@@ -26,8 +26,7 @@ import useTagTree from './useTagTree'
 
 const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
   const { classes } = useTagsDrawerStyles()
-  const { state, isPending, error, setError, run, lastEdit, undo } =
-    useTagEdits()
+  const { state, isPending, run, lastEdit, undo } = useTagEdits()
   const [editing, setEditing] = useState<Editing>()
   const [menu, setMenu] = useState<{ anchor: HTMLElement; id: TagId }>()
   const [deleting, setDeleting] = useState<Tag>()
@@ -139,11 +138,6 @@ const TagsDrawer: FC<{ onClose: () => void }> = ({ onClose }) => {
       defaultWidth={480}
       footer={
         <>
-          {error && (
-            <Alert onClose={() => setError(undefined)} severity="error">
-              {error}
-            </Alert>
-          )}
           <Button
             disabled={!lastDescription}
             loading={isPending}

@@ -8,7 +8,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Typography,
 } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
 import { Autocomplete, Checkbox, FormTextField } from 'components/inputs'
@@ -60,12 +59,7 @@ const AddLooseMinifigFormModal: FC = () => {
     [availableMinifigs]
   )
 
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    setError,
-  } = useForm<StoredLooseMinifig>({
+  const { control, handleSubmit } = useForm<StoredLooseMinifig>({
     defaultValues: defaultLooseMinifigFormValues,
     resolver: zodResolver(schema),
     mode: 'onSubmit',
@@ -77,9 +71,7 @@ const AddLooseMinifigFormModal: FC = () => {
   }
 
   const onSubmit: SubmitHandler<StoredLooseMinifig> = ({ id, ...loose }) =>
-    editLooseMinifig(id, loose).then(onClose, () =>
-      setError('root', { message: 'Unable to add the loose minifig' })
-    )
+    editLooseMinifig(id, loose).then(onClose, () => undefined)
 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
@@ -144,11 +136,6 @@ const AddLooseMinifigFormModal: FC = () => {
             required
             type="number"
           />
-          {errors.root && (
-            <Typography color="error" className={classes.fullWidth}>
-              {errors.root.message}
-            </Typography>
-          )}
         </form>
       </DialogContent>
       <DialogActions>
