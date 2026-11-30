@@ -7,7 +7,7 @@ import {
   retainSearchParams,
   type RouteIds,
 } from '@tanstack/react-router'
-import Layout from 'components/Layout'
+import Layout from 'components/layout/Layout'
 import {
   addMinifigSearchSchema,
   addSetSearchSchema,

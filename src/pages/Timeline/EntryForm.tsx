@@ -1,6 +1,11 @@
 import { type FC, useId, useState } from 'react'
 
 import { Alert, Button, Typography } from '@mui/material'
+import {
+  countLabel,
+  type Counts,
+  pluralize,
+} from 'components/dataDisplay/TimelineEraSections'
 import useVocabularyMutations, {
   PartlySavedError,
   timelineVocabularyConfig,
@@ -14,7 +19,6 @@ import {
   type TimelineState,
 } from 'utils/timeline'
 
-import { countLabel, type Counts, pluralize } from './counts'
 import EntryFields from './EntryFields'
 import useEntryPanelStyles from './EntryPanel.styles'
 

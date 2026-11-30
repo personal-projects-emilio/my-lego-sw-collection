@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { PiLego } from 'react-icons/pi'
 
 import type { ColDef } from 'ag-grid-community'
-import { useAgGridStyles } from 'components/AgGrid'
+import { useAgGridStyles } from 'components/dataDisplay/AgGridTable'
 import {
   buildActionsColDef,
   buildFilterContext,
@@ -12,7 +12,7 @@ import {
   numberColDef,
   OverflowTypographyCellRenderer,
   type ResaleSetActionsCellRendererProps,
-} from 'components/AgGrid/column'
+} from 'components/dataDisplay/AgGridTable/column'
 import capitalize from 'lodash/capitalize'
 import type { ResaleSet } from 'types/resale'
 import {

@@ -1,0 +1,32 @@
+import { Meta, Primary } from '@storybook/addon-docs/blocks'
+
+import MobileCanvas from '../../../../.storybook/MobileCanvas'
+import * as stories from './Header.stories'
+
+<Meta of={stories} />
+
+# Header
+
+The app bar: logo, title and the navigation between pages.
+
+<Primary />
+
+## Small screen
+
+Below the `md` breakpoint: a short title and a burger menu.
+
+<MobileCanvas of={stories.SmallScreen} />
+
+## Use it for
+
+- The top of the layout only. It has no props.
+
+## Rules
+
+- On `md` screens and wider it shows the full title and tabs. Below, a short title and a burger menu.
+- Loose minifigs and Resale sets only show when signed in. Switch the Role toolbar to see them.
+- Add a page to both `TabsNavigation` and `BurgerMenuNavigation`.
+
+## Limits
+
+- Like the Brickset import, the signed-in tabs check for a signed-in user, not for the owner.

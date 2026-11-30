@@ -3,9 +3,12 @@ import { type FC, useMemo, useState } from 'react'
 import { Alert, FormControlLabel, Skeleton, Switch } from '@mui/material'
 import { Navigate, Outlet } from '@tanstack/react-router'
 import { useResaleSetsQuery } from 'api/resaleSets'
-import { AgGridTable } from 'components/AgGrid/table'
-import { ItemsFilterBar, useItemsFilter } from 'components/ItemsFilter'
-import ModuleHeader from 'components/ModuleHeader/ModuleHeader'
+import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  ItemsFilterBar,
+  useItemsFilter,
+} from 'components/inputs/ItemsFilterBar'
+import ModuleHeader from 'components/layout/ModuleHeader/ModuleHeader'
 import { defaultSetsColumnDefs } from 'pages/Sets/Sets.constants'
 import { useAuth } from 'providers/AuthProvider'
 import { getResaleTotals, getResaleValues } from 'utils/lego'

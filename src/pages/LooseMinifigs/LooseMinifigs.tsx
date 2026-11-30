@@ -2,9 +2,12 @@ import { type FC, useMemo } from 'react'
 
 import { Skeleton } from '@mui/material'
 import { Navigate, Outlet } from '@tanstack/react-router'
-import { AgGridTable } from 'components/AgGrid/table'
-import { ItemsFilterBar, useItemsFilter } from 'components/ItemsFilter'
-import ModuleHeader from 'components/ModuleHeader/ModuleHeader'
+import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  ItemsFilterBar,
+  useItemsFilter,
+} from 'components/inputs/ItemsFilterBar'
+import ModuleHeader from 'components/layout/ModuleHeader/ModuleHeader'
 import { useCollection } from 'hooks'
 import { defaultMinifigsColumnDefs } from 'pages/Minifigs/Minifigs.constants'
 import { useAuth } from 'providers/AuthProvider'

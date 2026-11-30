@@ -2,9 +2,12 @@ import type { FC } from 'react'
 
 import { Skeleton } from '@mui/material'
 import { Outlet } from '@tanstack/react-router'
-import { AgGridTable } from 'components/AgGrid/table'
-import { ItemsFilterBar, useItemsFilter } from 'components/ItemsFilter'
-import ModuleHeader from 'components/ModuleHeader/ModuleHeader'
+import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  ItemsFilterBar,
+  useItemsFilter,
+} from 'components/inputs/ItemsFilterBar'
+import ModuleHeader from 'components/layout/ModuleHeader/ModuleHeader'
 import { useCollection } from 'hooks'
 
 import { useMinifigsColDefs, useMinifigsFilterConfig } from './hooks'

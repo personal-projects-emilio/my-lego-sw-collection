@@ -11,14 +11,14 @@ import {
   Typography,
 } from '@mui/material'
 import { useNavigate } from '@tanstack/react-router'
-import DisplayIfAuthenticated from 'components/DisplayIfAuthenticated'
 import {
   Autocomplete,
   Checkbox,
   FormTextField,
   TagsAutocomplete,
 } from 'components/inputs'
-import { TimelineField } from 'components/Timeline'
+import { TimelineField } from 'components/inputs/TimelineField'
+import DisplayIfAuthenticated from 'components/layout/DisplayIfAuthenticated'
 import { useCollectionOptions } from 'hooks'
 import { useSetsMutations } from 'pages/Sets/hooks'
 import { type SetFormInput, setValidationSchema } from 'types/sets'

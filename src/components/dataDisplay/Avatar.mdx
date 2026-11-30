@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './Avatar.stories'
+
+<Meta of={stories} />
+
+# Avatar
+
+A small 24 px badge on the primary colour, for a count or an icon next to a label.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- A count in a grid cell, like the owned quantity of a minifig.
+- A ratio, like owned over total (`12 / 40`).
+- An icon, like the one in the Id column that shows the picture on hover.
+
+## Rules
+
+- `circular` is for an icon or one or two characters only. Anything longer goes in `rounded`.
+- `rounded` grows to fit its text and stays centred. Use it for ratios and numbers of three digits or more.
+- There is no `square` variant: the type leaves it out on purpose.
+- Keep the content short. The avatar never wraps or truncates.
+
+## Limits
+
+- One size: 24 px high. Don't resize it with a class; ask for a size prop instead.
+
+<Stories includePrimary={false} />

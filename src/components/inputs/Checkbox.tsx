@@ -32,11 +32,9 @@ const Checkbox = forwardRef<HTMLButtonElement, CustomCheckboxProps>(
         }}
       />
     )
-    if (label)
-      return (
-        <FormControlLabel {...props} control={checkboxElement} label={label} />
-      )
-    return checkboxElement
+    return (
+      <FormControlLabel {...props} control={checkboxElement} label={label} />
+    )
   }
 )
 

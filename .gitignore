@@ -26,3 +26,5 @@ dist-ssr
 
 # Env variables
 .env
+coverage
+.vitest

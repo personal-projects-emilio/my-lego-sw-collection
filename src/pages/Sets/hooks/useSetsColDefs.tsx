@@ -6,7 +6,7 @@ import type {
   GetQuickFilterTextParams,
   ValueFormatterParams,
 } from 'ag-grid-community'
-import { useAgGridStyles } from 'components/AgGrid'
+import { useAgGridStyles } from 'components/dataDisplay/AgGridTable'
 import {
   buildActionsColDef,
   buildFilterContext,
@@ -22,7 +22,7 @@ import {
   numberColDef,
   OverflowTypographyCellRenderer,
   type SetActionsCellRendererProps,
-} from 'components/AgGrid/column'
+} from 'components/dataDisplay/AgGridTable/column'
 import { useTagsVocabulary, useTimeline } from 'hooks'
 import sumBy from 'lodash/sumBy'
 import { useAuth } from 'providers/AuthProvider'

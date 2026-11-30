@@ -4,6 +4,7 @@ import {
   Autocomplete as MuiAutocomplete,
   Checkbox,
   Chip,
+  InputAdornment,
   ListSubheader,
   TextField,
   type TextFieldProps,
@@ -11,8 +12,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useTagsQuery } from 'api/tags'
-import { TagsDrawerButton } from 'components/TagsDrawer'
-import TreeView from 'components/TreeView'
+import TreeView from 'components/dataDisplay/TreeView'
+import { TagsDrawerButton } from 'components/overlays/TagsDrawer'
 import { useTagsVocabulary } from 'hooks'
 import type { InheritedTags, TagId, TagTarget } from 'types/tags'
 import { filterTagsAfterPick, getStoredTagsAfterPick } from 'utils/tags'
@@ -85,9 +86,9 @@ const TagsAutocomplete = forwardRef<HTMLInputElement, TagsAutocompleteProps>(
       inheritedTags,
     })
 
-    const autocomplete = (
+    return (
       <MuiAutocomplete
-        className={isFilter ? className : classes.grow}
+        className={className}
         disableCloseOnSelect
         disabled={disabled}
         getOptionDisabled={(id) => isInherited(id) || isCovered(id)}
@@ -116,6 +117,24 @@ const TagsAutocomplete = forwardRef<HTMLInputElement, TagsAutocompleteProps>(
             name={name}
             variant="outlined"
             {...textFieldProps}
+            slotProps={
+              isFilter
+                ? params.slotProps
+                : {
+                    ...params.slotProps,
+                    input: {
+                      ...params.slotProps.input,
+                      startAdornment: (
+                        <>
+                          <InputAdornment position="start">
+                            <TagsDrawerButton />
+                          </InputAdornment>
+                          {params.slotProps.input.startAdornment}
+                        </>
+                      ),
+                    },
+                  }
+            }
           />
         )}
         renderGroup={({ key, group, children }) => (
@@ -253,14 +272,6 @@ const TagsAutocomplete = forwardRef<HTMLInputElement, TagsAutocompleteProps>(
         }}
         value={chips}
       />
-    )
-
-    if (isFilter) return autocomplete
-    return (
-      <div className={`${classes.field} ${className ?? ''}`}>
-        {autocomplete}
-        <TagsDrawerButton className={classes.editButton} />
-      </div>
     )
   }
 )

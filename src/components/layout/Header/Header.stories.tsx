@@ -1,0 +1,89 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { Canvas } from 'storybook/internal/types'
+import { expect, screen, userEvent, within } from 'storybook/test'
+
+import Header from './Header'
+
+const meta = {
+  component: Header,
+  parameters: { layout: 'fullscreen', route: '/minifigs' },
+} satisfies Meta<typeof Header>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+const publicTabs = [
+  ['Minifigs', '/minifigs'],
+  ['Sets', '/sets'],
+  ['Timeline', '/timeline'],
+]
+
+const signedInTabs = [
+  ['Loose minifigs', '/loose-minifigs'],
+  ['Resale sets', '/resale-sets'],
+]
+
+const findTabList = async (canvas: Canvas) =>
+  within(
+    await canvas.findByRole('tablist', {
+      name: 'Application tab navigation',
+    })
+  )
+
+export const Default: Story = {
+  play: async ({ canvas, step }) => {
+    const tabs = await findTabList(canvas)
+
+    await step('Each public tab links to its page', async () => {
+      for (const [name, href] of publicTabs)
+        await expect(tabs.getByRole('tab', { name })).toHaveAttribute(
+          'href',
+          href
+        )
+    })
+
+    await step('Logged out shows Login and no private tabs', async () => {
+      await expect(tabs.getByRole('tab', { name: 'Login' })).toHaveAttribute(
+        'href',
+        '/auth'
+      )
+      for (const [name] of signedInTabs)
+        await expect(tabs.queryByRole('tab', { name })).not.toBeInTheDocument()
+    })
+  },
+}
+
+export const SignedIn: Story = {
+  globals: { role: 'owner' },
+  tags: ['!autodocs', '!dev'],
+  play: async ({ canvas }) => {
+    const tabs = await findTabList(canvas)
+    for (const [name, href] of signedInTabs)
+      await expect(tabs.getByRole('tab', { name })).toHaveAttribute(
+        'href',
+        href
+      )
+    await expect(tabs.getByRole('tab', { name: 'Logout' })).toBeVisible()
+    await expect(
+      tabs.queryByRole('tab', { name: 'Login' })
+    ).not.toBeInTheDocument()
+  },
+}
+
+export const SmallScreen: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  parameters: { docs: { story: { height: '360px', inline: false } } },
+  tags: ['!autodocs'],
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Application burger menu' })
+    )
+    const menu = within(await screen.findByRole('menu'))
+    for (const [name, href] of publicTabs)
+      await expect(menu.getByRole('menuitem', { name })).toHaveAttribute(
+        'href',
+        href
+      )
+  },
+}

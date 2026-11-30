@@ -1,8 +1,8 @@
-import { type FC, useRef } from 'react'
+import { type FC, useRef, useState } from 'react'
 import { FaSearch } from 'react-icons/fa'
 import { MdClose } from 'react-icons/md'
 
-import { IconButton, InputAdornment, TextField } from '@mui/material'
+import { IconButton, InputAdornment, TextField, Tooltip } from '@mui/material'
 import { makeStyles } from 'tss-react/mui'
 
 type SearchFieldProps = {
@@ -12,6 +12,7 @@ type SearchFieldProps = {
 }
 
 const useSearchFieldStyles = makeStyles({ name: 'SearchField' })({
+  field: { '& input': { textOverflow: 'ellipsis' } },
   hidden: { visibility: 'hidden' },
 })
 
@@ -22,6 +23,7 @@ const SearchField: FC<SearchFieldProps> = ({
 }) => {
   const { classes } = useSearchFieldStyles()
   const inputRef = useRef<HTMLInputElement>(null)
+  const [isCut, setIsCut] = useState(false)
 
   const clear = () => {
     onChange('')
@@ -29,41 +31,56 @@ const SearchField: FC<SearchFieldProps> = ({
   }
 
   return (
-    <TextField
-      inputRef={inputRef}
-      label={label}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && value) clear()
+    <Tooltip
+      disableFocusListener
+      onOpen={() => {
+        const input = inputRef.current
+        setIsCut(
+          !!input &&
+            input !== document.activeElement &&
+            input.scrollWidth > input.clientWidth
+        )
       }}
-      size="small"
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <FaSearch />
-            </InputAdornment>
-          ),
-          endAdornment: (
-            <InputAdornment
-              position="end"
-              className={value ? undefined : classes.hidden}
-            >
-              <IconButton
-                aria-label={`Clear ${label.toLowerCase()}`}
-                edge="end"
-                onClick={clear}
-                size="small"
+      title={isCut ? value : ''}
+    >
+      <TextField
+        className={classes.field}
+        inputRef={inputRef}
+        label={label}
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={() => setIsCut(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && value) clear()
+        }}
+        size="small"
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <FaSearch />
+              </InputAdornment>
+            ),
+            endAdornment: (
+              <InputAdornment
+                position="end"
+                className={value ? undefined : classes.hidden}
               >
-                <MdClose />
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-      value={value}
-      variant="outlined"
-    />
+                <IconButton
+                  aria-label={`Clear ${label.toLowerCase()}`}
+                  edge="end"
+                  onClick={clear}
+                  size="small"
+                >
+                  <MdClose />
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
+        }}
+        value={value}
+        variant="outlined"
+      />
+    </Tooltip>
   )
 }
 

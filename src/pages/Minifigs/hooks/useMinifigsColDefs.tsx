@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { PiLegoSmiley } from 'react-icons/pi'
 
 import type { ColDef, GetQuickFilterTextParams } from 'ag-grid-community'
-import { useAgGridStyles } from 'components/AgGrid'
+import { useAgGridStyles } from 'components/dataDisplay/AgGridTable'
 import {
   buildActionsColDef,
   buildFilterContext,
@@ -16,7 +16,7 @@ import {
   type ItemIdCellRenderProps,
   type MinifigActionsCellRendererProps,
   OverflowTypographyCellRenderer,
-} from 'components/AgGrid/column'
+} from 'components/dataDisplay/AgGridTable/column'
 import { useTagsVocabulary, useTimeline } from 'hooks'
 import type { CollectionMinifig } from 'types/minifigs'
 import { formatFrNumber } from 'utils/format'

@@ -1,0 +1,36 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './Menu.stories'
+
+<Meta of={stories} />
+
+# Menu
+
+A menu built from a list of item definitions: actions, radios, switches, links, submenus and dividers.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Every menu in the app: the column header menu, a tag's menu in the tags drawer, the burger navigation.
+- Context menus at the pointer, with `anchor` set to `{ top, left }`.
+
+## Rules
+
+- Build menus from `items`, never from MUI `MenuItem`s, so every menu looks and behaves the same.
+- The menu is open while `anchor` is set. Set it to the clicked element or a position, and back to `undefined` in `onClose`. The story opens it from a button, as the app does.
+- Pass `aria-labelledby` with the id of the button that opens the menu; it labels the menu list.
+- Give every item a unique `key`.
+- Actions, radios and links close the menu when clicked. Switches keep it open, so several can be flipped in a row.
+- Mark delete and reset actions `destructive`, which shows them in red. Put them last, after a divider.
+- Use a `submenu` for a group of choices, like the sort options.
+- `link` items take a route id (`to: '/sets'`) and an optional `search` update.
+
+## Limits
+
+- `shortcut` is only a hint shown on the right. It doesn't bind a key.
+- Switch items take no icon: the switch is the icon.
+
+<Stories includePrimary={false} />

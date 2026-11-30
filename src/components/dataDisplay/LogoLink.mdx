@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './LogoLink.stories'
+
+<Meta of={stories} />
+
+# LogoLink
+
+An icon button that links a set or a minifig to its page on Brickset or BrickLink.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- The external links column of the grids and the item forms.
+
+## Rules
+
+- Build every Brickset or BrickLink link with this, never a raw `<a>`: it holds the URL format for both sites.
+- `variant` picks the catalogue: `minifig` or `set`. A wrong variant gives a broken link.
+- The tooltip names the link (“Link to the brickset page of the minifig sw0001a”), so don't add an `aria-label`.
+
+## Limits
+
+- Only Brickset and BrickLink.
+- Opens in the same tab, on purpose: that is the accessibility best practice. The user decides whether to open a new tab, and the Back button keeps working.
+- `size` only changes the logo: 20, 24 or 28 px.
+
+<Stories includePrimary={false} />

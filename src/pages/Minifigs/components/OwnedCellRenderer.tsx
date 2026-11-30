@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from '@mui/material'
 import type { CustomCellRendererProps } from 'ag-grid-react'
-import Avatar from 'components/Avatar'
+import Avatar from 'components/dataDisplay/Avatar'
 import { makeStyles } from 'tss-react/mui'
 import type { CollectionMinifig } from 'types/minifigs'
 
