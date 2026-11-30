@@ -15,7 +15,11 @@ export default defineConfig(({ mode }) => {
     test: {
       coverage: {
         include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/**/*.stories.tsx', 'src/**/*.test.ts'],
+        exclude: [
+          ...(process.env.STORYBOOK === 'true' ? ['src/pages/**'] : []),
+          'src/**/*.stories.tsx',
+          'src/**/*.test.ts',
+        ],
         reporter: ['text-summary', 'html', 'json', 'json-summary'],
         reportOnFailure: true,
       },
