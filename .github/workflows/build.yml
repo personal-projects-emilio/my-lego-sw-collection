@@ -83,6 +83,7 @@ jobs:
         uses: davelosert/vitest-coverage-report-action@v2
         with:
           json-summary-compare-path: ${{ steps.base-coverage.outputs.path }}
+          file-coverage-mode: none
 
       - name: Upload the coverage
         if: github.event_name == 'push'
