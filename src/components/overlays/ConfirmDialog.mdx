@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './ConfirmDialog.stories'
+
+<Meta of={stories} />
+
+# ConfirmDialog
+
+A small dialog that asks before a destructive action: a title, an optional message, Cancel and a red confirm button.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Anything that deletes or resets data: resetting the columns, deleting a tag.
+
+## Rules
+
+- Phrase the `title` as a question (“Reset the columns?”) and the `confirmLabel` as the action (“Reset”).
+- Use `message` to say what will be lost.
+- The caller owns `open`. `onConfirm` doesn't close the dialog: close it yourself once the action is done.
+- Set `isPending` while the action runs. The confirm button shows a spinner, Cancel is disabled and the dialog can't be closed.
+
+## Limits
+
+- The confirm button is always red. For a choice that isn't destructive, use a plain MUI `Dialog`.
+- No form fields inside. For input, build a form dialog.
+
+<Stories includePrimary={false} />

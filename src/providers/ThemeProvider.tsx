@@ -16,6 +16,9 @@ const theme = createTheme({
   cssVariables: true,
   palette: {
     mode: 'dark',
+    error: { main: '#ff8a80', dark: '#d32f2f' },
+    info: { main: '#29b6f6', dark: '#0277bd' },
+    success: { main: '#66bb6a', dark: '#2e7d32' },
   },
   components: {
     MuiInputLabel: {

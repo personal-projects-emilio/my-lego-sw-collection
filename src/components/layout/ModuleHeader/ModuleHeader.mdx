@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './ModuleHeader.stories'
+
+<Meta of={stories} />
+
+# ModuleHeader
+
+The header row of a collection page: its content on the left, then the Brickset import and an add button.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- The top of every collection page, holding its `ItemsFilterBar`.
+
+## Rules
+
+- Pass the filter bar as `children`. It takes all the room left.
+- `addLabel` is the tooltip and the accessible name of the add button. Say what it adds (“Add set”).
+- `addTo` is the route of the add form.
+- The Brickset import only shows for the owner.
+
+## Limits
+
+- Anyone but the owner can still add items, but their changes stay in memory, like a logged-out visitor's, and are gone after a reload.
+
+<Stories includePrimary={false} />

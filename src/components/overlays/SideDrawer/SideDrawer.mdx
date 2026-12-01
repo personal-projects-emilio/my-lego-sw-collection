@@ -1,0 +1,33 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './SideDrawer.stories'
+
+<Meta of={stories} />
+
+# SideDrawer
+
+A side panel with a title, a close button, a scrolling body and an optional footer. Its width can be dragged and is remembered.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Every side panel: the column chooser, the filters, the tags drawer.
+
+## Rules
+
+- Use it for any panel that opens from the side, so they all share the header, the resize handle and the close behaviour.
+- Give each drawer its own `storageKey`. The width the user drags to is saved under it in local storage, and wins over `initialWidth` from then on. Double-clicking the handle goes back to `initialWidth`.
+- `title` names the panel for screen readers. Put buttons next to it in `actions`, and a search or toolbar under it in `subheader`.
+- Put the panel's main action, like Reset, in `footer`.
+- Set `isCloseDisabled` while a save is running, so the panel can't close halfway.
+- Set `isDocked` to show it beside the page instead of over it, like the column chooser on wide screens.
+- `anchor` puts it on the `right` (the default) or the `left`. The resize handle and the border follow.
+
+## Limits
+
+- Docked, it has no backdrop and Escape doesn't close it.
+
+<Stories includePrimary={false} />

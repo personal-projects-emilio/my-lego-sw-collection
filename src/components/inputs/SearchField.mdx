@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './SearchField.stories'
+
+<Meta of={stories} />
+
+# SearchField
+
+A small text field with a search icon and a clear button that appears once there is text.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Filtering a list in place: the grid search, the column chooser, the tags drawer.
+
+## Rules
+
+- It's controlled: pass `value` and store what `onChange` gives you.
+- Put it in a `<search>` element, or a container with `role="search"`, owned by the caller. Keep other controls outside that element.
+- `label` also names the clear button (“Clear search columns”), so make it say what is searched.
+- A long value ends in an ellipsis while the field isn't focused, and hovering shows the full value in a tooltip.
+- Escape and the clear button both empty it and put the focus back in the field.
+
+## Limits
+
+- No debounce: `onChange` fires on every key.
+- Always small and outlined.
+
+<Stories includePrimary={false} />

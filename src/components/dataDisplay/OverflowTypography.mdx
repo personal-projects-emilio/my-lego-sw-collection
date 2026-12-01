@@ -1,0 +1,31 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './OverflowTypography.stories'
+
+<Meta of={stories} />
+
+# OverflowTypography
+
+Text that ends in an ellipsis when it doesn't fit, on one line or several, with a tooltip showing the full text only when it's cut.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Grid cells and any narrow place that holds a name or a title of unknown length.
+
+## Rules
+
+- Use it instead of `Typography noWrap` with your own `Tooltip`.
+- Pass `tooltipTitle` when the tooltip should show more than the text, like a full path.
+- It takes every `Typography` prop, so set `variant` and `component` on it directly.
+- Set `lines` to clamp text to more than one line, like a description in a card.
+- Keyboard users get the tooltip too. Inside a button, a link or a grid cell, it shows when that element has keyboard focus. Elsewhere, cut text becomes focusable itself.
+
+## Limits
+
+- Text that wraps freely, with no line limit, is plain `Typography`.
+
+<Stories includePrimary={false} />

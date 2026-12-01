@@ -1,0 +1,30 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './FormTextField.stories'
+
+<Meta of={stories} />
+
+# FormTextField
+
+An MUI `TextField` bound to a react-hook-form field: it shows the field's value, and its error in place of the helper text.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Every text or number field in a react-hook-form form, like the set and minifig forms.
+
+## Rules
+
+- Pass the form's `control` and the field `name`. Don't also call `register`.
+- Put validation in `rules` or the form's schema. The error message replaces `helperText` while the field is invalid.
+- Use `parse` to turn the typed string into the field's type, like `Number` for a quantity. `NaN` shows as an empty field.
+- Every other `TextField` prop works, like `type`, `multiline` or `required`.
+
+## Limits
+
+- Text fields only. Selects, checkboxes and autocompletes need their own `useController`.
+
+<Stories includePrimary={false} />

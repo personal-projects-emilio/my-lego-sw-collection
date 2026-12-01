@@ -12,6 +12,9 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       VITE_BASE_URL: ${{ secrets.VITE_BASE_URL }}
       VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
@@ -40,11 +43,64 @@ jobs:
       - name: Lint
         run: pnpm exec eslint .
 
-      - name: Test
-        run: pnpm test
+      - name: Unit tests
+        run: pnpm exec vitest run --project unit --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/unit.json
+
+      - name: Get the Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install the Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Story tests
+        run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
+
+      - name: Merge the coverage
+        run: pnpm exec vitest run --merge-reports --coverage
+
+      - name: Get the develop coverage
+        id: base-coverage
+        if: github.event_name == 'pull_request'
+        run: |
+          if curl -fsSL https://personal-projects-emilio.github.io/my-lego-sw-collection/coverage/coverage-summary.json -o coverage-base.json; then
+            echo "path=coverage-base.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Report the coverage
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          json-summary-compare-path: ${{ steps.base-coverage.outputs.path }}
+          file-coverage-mode: none
+
+      - name: Upload the coverage
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage
 
       - name: Build
         run: pnpm run build
+
+      - name: Check the app bundle holds no mock or emulator code
+        run: |
+          if grep -rlE 'mock-owner-uid|demo-lego-sw-e2e|127\.0\.0\.1' dist --exclude-dir=storybook; then
+            echo "::error::Mock or emulator code reached the app bundle"
+            exit 1
+          fi
 
       - name: Upload production-ready build files
         uses: actions/upload-artifact@v4

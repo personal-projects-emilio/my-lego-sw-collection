@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './TimelineField.stories'
+
+<Meta of={stories} />
+
+# TimelineField
+
+Picks eras, trilogies and titles from the Star Wars timeline, in a panel that shows the whole timeline as a tree.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- The timeline of one set or minifig, in its form.
+
+## Rules
+
+- `value` is the picked timeline ids. `onChange` gets the new ids, keeping only the most specific entries.
+- Pass `inherited` for entries an item gets from elsewhere, like a minifig from the sets it belongs to. They show as locked chips and locked buttons, with where they come from.
+- A parent with only some children picked shows as partly picked.
+- The field opens on focus, click, Enter, Space or Arrow down. Arrow down moves into the panel, and Escape closes it and puts the focus back on the field.
+- Inside a dialog, the panel renders in the dialog so it stays above it.
+
+## Limits
+
+- It reads the timeline from the query cache. Until it loads, there's nothing to pick.
+- It doesn't filter by typing; the field is read-only and the panel is the only way to pick.
+
+<Stories includePrimary={false} />

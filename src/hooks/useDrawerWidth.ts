@@ -3,15 +3,17 @@ import { type KeyboardEvent, type PointerEvent, useState } from 'react'
 const keyboardStep = 32
 
 type DrawerWidthOptions = {
+  anchor: 'left' | 'right'
   storageKey: string
-  defaultWidth: number
+  initialWidth: number
   minWidth: number
   maxWidth?: number
 }
 
 const useDrawerWidth = ({
+  anchor,
   storageKey,
-  defaultWidth,
+  initialWidth,
   minWidth,
   maxWidth = window.innerWidth,
 }: DrawerWidthOptions) => {
@@ -20,9 +22,9 @@ const useDrawerWidth = ({
 
   const [storedWidth, setStoredWidth] = useState(() => {
     try {
-      return Number(localStorage.getItem(storageKey)) || defaultWidth
+      return Number(localStorage.getItem(storageKey)) || initialWidth
     } catch {
-      return defaultWidth
+      return initialWidth
     }
   })
   const width = clamp(storedWidth)
@@ -49,11 +51,13 @@ const useDrawerWidth = ({
     'aria-valuenow': width,
     role: 'separator',
     tabIndex: 0,
-    onDoubleClick: () => store(resize(defaultWidth)),
+    onDoubleClick: () => store(resize(initialWidth)),
     onKeyDown: (event: KeyboardEvent) => {
-      const step = { ArrowLeft: keyboardStep, ArrowRight: -keyboardStep }[
-        event.key
-      ]
+      const direction = anchor === 'right' ? 1 : -1
+      const step = {
+        ArrowLeft: keyboardStep * direction,
+        ArrowRight: -keyboardStep * direction,
+      }[event.key]
       if (!step) return
       event.preventDefault()
       store(resize(width + step))
@@ -64,10 +68,12 @@ const useDrawerWidth = ({
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-      const right =
-        event.currentTarget.parentElement?.getBoundingClientRect().right ??
-        window.innerWidth
-      resize(right - event.clientX)
+      const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
+      resize(
+        anchor === 'right'
+          ? (bounds?.right ?? window.innerWidth) - event.clientX
+          : event.clientX - (bounds?.left ?? 0)
+      )
     },
     onPointerUp: () => store(width),
   }

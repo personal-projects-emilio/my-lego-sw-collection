@@ -14,7 +14,7 @@ import { assert, isNotNullOrUndefined } from 'utils/typescript'
 
 const useLooseMinifigsMutations = () => {
   const { data: looseMinifigsList } = useLooseMinifigsQuery()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const showSnackbar = useSnackbar()
 
   const { mutateAsync, isPending } = useMutation({
@@ -27,13 +27,13 @@ const useLooseMinifigsMutations = () => {
       assert(isNotNullOrUndefined(looseMinifigsList))
 
       setLooseMinifigsQueryData(newLooseMinifigsList)
-      if (!idToken) return
+      if (!isOwner) return
 
       await mutateAsync(newLooseMinifigsList, {
         onError: () => setLooseMinifigsQueryData(looseMinifigsList),
       })
     },
-    [idToken, looseMinifigsList, mutateAsync]
+    [isOwner, looseMinifigsList, mutateAsync]
   )
 
   const editLooseMinifig = useCallback(

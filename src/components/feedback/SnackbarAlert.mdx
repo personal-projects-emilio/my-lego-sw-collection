@@ -1,0 +1,28 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './SnackbarAlert.stories'
+
+<Meta of={stories} />
+
+# SnackbarAlert
+
+The filled alert shown inside a snackbar, in one of four severities.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Nothing directly: `SnackbarProvider` renders it. It's documented to show the severities and how long messages wrap.
+
+## Rules
+
+- To show a message, call `useSnackbar()`. Don't render this alert or an MUI `Snackbar` yourself.
+- `error` for something that failed, `warning` for something changed without asking (like removed filter values), `success` for a confirmation, `info` for the rest.
+
+## Limits
+
+- Long messages wrap. Keep them to one sentence.
+
+<Stories includePrimary={false} />

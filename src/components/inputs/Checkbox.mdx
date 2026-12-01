@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './Checkbox.stories'
+
+<Meta of={stories} />
+
+# Checkbox
+
+A labelled checkbox with an optional third state, `null`, for “any”.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- On and off fields in react-hook-form forms, like Retired in the resale set form. Spread the controller `field` into it.
+- Yes, no or any choices, with `isIndeterminate`. No screen uses that yet.
+
+## Rules
+
+- `onChange` gets the new value, not an event.
+- With `isIndeterminate`, a click cycles `false` → `null` (dash) → `true` → `false`. Without it, `null` reads as unchecked.
+- Always give a `label`. It's the accessible name and the click target.
+
+## Limits
+
+- No helper text or error state. In a form, show the error next to it yourself.
+- `isIndeterminate` is a third value the user can pick, “any”. A “some are checked” state that the user can't pick, like Show all columns in the column chooser, is a different thing: use MUI's `Checkbox` with its `indeterminate` prop there.
+- No bare checkbox: a checkbox without a visible label, like the rows of the column chooser, is MUI's `Checkbox` with an `aria-label`.
+
+<Stories includePrimary={false} />

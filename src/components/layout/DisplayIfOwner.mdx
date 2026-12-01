@@ -1,0 +1,27 @@
+import { Controls, Meta, Primary } from '@storybook/addon-docs/blocks'
+
+import * as stories from './DisplayIfOwner.stories'
+
+<Meta of={stories} />
+
+# DisplayIfOwner
+
+Renders its children only for the owner, and nothing for anyone else.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Owner-only parts of a page: the Brickset import, the prices of a set.
+
+## Rules
+
+- Wrap the owner-only part and nothing else. It adds no element of its own.
+- The owner is the account with the `owner` custom claim, read from its ID token. Switch the Role toolbar to see the other roles get nothing.
+- For a whole page, return a `Navigate` on `isOwner` from `useAuth` instead: an empty page is no use.
+
+## Limits
+
+- It only hides UI. The Firebase rules are what keep the owner's data safe.

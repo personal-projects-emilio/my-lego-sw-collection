@@ -1,0 +1,29 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './TimelineEraSections.stories'
+
+<Meta of={stories} />
+
+# TimelineEraSections
+
+The body of the Timeline page: the eras as sections, with trilogy brackets and a card for each film or series, and its set and minifig counts.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- The Timeline page only. It's a page part, not a shared component.
+
+## Rules
+
+- `onSelect` gets the id of the era or title that was clicked. The page opens it in the entry panel.
+- `counts` comes from the collection, per timeline id.
+- The Space by years switch spaces titles by the years between their start dates in the timeline, instead of evenly.
+
+## Limits
+
+- Titles without an era are grouped in a last “No era” section.
+
+<Stories includePrimary={false} />

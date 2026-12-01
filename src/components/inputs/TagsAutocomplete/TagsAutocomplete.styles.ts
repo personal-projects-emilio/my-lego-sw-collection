@@ -7,18 +7,6 @@ const optionHeight = 36
 const toTintGradient = (color: string) => `linear-gradient(${color}, ${color})`
 
 export default makeStyles({ name: 'TagsAutocomplete' })((theme) => ({
-  field: {
-    alignItems: 'flex-start',
-    display: 'flex',
-    gap: theme.spacing(0.5),
-  },
-  grow: {
-    flex: 1,
-    minWidth: 0,
-  },
-  editButton: {
-    marginTop: theme.spacing(2),
-  },
   listbox: {
     padding: 0,
   },

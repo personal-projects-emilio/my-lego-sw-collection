@@ -3,9 +3,12 @@ import { type FC, useMemo, useState } from 'react'
 import { Alert, FormControlLabel, Skeleton, Switch } from '@mui/material'
 import { Navigate, Outlet } from '@tanstack/react-router'
 import { useResaleSetsQuery } from 'api/resaleSets'
-import { AgGridTable } from 'components/AgGrid/table'
-import { ItemsFilterBar, useItemsFilter } from 'components/ItemsFilter'
-import ModuleHeader from 'components/ModuleHeader/ModuleHeader'
+import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  ItemsFilterBar,
+  useItemsFilter,
+} from 'components/inputs/ItemsFilterBar'
+import ModuleHeader from 'components/layout/ModuleHeader/ModuleHeader'
 import { defaultSetsColumnDefs } from 'pages/Sets/Sets.constants'
 import { useAuth } from 'providers/AuthProvider'
 import { getResaleTotals, getResaleValues } from 'utils/lego'
@@ -14,7 +17,7 @@ import { resaleSetsFilterConfig } from './resaleSetsFilterConfig'
 import useResaleSetsColDefs from './useResaleSetsColDefs'
 
 const ResaleSets: FC = () => {
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const { data: resaleSetsList, isError, isLoading } = useResaleSetsQuery()
   const columnDefs = useResaleSetsColDefs()
   const [inStockOnly, setInStockOnly] = useState(true)
@@ -35,7 +38,7 @@ const ResaleSets: FC = () => {
     items: rows,
   })
 
-  if (!idToken) return <Navigate to="/sets" />
+  if (!isOwner) return <Navigate to="/sets" />
 
   if (isLoading)
     return <Skeleton variant="rectangular" height="calc(100vh - 48px)" />

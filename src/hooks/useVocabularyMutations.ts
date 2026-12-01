@@ -61,7 +61,7 @@ const useVocabularyMutations = <Entry, State extends ItemsState>(
   const list = useList()
   const { data: setsList } = useSetsQuery()
   const { data: minifigsList } = useMinifigsQuery()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const { editSetsList } = useSetsMutations()
   const { editMinifigsList } = useMinifigsMutations()
   const [isPending, setIsPending] = useState(false)
@@ -98,14 +98,14 @@ const useVocabularyMutations = <Entry, State extends ItemsState>(
           restores.push(() => editMinifigsList(state.minifigsList))
         }
         setQueryData(listOf(next))
-        if (idToken) await save(listOf(next))
+        if (isOwner) await save(listOf(next))
       } catch (error) {
         console.error(`Unable to edit ${queryKey}`, error)
         setQueryData(listOf(state))
         const restored = await Promise.allSettled(
           restores.map((restore) => restore())
         )
-        if (idToken)
+        if (isOwner)
           await Promise.allSettled(
             savedKeys.map((savedKey) =>
               queryClient.invalidateQueries({ queryKey: [savedKey] })
@@ -123,7 +123,7 @@ const useVocabularyMutations = <Entry, State extends ItemsState>(
     },
     [
       state,
-      idToken,
+      isOwner,
       queryKey,
       listOf,
       save,
