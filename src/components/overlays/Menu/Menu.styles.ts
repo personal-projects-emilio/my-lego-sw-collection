@@ -10,6 +10,9 @@ export default makeStyles({ name: 'Menu' })((theme) => {
       minWidth: 0,
       width: 32,
     },
+    '& .MuiSwitch-root': {
+      pointerEvents: 'none' as const,
+    },
     '& .Mui-selected': {
       color: theme.palette.primary.main,
       fontWeight: theme.typography.fontWeightBold,

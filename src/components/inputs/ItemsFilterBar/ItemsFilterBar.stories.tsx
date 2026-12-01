@@ -83,6 +83,7 @@ export const Default: Story = {
 }
 
 export const RemovedValues: Story = {
+  tags: ['!autodocs', '!dev'],
   parameters: { route: mockRemovedFilterSearch },
   play: async () => {
     const notice = await screen.findByText(

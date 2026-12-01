@@ -17,12 +17,27 @@ jobs:
     permissions:
       actions: read
       contents: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check the build is develop's latest commit
+        id: latest
+        env:
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$BUILT_SHA" ]; then
+            echo "is-latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipped: develop has moved past $BUILT_SHA"
+          fi
+
       - name: Download the build
+        if: steps.latest.outputs.is-latest == 'true'
         uses: actions/download-artifact@v4
         with:
           name: production-files
@@ -31,6 +46,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Download the coverage
+        if: steps.latest.outputs.is-latest == 'true'
         uses: actions/download-artifact@v4
         with:
           name: coverage
@@ -39,6 +55,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Deploy to GitHub Pages
+        if: steps.latest.outputs.is-latest == 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: ./dist

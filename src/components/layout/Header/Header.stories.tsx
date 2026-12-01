@@ -74,7 +74,7 @@ export const SignedIn: Story = {
 export const SmallScreen: Story = {
   globals: { viewport: { value: 'mobile1' } },
   parameters: { docs: { story: { height: '360px', inline: false } } },
-  tags: ['!autodocs'],
+  tags: ['!autodocs', '!dev'],
   play: async ({ canvas }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Application burger menu' })

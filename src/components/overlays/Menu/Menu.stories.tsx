@@ -167,6 +167,32 @@ export const Default: Story = {
       }
     )
 
+    await step('Clicking the switch itself reaches the item', async () => {
+      const toggle = within(screen.getByRole('menu')).getByRole(
+        'menuitemcheckbox',
+        { name: 'Switch' }
+      )
+      const switchBounds = toggle
+        .querySelector('.MuiSwitch-root')
+        ?.getBoundingClientRect()
+      if (!switchBounds) throw new Error('No switch in the item')
+      const target = document.elementFromPoint(
+        switchBounds.x + switchBounds.width / 2,
+        switchBounds.y + switchBounds.height / 2
+      )
+      if (!(target instanceof HTMLElement)) throw new Error('Nothing to click')
+      await expect(toggle).toContainElement(target)
+      await expect(target).not.toBeInstanceOf(HTMLInputElement)
+      await userEvent.click(target)
+      await expect(
+        getOnClick({ items: args.items, key: 'total' })
+      ).toHaveBeenCalledTimes(2)
+    })
+
+    await step('The menu stays open after a switch', async () => {
+      await expect(screen.getByRole('menu')).toBeVisible()
+    })
+
     await step('A link points to its route', async () => {
       const menu = within(screen.getByRole('menu'))
       await expect(

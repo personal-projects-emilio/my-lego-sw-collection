@@ -20,7 +20,8 @@ type OverflowTypographyProps = TypographyProps & {
   tooltipTitle?: ReactNode
 }
 
-const focusableSelector = 'a[href], button, input, select, textarea, [tabindex]'
+const focusableSelector =
+  'a[href], button, input, select, textarea, [role="gridcell"], [tabindex]:not([tabindex="-1"])'
 
 const useOverflowTypographyStyles = makeStyles<{ lines: number }>({
   name: 'OverflowTypography',
