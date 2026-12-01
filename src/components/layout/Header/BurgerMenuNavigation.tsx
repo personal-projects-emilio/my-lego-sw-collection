@@ -9,7 +9,7 @@ import type { RouterRouteIds } from 'routes'
 import { pickFilterSearch } from 'utils/itemsFilter'
 
 const BurgerMenuNavigation: FC = () => {
-  const { idToken, logout } = useAuth()
+  const { isOwner, logout, userId } = useAuth()
   const currentRoute = useCurrentRoute()
   const menuId = useId()
   const iconButtonId = useId()
@@ -38,7 +38,7 @@ const BurgerMenuNavigation: FC = () => {
     toLinkItem({ to: '/minifigs', label: 'Minifigs', hasFilter: true }),
     toLinkItem({ to: '/sets', label: 'Sets', hasFilter: true }),
     toLinkItem({ to: '/timeline', label: 'Timeline', hasFilter: true }),
-    ...(idToken
+    ...(isOwner
       ? [
           toLinkItem({
             to: '/loose-minifigs',
@@ -50,14 +50,11 @@ const BurgerMenuNavigation: FC = () => {
             label: 'Resale sets',
             hasFilter: true,
           }),
-          {
-            kind: 'action',
-            key: 'logout',
-            label: 'Logout',
-            onClick: logout,
-          } as const,
         ]
-      : [toLinkItem({ to: '/auth', label: 'Login' })]),
+      : []),
+    userId
+      ? { kind: 'action', key: 'logout', label: 'Logout', onClick: logout }
+      : toLinkItem({ to: '/auth', label: 'Login' }),
   ]
 
   return (

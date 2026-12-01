@@ -9,7 +9,7 @@ import { assert, isNotNullOrUndefined } from 'utils/typescript'
 
 const useSetsMutations = () => {
   const { data: setsList } = useSetsQuery()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const showSnackbar = useSnackbar()
 
   const { mutateAsync, isPending } = useMutation({
@@ -25,7 +25,7 @@ const useSetsMutations = () => {
         String(a.id).localeCompare(String(b.id), undefined, { numeric: true })
       )
 
-      if (!idToken) {
+      if (!isOwner) {
         setSetsQueryData(updatedSetsList)
         return
       }
@@ -35,7 +35,7 @@ const useSetsMutations = () => {
         throw cause
       })
     },
-    [idToken, setsList, mutateAsync, showSnackbar]
+    [isOwner, setsList, mutateAsync, showSnackbar]
   )
 
   const deleteSet = useCallback(
@@ -44,7 +44,7 @@ const useSetsMutations = () => {
 
       const updatedSetsList = setsList.filter(({ id }) => id !== setId)
 
-      if (!idToken) {
+      if (!isOwner) {
         setSetsQueryData(updatedSetsList)
         return
       }
@@ -54,7 +54,7 @@ const useSetsMutations = () => {
         throw cause
       })
     },
-    [idToken, setsList, mutateAsync, showSnackbar]
+    [isOwner, setsList, mutateAsync, showSnackbar]
   )
 
   const editSet = useCallback(
@@ -70,7 +70,7 @@ const useSetsMutations = () => {
           })
         )
 
-      if (!idToken) {
+      if (!isOwner) {
         setSetsQueryData(updatedSetsList)
         return
       }
@@ -80,21 +80,21 @@ const useSetsMutations = () => {
         throw cause
       })
     },
-    [idToken, setsList, mutateAsync, showSnackbar]
+    [isOwner, setsList, mutateAsync, showSnackbar]
   )
 
   const editSetsList = useCallback(
     async (newSetsList: SetsList) => {
       assert(isNotNullOrUndefined(setsList))
 
-      if (!idToken) {
+      if (!isOwner) {
         setSetsQueryData(newSetsList)
         return
       }
 
       await mutateAsync(newSetsList)
     },
-    [idToken, setsList, mutateAsync]
+    [isOwner, setsList, mutateAsync]
   )
 
   return {

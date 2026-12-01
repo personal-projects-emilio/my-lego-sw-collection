@@ -14,7 +14,7 @@ import type { LoginInputs } from 'types/auth'
 
 import { AuthContext } from './AuthProvider.constants'
 
-type Session = { idToken: string; userId: string }
+type Session = { idToken: string; isOwner: boolean; userId: string }
 
 const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const { history } = useRouter()
@@ -24,9 +24,14 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   useEffect(
     () =>
       onIdTokenChanged(auth, async (user) => {
+        const token = await user?.getIdTokenResult()
         setSession(
-          user
-            ? { idToken: await user.getIdToken(), userId: user.uid }
+          user && token
+            ? {
+                idToken: token.token,
+                isOwner: token.claims.owner === true,
+                userId: user.uid,
+              }
             : undefined
         )
         setIsReady(true)
@@ -51,6 +56,7 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
     <AuthContext.Provider
       value={{
         idToken: session?.idToken,
+        isOwner: session?.isOwner ?? false,
         userId: session?.userId,
         login,
         logout,

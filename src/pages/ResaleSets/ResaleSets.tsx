@@ -17,7 +17,7 @@ import { resaleSetsFilterConfig } from './resaleSetsFilterConfig'
 import useResaleSetsColDefs from './useResaleSetsColDefs'
 
 const ResaleSets: FC = () => {
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const { data: resaleSetsList, isError, isLoading } = useResaleSetsQuery()
   const columnDefs = useResaleSetsColDefs()
   const [inStockOnly, setInStockOnly] = useState(true)
@@ -38,7 +38,7 @@ const ResaleSets: FC = () => {
     items: rows,
   })
 
-  if (!idToken) return <Navigate to="/sets" />
+  if (!isOwner) return <Navigate to="/sets" />
 
   if (isLoading)
     return <Skeleton variant="rectangular" height="calc(100vh - 48px)" />

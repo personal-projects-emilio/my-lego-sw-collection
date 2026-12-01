@@ -25,11 +25,11 @@ const setResaleSetsQueryData = (data: ResaleSetsList) =>
 export const useResaleSetsQuery = ({
   isEnabled = true,
 }: { isEnabled?: boolean } = {}) => {
-  const { idToken } = useAuth()
+  const { idToken, isOwner } = useAuth()
   return useQuery({
     enabled: isEnabled,
     queryKey: [queryKeys.resaleSets],
-    queryFn: idToken ? () => fetchResaleSets(idToken) : skipToken,
+    queryFn: isOwner && idToken ? () => fetchResaleSets(idToken) : skipToken,
   })
 }
 

@@ -16,7 +16,7 @@ import { looseMinifigsFilterConfig } from './looseMinifigsFilterConfig'
 import useLooseMinifigsColDefs from './useLooseMinifigsColDefs'
 
 const LooseMinifigs: FC = () => {
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const { minifigsList, isLoading } = useCollection()
   const columnDefs = useLooseMinifigsColDefs()
 
@@ -30,7 +30,7 @@ const LooseMinifigs: FC = () => {
     items: looseMinifigs,
   })
 
-  if (!idToken) return <Navigate to="/minifigs" />
+  if (!isOwner) return <Navigate to="/minifigs" />
 
   if (isLoading)
     return <Skeleton variant="rectangular" height="calc(100vh - 48px)" />

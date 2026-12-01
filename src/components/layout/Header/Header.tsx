@@ -16,12 +16,16 @@ import TabsNavigation from './TabsNavigation'
 const useHeaderStyles = makeStyles({ name: 'Header' })((theme) => ({
   toolbar: {
     gap: theme.spacing(1),
+    '& .MuiTabs-root': {
+      minWidth: 0,
+    },
   },
   logo: {
     height: 24,
   },
   typography: {
     flexGrow: 1,
+    whiteSpace: 'nowrap',
   },
 }))
 

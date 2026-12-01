@@ -102,6 +102,7 @@ const StoryProviders: FC<StoryProvidersProps> = ({ children, role, route }) => {
           <AuthContext.Provider
             value={{
               idToken: userId && 'mock-id-token',
+              isOwner: role === 'owner',
               userId,
               login: fn(),
               logout: fn(),

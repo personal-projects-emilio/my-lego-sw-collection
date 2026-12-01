@@ -231,15 +231,15 @@ export const getRemovedValuesNotice = ({
 }
 
 export const getKnownSetIds = ({
-  isLoggedIn,
+  isOwner,
   resaleSetIds,
   setIdOptions,
 }: {
-  isLoggedIn: boolean
+  isOwner: boolean
   resaleSetIds?: Array<number | string>
   setIdOptions: FilterOption[]
 }) =>
-  isLoggedIn && !resaleSetIds
+  isOwner && !resaleSetIds
     ? undefined
     : new Set([
         ...setIdOptions.map(({ value }) => value),

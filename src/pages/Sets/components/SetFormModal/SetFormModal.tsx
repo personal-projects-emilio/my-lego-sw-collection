@@ -18,7 +18,7 @@ import {
   TagsAutocomplete,
 } from 'components/inputs'
 import { TimelineField } from 'components/inputs/TimelineField'
-import DisplayIfAuthenticated from 'components/layout/DisplayIfAuthenticated'
+import DisplayIfOwner from 'components/layout/DisplayIfOwner'
 import { useCollectionOptions } from 'hooks'
 import { useSetsMutations } from 'pages/Sets/hooks'
 import { type SetFormInput, setValidationSchema } from 'types/sets'
@@ -278,7 +278,7 @@ const SetFormModal: FC<SetFormModalProps> = ({ isEdit, setData }) => {
               label={label}
             />
           ))}
-          <DisplayIfAuthenticated>
+          <DisplayIfOwner>
             <Typography variant="h6" className={classes.gridSpan12}>
               Prices
             </Typography>
@@ -305,7 +305,7 @@ const SetFormModal: FC<SetFormModalProps> = ({ isEdit, setData }) => {
                 label={label}
               />
             ))}
-          </DisplayIfAuthenticated>
+          </DisplayIfOwner>
         </form>
       </DialogContent>
       <DialogActions>

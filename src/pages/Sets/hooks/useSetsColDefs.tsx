@@ -47,7 +47,7 @@ const priceColDefs = [
 const useSetsColDefs = () => {
   const { classes: agGridClasses } = useAgGridStyles()
   const { deleteSet, isPending } = useSetsMutations()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const tagsVocabulary = useTagsVocabulary()
   const timeline = useTimeline()
   return useMemo(
@@ -155,7 +155,7 @@ const useSetsColDefs = () => {
         ...priceColDefs.map((priceColDef): ColDef<CollectionSet> => ({
           ...priceColDef,
           context: {
-            isExcluded: idToken === undefined,
+            isExcluded: !isOwner,
             ...buildTotalContext({ aggregation: 'sum' }),
           },
           valueFormatter: ({ value }) => formatFrEuroCurrency(value),
@@ -224,7 +224,7 @@ const useSetsColDefs = () => {
           width: 100,
         },
       ] as const satisfies Array<ColDef<CollectionSet>>,
-    [agGridClasses, deleteSet, idToken, isPending, tagsVocabulary, timeline]
+    [agGridClasses, deleteSet, isOwner, isPending, tagsVocabulary, timeline]
   )
 }
 

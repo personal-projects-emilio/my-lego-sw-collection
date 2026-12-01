@@ -121,7 +121,7 @@ const useItemsFilter = <Item>({
   const { setsList } = useCollection()
   const { data: tagsList } = useTagsQuery()
   const { data: timelineList } = useTimelineQuery()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const showSnackbar = useSnackbar()
   const { data: resaleSetsList } = useResaleSetsQuery({
     isEnabled: filter.setId.length > 0,
@@ -137,7 +137,7 @@ const useItemsFilter = <Item>({
               ])
             ),
             setId: getKnownSetIds({
-              isLoggedIn: !!idToken,
+              isOwner,
               resaleSetIds: resaleSetsList?.map(({ id }) => id),
               setIdOptions: mapFieldsToOptions.setId ?? [],
             }),
@@ -146,7 +146,7 @@ const useItemsFilter = <Item>({
           }
         : undefined,
     [
-      idToken,
+      isOwner,
       mapFieldsToOptions,
       pageItems,
       resaleSetsList,

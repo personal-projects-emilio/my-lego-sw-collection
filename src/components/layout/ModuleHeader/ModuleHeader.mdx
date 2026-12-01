@@ -21,9 +21,10 @@ The header row of a collection page: its content on the left, then the Brickset 
 - Pass the filter bar as `children`. It takes all the room left.
 - `addLabel` is the tooltip and the accessible name of the add button. Say what it adds (“Add set”).
 - `addTo` is the route of the add form.
+- The Brickset import only shows for the owner.
 
 ## Limits
 
-- The Brickset import shows for anyone signed in, not only the owner. Switch the Role toolbar to Other user to see it. This is a known gap: telling the owner apart from other users isn't built yet.
+- Anyone but the owner can still add items, but their changes stay in memory, like a logged-out visitor's, and are gone after a reload.
 
 <Stories includePrimary={false} />

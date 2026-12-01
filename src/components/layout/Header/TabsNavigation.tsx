@@ -9,19 +9,22 @@ import { pickFilterSearch } from 'utils/itemsFilter'
 const TabLink = createLink(Tab)
 
 const TabsNavigation: FC = () => {
-  const { idToken, logout } = useAuth()
+  const { isOwner, logout, userId } = useAuth()
   const currentRoute = useCurrentRoute()
 
   return (
     <Tabs
       value={
-        idToken ||
+        isOwner ||
         !['/loose-minifigs', '/resale-sets'].includes(String(currentRoute.id))
           ? currentRoute.id
           : false
       }
+      allowScrollButtonsMobile
       aria-label="Application tab navigation"
       component="nav"
+      scrollButtons="auto"
+      variant="scrollable"
     >
       <TabLink
         label="Minifigs"
@@ -41,7 +44,7 @@ const TabsNavigation: FC = () => {
         to="/timeline"
         value="/timeline"
       />
-      {idToken && (
+      {isOwner && (
         <TabLink
           label="Loose minifigs"
           search={pickFilterSearch}
@@ -49,7 +52,7 @@ const TabsNavigation: FC = () => {
           value="/loose-minifigs"
         />
       )}
-      {idToken && (
+      {isOwner && (
         <TabLink
           label="Resale sets"
           search={pickFilterSearch}
@@ -57,7 +60,7 @@ const TabsNavigation: FC = () => {
           value="/resale-sets"
         />
       )}
-      {idToken ? (
+      {userId ? (
         <Tab label="Logout" onClick={logout} />
       ) : (
         <Tab component={Link} label="Login" to="/auth" value="/auth" />

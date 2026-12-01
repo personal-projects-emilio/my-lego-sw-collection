@@ -3,7 +3,7 @@ import { MdAdd } from 'react-icons/md'
 
 import { IconButton, Tooltip } from '@mui/material'
 import { Link, type LinkProps } from '@tanstack/react-router'
-import DisplayIfAuthenticated from 'components/layout/DisplayIfAuthenticated'
+import DisplayIfOwner from 'components/layout/DisplayIfOwner'
 import { makeStyles } from 'tss-react/mui'
 
 import ImportBricksetCsvButton from './ImportBricksetCsv'
@@ -35,9 +35,9 @@ const ModuleHeader: FC<PropsWithChildren<ModuleHeaderProps>> = ({
   return (
     <header className={classes.header}>
       {children}
-      <DisplayIfAuthenticated>
+      <DisplayIfOwner>
         <ImportBricksetCsvButton />
-      </DisplayIfAuthenticated>
+      </DisplayIfOwner>
       <Tooltip title={addLabel}>
         <IconButton color="primary" component={Link} to={addTo}>
           <MdAdd />

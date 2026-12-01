@@ -19,7 +19,7 @@ const publicTabs = [
   ['Timeline', '/timeline'],
 ]
 
-const signedInTabs = [
+const ownerTabs = [
   ['Loose minifigs', '/loose-minifigs'],
   ['Resale sets', '/resale-sets'],
 ]
@@ -48,18 +48,18 @@ export const Default: Story = {
         'href',
         '/auth'
       )
-      for (const [name] of signedInTabs)
+      for (const [name] of ownerTabs)
         await expect(tabs.queryByRole('tab', { name })).not.toBeInTheDocument()
     })
   },
 }
 
-export const SignedIn: Story = {
+export const Owner: Story = {
   globals: { role: 'owner' },
   tags: ['!autodocs', '!dev'],
   play: async ({ canvas }) => {
     const tabs = await findTabList(canvas)
-    for (const [name, href] of signedInTabs)
+    for (const [name, href] of ownerTabs)
       await expect(tabs.getByRole('tab', { name })).toHaveAttribute(
         'href',
         href
@@ -68,6 +68,17 @@ export const SignedIn: Story = {
     await expect(
       tabs.queryByRole('tab', { name: 'Login' })
     ).not.toBeInTheDocument()
+  },
+}
+
+export const OtherUser: Story = {
+  globals: { role: 'otherUser' },
+  tags: ['!autodocs', '!dev'],
+  play: async ({ canvas }) => {
+    const tabs = await findTabList(canvas)
+    await expect(tabs.getByRole('tab', { name: 'Logout' })).toBeVisible()
+    for (const [name] of ownerTabs)
+      await expect(tabs.queryByRole('tab', { name })).not.toBeInTheDocument()
   },
 }
 

@@ -43,7 +43,7 @@ export const Owner: Story = {
 
 export const OtherUser: Story = {
   globals: { role: 'otherUser' },
-  tags: ['!autodocs', '!dev', '!test'],
+  tags: ['!autodocs', '!dev'],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Add set' })).toBeVisible()
     await expect(

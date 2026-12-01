@@ -299,32 +299,32 @@ test.for([
 
 test.for([
   {
-    name: 'checks only the collection when logged out',
-    isLoggedIn: false,
+    name: 'checks only the collection for anyone but the owner',
+    isOwner: false,
     resaleSetIds: undefined,
     expected: ['75192'],
   },
   {
     name: 'knows nothing yet while the resale sets load',
-    isLoggedIn: true,
+    isOwner: true,
     resaleSetIds: undefined,
     expected: undefined,
   },
   {
     name: 'adds every resale set once loaded',
-    isLoggedIn: true,
+    isOwner: true,
     resaleSetIds: [10179, '75313'],
     expected: ['75192', '10179', '75313'],
   },
 ] satisfies {
   name: string
-  isLoggedIn: boolean
+  isOwner: boolean
   resaleSetIds?: Array<number | string>
   expected?: string[]
-}[])('getKnownSetIds $name', ({ isLoggedIn, resaleSetIds, expected }) => {
+}[])('getKnownSetIds $name', ({ isOwner, resaleSetIds, expected }) => {
   assert.deepEqual(
     getKnownSetIds({
-      isLoggedIn,
+      isOwner,
       resaleSetIds,
       setIdOptions: [{ label: '75192 · Millennium Falcon', value: '75192' }],
     }),
