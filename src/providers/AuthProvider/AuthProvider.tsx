@@ -13,8 +13,7 @@ import {
 import type { LoginInputs } from 'types/auth'
 
 import { AuthContext } from './AuthProvider.constants'
-
-type Session = { idToken: string; isOwner: boolean; userId: string }
+import createSessionListener, { type Session } from './createSessionListener'
 
 const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const { history } = useRouter()
@@ -23,19 +22,17 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(
     () =>
-      onIdTokenChanged(auth, async (user) => {
-        const token = await user?.getIdTokenResult()
-        setSession(
-          user && token
-            ? {
-                idToken: token.token,
-                isOwner: token.claims.owner === true,
-                userId: user.uid,
-              }
-            : undefined
-        )
-        setIsReady(true)
-      }),
+      onIdTokenChanged(
+        auth,
+        createSessionListener({
+          getCurrentUserId: () => auth.currentUser?.uid,
+          onSession: (nextSession) => {
+            setSession(nextSession)
+            setIsReady(true)
+          },
+          onUserSwitch: () => void queryClient.resetQueries(),
+        })
+      ),
     []
   )
 

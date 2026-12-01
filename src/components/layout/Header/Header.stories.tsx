@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Canvas } from 'storybook/internal/types'
-import { expect, screen, userEvent, within } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 
 import Header from './Header'
 
@@ -82,19 +82,63 @@ export const OtherUser: Story = {
   },
 }
 
+const openBurgerMenu = async (canvas: Canvas) => {
+  await userEvent.click(
+    canvas.getByRole('button', { name: 'Application burger menu' })
+  )
+  const menu = await screen.findByRole('menu')
+  await waitFor(() => expect(menu).toBeVisible())
+  return within(menu)
+}
+
 export const SmallScreen: Story = {
   globals: { viewport: { value: 'mobile1' } },
   parameters: { docs: { story: { height: '360px', inline: false } } },
   tags: ['!autodocs', '!dev'],
   play: async ({ canvas }) => {
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Application burger menu' })
-    )
-    const menu = within(await screen.findByRole('menu'))
+    const menu = await openBurgerMenu(canvas)
     for (const [name, href] of publicTabs)
       await expect(menu.getByRole('menuitem', { name })).toHaveAttribute(
         'href',
         href
       )
+    await expect(menu.getByRole('menuitem', { name: 'Login' })).toHaveAttribute(
+      'href',
+      '/auth'
+    )
+    for (const [name] of ownerTabs)
+      await expect(
+        menu.queryByRole('menuitem', { name })
+      ).not.toBeInTheDocument()
+  },
+}
+
+export const SmallScreenOwner: Story = {
+  globals: { role: 'owner', viewport: { value: 'mobile1' } },
+  tags: ['!autodocs', '!dev'],
+  play: async ({ canvas }) => {
+    const menu = await openBurgerMenu(canvas)
+    for (const [name, href] of ownerTabs)
+      await expect(menu.getByRole('menuitem', { name })).toHaveAttribute(
+        'href',
+        href
+      )
+    await expect(menu.getByRole('menuitem', { name: 'Logout' })).toBeVisible()
+  },
+}
+
+export const SmallScreenOtherUser: Story = {
+  globals: { role: 'otherUser', viewport: { value: 'mobile1' } },
+  tags: ['!autodocs', '!dev'],
+  play: async ({ canvas }) => {
+    const menu = await openBurgerMenu(canvas)
+    await expect(menu.getByRole('menuitem', { name: 'Logout' })).toBeVisible()
+    await expect(
+      menu.queryByRole('menuitem', { name: 'Login' })
+    ).not.toBeInTheDocument()
+    for (const [name] of ownerTabs)
+      await expect(
+        menu.queryByRole('menuitem', { name })
+      ).not.toBeInTheDocument()
   },
 }
