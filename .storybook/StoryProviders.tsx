@@ -7,7 +7,6 @@ import {
   mockBricksetIgnoreList,
   mockLooseMinifigsList,
   mockMinifigsList,
-  mockResaleSetsList,
   mockSetsList,
   mockTagsList,
   mockTimelineList,
@@ -39,7 +38,6 @@ const columnLayoutIds = [
   'sets',
   'minifigs',
   'looseMinifigs',
-  'resaleSets',
 ] satisfies ColumnLayoutId[]
 
 const fillQueryCache = ({ userId }: { userId?: string }) => {
@@ -59,7 +57,6 @@ const fillQueryCache = ({ userId }: { userId?: string }) => {
     )
   }
   if (userId !== mockOwnerUid) return
-  queryClient.setQueryData([queryKeys.resaleSets], mockResaleSetsList)
   queryClient.setQueryData(
     [queryKeys.bricksetIgnoreList],
     mockBricksetIgnoreList

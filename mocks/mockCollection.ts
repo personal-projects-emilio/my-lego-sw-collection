@@ -1,6 +1,5 @@
 import type { BricksetIgnoreList } from 'types/brickset'
 import type { LooseMinifigsList, MinifigsList } from 'types/minifigs'
-import type { ResaleSetsList } from 'types/resale'
 import type { SetsList } from 'types/sets'
 import type { TagsList } from 'types/tags'
 import type { TimelineList } from 'types/timeline'
@@ -207,24 +206,6 @@ export const mockLooseMinifigsList = [
     unitMarketValue: 30,
   },
 ] satisfies LooseMinifigsList
-
-export const mockResaleSetsList = [
-  {
-    id: 99003,
-    name: 'Mock Millennium Falcon',
-    frenchName: 'Faucon Millenium factice',
-    officialPrice: 170,
-    retired: false,
-    exitDate: null,
-    quantityBought: 3,
-    unitBoughtPrice: 120,
-    unitSellingPrice: 190,
-    quantitySold: 1,
-    setCondition: 'sealed',
-    boxCondition: 'good',
-    location: 'Storage',
-  },
-] satisfies ResaleSetsList
 
 export const mockBricksetIgnoreList = {
   ids: ['99004-1'],

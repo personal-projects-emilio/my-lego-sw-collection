@@ -1,101 +1,32 @@
-import { useMemo } from 'react'
-
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   ItemsFilterBar,
   useItemsFilter,
 } from 'components/inputs/ItemsFilterBar'
 import { useCollection } from 'hooks'
-import { resaleSetsFilterConfig } from 'pages/ResaleSets/resaleSetsFilterConfig'
-import useResaleSetsColDefs from 'pages/ResaleSets/useResaleSetsColDefs'
 import { useSetsColDefs } from 'pages/Sets/hooks'
 import { defaultSetsColumnDefs } from 'pages/Sets/Sets.constants'
+import { setsFilterConfig } from 'pages/Sets/setsFilterConfig'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
-import type { ResaleSetsList } from 'types/resale'
-import { getResaleTotals, getResaleValues } from 'utils/lego'
 
 import { AgGridTable } from './table'
-
-const mockGridResaleSets = (
-  [
-    ['Mock X-wing', 60, 45, 70, 4, 2],
-    ['Mock TIE Fighter', 40, 30, 50, 5, 5],
-    ['Mock Slave I', 80, 65, 95, 2, 1],
-    ['Mock AT-AT', 160, 120, 180, 1, 0],
-    ['Mock Snowspeeder', 50, 38, 60, 3, 1],
-    ['Mock A-wing', 35, 25, 45, 6, 3],
-    ['Mock Razor Crest', 130, 100, 150, 2, 2],
-    ['Mock Naboo Starfighter', 30, 22, 40, 4, 1],
-  ] satisfies [string, number, number, number, number, number][]
-).map(
-  (
-    [
-      name,
-      officialPrice,
-      unitBoughtPrice,
-      unitSellingPrice,
-      quantityBought,
-      quantitySold,
-    ],
-    index
-  ): ResaleSetsList[number] => ({
-    id: 99100 + index,
-    name,
-    frenchName: name,
-    officialPrice,
-    retired: false,
-    exitDate: null,
-    quantityBought,
-    unitBoughtPrice,
-    unitSellingPrice,
-    quantitySold,
-    setCondition: 'sealed',
-    boxCondition: 'good',
-    location: 'Storage',
-  })
-)
 
 const SetsGrid = () => {
   const { setsList } = useCollection()
   const setsColumnDefs = useSetsColDefs()
-  return (
-    <AgGridTable
-      columnLayoutId="sets"
-      columnDefs={setsColumnDefs}
-      defaultColDef={defaultSetsColumnDefs}
-      rowData={setsList}
-    />
-  )
-}
-
-const ResaleSetsGrid = () => {
-  const columnDefs = useResaleSetsColDefs()
-  const rows = useMemo(
-    () =>
-      mockGridResaleSets.map((resaleSet) => ({
-        ...resaleSet,
-        ...getResaleValues(resaleSet),
-      })),
-    []
-  )
   const itemsFilter = useItemsFilter({
-    config: resaleSetsFilterConfig,
-    items: rows,
+    config: setsFilterConfig,
+    items: setsList,
   })
   return (
     <>
       <ItemsFilterBar {...itemsFilter.barProps} />
       <AgGridTable
-        columnLayoutId="resaleSets"
-        columnDefs={columnDefs}
+        columnLayoutId="sets"
+        columnDefs={setsColumnDefs}
         defaultColDef={defaultSetsColumnDefs}
-        getRowId={({ data }) => String(data.id)}
-        getTotalRow={({ rows: visibleRows }) => ({
-          id: 'Total',
-          ...getResaleTotals(visibleRows),
-        })}
         {...itemsFilter.gridProps}
-        rowData={rows}
+        rowData={setsList}
       />
     </>
   )
@@ -181,10 +112,9 @@ const getTotalCell = ({
 }: {
   container: HTMLElement
   colId: string
-}) => container.querySelector(`[row-id="total"] [col-id="${colId}"]`)
+}) => container.querySelector(`.ag-row-pinned [col-id="${colId}"]`)
 
 export const TotalRow: Story = {
-  render: () => <ResaleSetsGrid />,
   play: async ({ canvas, canvasElement, step }) => {
     const getTotal = (colId: string) =>
       getTotalCell({ container: canvasElement, colId })?.textContent?.replace(
@@ -193,8 +123,10 @@ export const TotalRow: Story = {
       )
 
     await step('The total row sums every row', async () => {
-      await waitFor(() => expect(getTotal('quantityBought')).toBe('27'))
-      await expect(getTotal('totalBought')).toBe('1 132 €')
+      await waitFor(() =>
+        expect(getTotal('content.partsQuantity')).toBe('1 674')
+      )
+      await expect(getTotal('id')).toBe('6')
     })
 
     await step('It follows the filter', async () => {
@@ -202,18 +134,20 @@ export const TotalRow: Story = {
         canvas.getByRole('textbox', { name: 'Search' }),
         'X-wing'
       )
-      await waitFor(() => expect(getTotal('quantityBought')).toBe('4'))
-      await expect(getTotal('totalBought')).toBe('180 €')
+      await waitFor(() => expect(getTotal('content.partsQuantity')).toBe('474'))
+      await expect(getTotal('id')).toBe('1')
       await userEvent.click(
         canvas.getByRole('button', { name: 'Clear search' })
       )
-      await waitFor(() => expect(getTotal('quantityBought')).toBe('27'))
+      await waitFor(() =>
+        expect(getTotal('content.partsQuantity')).toBe('1 674')
+      )
     })
 
     await step('The column menu turns it off and on', async () => {
       const toggleTotalRow = async () => {
-        const menuButton = getColumnMenu('Qty bought')
-        if (!menuButton) throw new Error('No Qty bought column menu')
+        const menuButton = getColumnMenu('Parts Qty')
+        if (!menuButton) throw new Error('No Parts Qty column menu')
         await userEvent.click(menuButton)
         await userEvent.click(
           await screen.findByRole('menuitemcheckbox', {
@@ -225,11 +159,16 @@ export const TotalRow: Story = {
       await toggleTotalRow()
       await waitFor(() =>
         expect(
-          getTotalCell({ container: canvasElement, colId: 'quantityBought' })
+          getTotalCell({
+            container: canvasElement,
+            colId: 'content.partsQuantity',
+          })
         ).not.toBeInTheDocument()
       )
       await toggleTotalRow()
-      await waitFor(() => expect(getTotal('quantityBought')).toBe('27'))
+      await waitFor(() =>
+        expect(getTotal('content.partsQuantity')).toBe('1 674')
+      )
     })
   },
 }
