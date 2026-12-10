@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./jsx-runtime-MKhVqBIO.js";import{o as n,t as r}from"./AuthProvider-B9wEjm1O.js";var i,a;function o(){return(o=e((()=>{r(),i=t(),a=({children:e})=>{let{isOwner:t}=n();return t?(0,i.jsx)(i.Fragment,{children:e}):null},a.__docgenInfo={description:``,methods:[],displayName:`DisplayIfOwner`}})))()}export{o as n,a as t};
