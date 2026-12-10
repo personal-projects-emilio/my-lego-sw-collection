@@ -180,10 +180,20 @@ export const Default: Story = {
       )
     })
 
+    const pencil = canvas.getByRole('button', {
+      name: 'Edit the tag vocabulary',
+    })
+
+    await step('Keys on the pencil leave the tags alone', async () => {
+      const chipLabels = getChipLabels(canvasElement)
+      pencil.focus()
+      await userEvent.keyboard('{Backspace}{ArrowLeft}{Delete}')
+      await expect(getChipLabels(canvasElement)).toEqual(chipLabels)
+      await expect(pencil).toHaveFocus()
+    })
+
     await step('The pencil opens the tags drawer', async () => {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Edit the tag vocabulary' })
-      )
+      await userEvent.click(pencil)
       await waitFor(() =>
         expect(screen.getByRole('dialog', { name: /Tags/ })).toBeVisible()
       )

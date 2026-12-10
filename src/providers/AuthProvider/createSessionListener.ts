@@ -7,22 +7,22 @@ type SessionUser = Pick<User, 'uid'> & {
 }
 
 const createSessionListener = ({
-  getCurrentUserId,
   onSession,
   onUserSwitch,
 }: {
-  getCurrentUserId: () => string | undefined
   onSession: (session?: Session) => void
   onUserSwitch: () => void
 }) => {
   let isFirstChange = true
+  let latestChange = 0
   let previousUserId: string | undefined
 
   return async (user: SessionUser | null) => {
+    const change = ++latestChange
     const token = await user?.getIdTokenResult().catch((error: unknown) => {
       console.error('Unable to read the ID token', error)
     })
-    if (user?.uid !== getCurrentUserId()) return
+    if (change !== latestChange) return
     if (!isFirstChange && user?.uid !== previousUserId) onUserSwitch()
     isFirstChange = false
     previousUserId = user?.uid

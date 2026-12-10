@@ -19,22 +19,26 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const { history } = useRouter()
   const [session, setSession] = useState<Session>()
   const [isReady, setIsReady] = useState(false)
+  const [userSwitchCount, setUserSwitchCount] = useState(0)
 
   useEffect(
     () =>
       onIdTokenChanged(
         auth,
         createSessionListener({
-          getCurrentUserId: () => auth.currentUser?.uid,
           onSession: (nextSession) => {
             setSession(nextSession)
             setIsReady(true)
           },
-          onUserSwitch: () => void queryClient.resetQueries(),
+          onUserSwitch: () => setUserSwitchCount((count) => count + 1),
         })
       ),
     []
   )
+
+  useEffect(() => {
+    if (userSwitchCount) void queryClient.resetQueries()
+  }, [userSwitchCount])
 
   const logout = () => {
     void signOut(auth)

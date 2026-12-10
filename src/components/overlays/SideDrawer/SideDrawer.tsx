@@ -8,7 +8,6 @@ import useSideDrawerStyles from './SideDrawer.styles'
 
 type SideDrawerProps = PropsWithChildren<{
   actions?: ReactNode
-  anchor?: 'left' | 'right'
   initialWidth: number
   footer?: ReactNode
   id?: string
@@ -25,7 +24,6 @@ type SideDrawerProps = PropsWithChildren<{
 
 const SideDrawer: FC<SideDrawerProps> = ({
   actions,
-  anchor = 'right',
   children,
   initialWidth,
   footer,
@@ -43,7 +41,6 @@ const SideDrawer: FC<SideDrawerProps> = ({
   const { classes } = useSideDrawerStyles()
   const titleId = useId()
   const { width, handleProps } = useDrawerWidth({
-    anchor,
     storageKey,
     initialWidth,
     minWidth,
@@ -55,11 +52,7 @@ const SideDrawer: FC<SideDrawerProps> = ({
 
   const frame = (
     <>
-      <div
-        className={classes.resizeHandle}
-        data-anchor={anchor}
-        {...handleProps}
-      />
+      <div className={classes.resizeHandle} {...handleProps} />
       <header className={classes.header}>
         <div className={classes.titleRow}>
           <Typography
@@ -91,7 +84,6 @@ const SideDrawer: FC<SideDrawerProps> = ({
       <aside
         aria-labelledby={titleId}
         className={classes.docked}
-        data-anchor={anchor}
         id={id}
         style={{ width }}
       >
@@ -101,7 +93,7 @@ const SideDrawer: FC<SideDrawerProps> = ({
 
   return (
     <Drawer
-      anchor={anchor}
+      anchor="right"
       className={classes.drawer}
       onClose={close}
       open={isOpen}

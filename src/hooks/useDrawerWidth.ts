@@ -3,7 +3,6 @@ import { type KeyboardEvent, type PointerEvent, useState } from 'react'
 const keyboardStep = 32
 
 type DrawerWidthOptions = {
-  anchor: 'left' | 'right'
   storageKey: string
   initialWidth: number
   minWidth: number
@@ -11,7 +10,6 @@ type DrawerWidthOptions = {
 }
 
 const useDrawerWidth = ({
-  anchor,
   storageKey,
   initialWidth,
   minWidth,
@@ -53,11 +51,9 @@ const useDrawerWidth = ({
     tabIndex: 0,
     onDoubleClick: () => store(resize(initialWidth)),
     onKeyDown: (event: KeyboardEvent) => {
-      const direction = anchor === 'right' ? 1 : -1
-      const step = {
-        ArrowLeft: keyboardStep * direction,
-        ArrowRight: -keyboardStep * direction,
-      }[event.key]
+      const step = { ArrowLeft: keyboardStep, ArrowRight: -keyboardStep }[
+        event.key
+      ]
       if (!step) return
       event.preventDefault()
       store(resize(width + step))
@@ -68,12 +64,10 @@ const useDrawerWidth = ({
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-      const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
-      resize(
-        anchor === 'right'
-          ? (bounds?.right ?? window.innerWidth) - event.clientX
-          : event.clientX - (bounds?.left ?? 0)
-      )
+      const right =
+        event.currentTarget.parentElement?.getBoundingClientRect().right ??
+        window.innerWidth
+      resize(right - event.clientX)
     },
     onPointerUp: () => store(width),
   }

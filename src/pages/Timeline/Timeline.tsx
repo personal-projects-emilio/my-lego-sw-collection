@@ -2,14 +2,12 @@ import { type FC, useMemo, useState } from 'react'
 import { MdAdd } from 'react-icons/md'
 
 import { Fab, Skeleton, Typography } from '@mui/material'
-import TimelineEraSections, {
-  countItems,
-} from 'components/dataDisplay/TimelineEraSections'
 import { useCollection, useTimeline } from 'hooks'
 import { makeStyles } from 'tss-react/mui'
 import type { EntryDraft } from 'utils/timeline'
 
 import EntryPanel from './EntryPanel'
+import TimelineEraSections, { countItems } from './TimelineEraSections'
 
 const useTimelineStyles = makeStyles({ name: 'Timeline' })((theme) => ({
   root: {

@@ -24,10 +24,10 @@ A side panel with a title, a close button, a scrolling body and an optional foot
 - Put the panel's main action, like Reset, in `footer`.
 - Set `isCloseDisabled` while a save is running, so the panel can't close halfway.
 - Set `isDocked` to show it beside the page instead of over it, like the column chooser on wide screens.
-- `anchor` puts it on the `right` (the default) or the `left`. The resize handle and the border follow.
 
 ## Limits
 
+- It only opens from the right.
 - Docked, it has no backdrop and Escape doesn't close it.
 
 <Stories includePrimary={false} />

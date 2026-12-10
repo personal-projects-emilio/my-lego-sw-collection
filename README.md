@@ -45,11 +45,11 @@ The first `pnpm test` needs Chromium: `pnpm exec playwright install chromium`.
 
 ## CI
 
-| Workflow       | When                          | What                                                                                                                                                            |
-| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Build**      | PRs and pushes to develop     | Lint, unit tests, story tests, coverage of both, build. On a PR, comments the coverage and its change from develop.                                             |
-| **Deploy**     | After Build passes on develop | Publishes the app, Storybook and the coverage report that Build made to GitHub Pages, in one push. A build that is no longer develop's latest commit is skipped |
-| **PR Preview** | PRs                           | Publishes a preview of the PR under `/pr-preview/pr-<number>/`                                                                                                  |
-| **PR title**   | PRs                           | Checks the title follows Conventional Commits                                                                                                                   |
+| Workflow       | When                          | What                                                                                                                                                               |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Build**      | PRs and pushes to develop     | Lint, unit tests, story tests, coverage of both, build. On a PR, comments the coverage and its change from develop.                                                |
+| **Deploy**     | After Build passes on develop | Publishes the app, Storybook and the coverage report that Build made to GitHub Pages, in one push. A build older than develop's latest successful build is skipped |
+| **PR Preview** | PRs                           | Publishes a preview of the PR under `/pr-preview/pr-<number>/`                                                                                                     |
+| **PR title**   | PRs                           | Checks the title follows Conventional Commits                                                                                                                      |
 
 See `CLAUDE.md` for commit and code conventions.

@@ -25,15 +25,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check the build is develop's latest commit
+      - name: Check the build is develop's latest successful build
         id: latest
         env:
           BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(git rev-parse HEAD)" = "$BUILT_SHA" ]; then
+          LATEST_SHA=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch develop --event push --status success --limit 1 --json headSha --jq '.[0].headSha')
+          if [ "$LATEST_SHA" = "$BUILT_SHA" ]; then
             echo "is-latest=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Skipped: develop has moved past $BUILT_SHA"
+            echo "::notice::Skipped: $LATEST_SHA is a newer successful build than $BUILT_SHA"
           fi
 
       - name: Download the build

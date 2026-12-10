@@ -19,7 +19,7 @@ const TagsDrawerButton: FC<{ className?: string }> = ({ className }) => {
       openTagsDrawer()
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+      if (event.key !== 'Tab' && event.key !== 'Escape') event.stopPropagation()
     }
     const onMouseDown = (event: MouseEvent) => event.stopPropagation()
     const onTouchStart = (event: TouchEvent) => event.stopPropagation()

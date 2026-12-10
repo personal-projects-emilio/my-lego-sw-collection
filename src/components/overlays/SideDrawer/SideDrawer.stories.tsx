@@ -8,7 +8,6 @@ const meta = {
   component: SideDrawer,
   parameters: { docs: { story: { height: '480px' } } },
   args: {
-    anchor: 'right',
     children: <Typography>Drawer content</Typography>,
     initialWidth: 320,
     footer: 'Reset button',
@@ -19,7 +18,6 @@ const meta = {
     title: 'Columns',
   },
   argTypes: {
-    anchor: { control: 'inline-radio', options: ['left', 'right'] },
     children: { table: { disable: true } },
     initialWidth: { control: false },
     storageKey: { control: false },

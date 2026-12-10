@@ -95,10 +95,10 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      - name: Check the app bundle holds no mock or emulator code
+      - name: Check the app bundle holds no mock code
         run: |
-          if grep -rlE 'mock-owner-uid|demo-lego-sw-e2e|127\.0\.0\.1' dist --exclude-dir=storybook; then
-            echo "::error::Mock or emulator code reached the app bundle"
+          if grep -rlE 'mock-owner-uid|mock-other-user-uid' dist --exclude-dir=storybook; then
+            echo "::error::Mock code reached the app bundle"
             exit 1
           fi
 

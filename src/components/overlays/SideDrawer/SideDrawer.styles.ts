@@ -20,10 +20,6 @@ export default makeStyles({ name: 'SideDrawer' })((theme) => ({
     maxWidth: '50vw',
     minHeight: 0,
     position: 'relative',
-    '&[data-anchor="left"]': {
-      borderLeft: 'none',
-      borderRight: `1px solid ${gridColors.border}`,
-    },
   },
   resizeHandle: {
     bottom: 0,
@@ -37,10 +33,6 @@ export default makeStyles({ name: 'SideDrawer' })((theme) => ({
     '&:hover, &:focus-visible, &:active': {
       backgroundColor: theme.palette.primary.main,
       outline: 'none',
-    },
-    '&[data-anchor="left"]': {
-      left: 'auto',
-      right: 0,
     },
   },
   header: {
