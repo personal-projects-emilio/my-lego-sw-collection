@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { confirmDelete } from './actions'
-import { failNextRequest, readDatabase, readItemIds } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, test } from './fixtures'
 import {
   getAppTabs,
@@ -38,40 +38,47 @@ const editResaleSetName = async (page: Page) => {
 test.describe('resale sets as owner', () => {
   test.use({ role: 'owner' })
 
-  test('adds a resale set', async ({ namespace, rolePage: page }) => {
+  test('adds a resale set', async ({ rolePage: page }) => {
     await page.goto('/resale-sets')
     await expect(await addResaleSet(page)).toBeHidden()
-    const resaleSetsGrid = getGrid({ name: 'Resale sets', page })
-    await expect(
-      getGridRow({ grid: resaleSetsGrid, itemId: 99103 })
-    ).toBeVisible()
-    expect(await readItemIds({ namespace, path: 'resaleSets' })).toContain(
-      '99103'
-    )
+    const addedRow = getGridRow({
+      grid: getGrid({ name: 'Resale sets', page }),
+      itemId: 99103,
+    })
+    await expect(addedRow).toBeVisible()
+
+    await page.reload()
+    await expect(addedRow).toBeVisible()
   })
 
-  test('edits a resale set', async ({ namespace, rolePage: page }) => {
+  test('edits a resale set', async ({ rolePage: page }) => {
     await page.goto('/resale-sets')
     await expect(await editResaleSetName(page)).toBeHidden()
-    const resaleSetsGrid = getGrid({ name: 'Resale sets', page })
+
+    await page.reload()
     await expect(
-      await getGridCell({ column: 'Name', grid: resaleSetsGrid, itemId: 99101 })
+      await getGridCell({
+        column: 'Name',
+        grid: getGrid({ name: 'Resale sets', page }),
+        itemId: 99101,
+      })
     ).toHaveText('Mock Millennium Falcon, renamed')
-    expect(await readDatabase({ namespace, path: 'resaleSets/0/name' })).toBe(
-      'Mock Millennium Falcon, renamed'
-    )
   })
 
-  test('deletes a resale set', async ({ namespace, rolePage: page }) => {
+  test('deletes a resale set', async ({ rolePage: page }) => {
     await page.goto('/resale-sets')
+    const resaleSetsSaved = waitForSave({ page, path: 'resaleSets' })
     await confirmDelete({ itemId: 99101, page })
+    await resaleSetsSaved
     const resaleSetsGrid = getGrid({ name: 'Resale sets', page })
+    const deletedRow = getGridRow({ grid: resaleSetsGrid, itemId: 99101 })
+    await expect(deletedRow).toHaveCount(0)
+
+    await page.reload()
     await expect(
-      getGridRow({ grid: resaleSetsGrid, itemId: 99101 })
-    ).toHaveCount(0)
-    expect(await readItemIds({ namespace, path: 'resaleSets' })).toEqual([
-      '99102-1',
-    ])
+      getGridRow({ grid: resaleSetsGrid, itemId: '99102-1' })
+    ).toBeVisible()
+    await expect(deletedRow).toHaveCount(0)
   })
 
   for (const { action, run } of [

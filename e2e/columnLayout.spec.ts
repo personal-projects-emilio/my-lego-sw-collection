@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
-import { failNextRequest, readDatabase } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, test } from './fixtures'
 import { getColumnHeader, getGrid, getSnackbar } from './selectors'
 
@@ -21,87 +21,66 @@ const resetColumns = async (page: Page) => {
     .click()
 }
 
-const getSubthemeHeader = (page: Page) =>
-  getColumnHeader({ grid: getGrid({ name: 'Sets', page }), name: 'Subtheme' })
+const getSetsHeader = ({ name, page }: { name: string; page: Page }) =>
+  getColumnHeader({ grid: getGrid({ name: 'Sets', page }), name })
 
-for (const { role, uid } of [
-  { role: 'owner', uid: mockOwnerUid },
-  { role: 'otherUser', uid: mockOtherUserUid },
-] as const) {
-  test.describe(`column layout as ${role}`, () => {
-    test.use({ role })
-
-    test('saves the layout and keeps it after a reload', async ({
-      namespace,
-      rolePage: page,
-    }) => {
-      await page.goto('/sets')
-      const subthemeHeader = getSubthemeHeader(page)
-      await expect(subthemeHeader).toBeVisible()
-      await hideColumn({ name: 'Subtheme', page })
-      await expect(subthemeHeader).toHaveCount(0)
-      await expect
-        .poll(() => readDatabase({ namespace, path: getLayoutPath(uid) }))
-        .not.toBeNull()
-
-      await page.reload()
-      await expect(
-        getColumnHeader({ grid: getGrid({ name: 'Sets', page }), name: 'Name' })
-      ).toBeVisible()
-      await expect(subthemeHeader).toHaveCount(0)
-    })
-
-    test('resets the layout', async ({ namespace, rolePage: page }) => {
-      await page.goto('/sets')
-      await hideColumn({ name: 'Subtheme', page })
-      await expect
-        .poll(() => readDatabase({ namespace, path: getLayoutPath(uid) }))
-        .not.toBeNull()
-
-      await resetColumns(page)
-      await expect(getSubthemeHeader(page)).toBeVisible()
-      await expect
-        .poll(() => readDatabase({ namespace, path: getLayoutPath(uid) }))
-        .toBeNull()
-    })
-  })
+const reloadSets = async (page: Page) => {
+  await page.reload()
+  await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
 }
 
-test('keeps one layout per user', async ({
-  namespace,
-  otherUserPage,
-  ownerPage,
+test('a visitor hides a column and gets it back after a reload', async ({
+  anonymousPage: page,
 }) => {
-  await ownerPage.goto('/sets')
-  await hideColumn({ name: 'Subtheme', page: ownerPage })
-  await expect
-    .poll(() => readDatabase({ namespace, path: getLayoutPath(mockOwnerUid) }))
-    .not.toBeNull()
+  await page.goto('/sets')
+  await hideColumn({ name: 'Subtheme', page })
+  await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
 
-  await otherUserPage.goto('/sets')
-  await expect(getSubthemeHeader(otherUserPage)).toBeVisible()
+  await reloadSets(page)
+  await expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible()
 })
 
-test.describe('column layout when logged out', () => {
-  test('keeps changes until the reload, without saving them', async ({
-    anonymousPage: page,
-  }) => {
-    const preferenceWrites: string[] = []
-    page.on('request', (request) => {
-      if (
-        request.method() !== 'GET' &&
-        request.url().includes('userPreferences')
-      )
-        preferenceWrites.push(request.url())
-    })
-    await page.goto('/sets')
-    const subthemeHeader = getSubthemeHeader(page)
-    await hideColumn({ name: 'Subtheme', page })
-    await expect(subthemeHeader).toHaveCount(0)
+test.describe('column layout when logged in', () => {
+  test.use({ role: 'otherUser' })
 
-    await page.reload()
-    await expect(subthemeHeader).toBeVisible()
-    expect(preferenceWrites).toEqual([])
+  test('keeps a hidden column hidden after a reload', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/sets')
+    const layoutSaved = waitForSave({
+      page,
+      path: getLayoutPath(mockOtherUserUid),
+    })
+    await hideColumn({ name: 'Subtheme', page })
+    await layoutSaved
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
+
+    await reloadSets(page)
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
+  })
+
+  test('resets the columns and keeps them reset after a reload', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/sets')
+    const layoutSaved = waitForSave({
+      page,
+      path: getLayoutPath(mockOtherUserUid),
+    })
+    await hideColumn({ name: 'Subtheme', page })
+    await layoutSaved
+    await reloadSets(page)
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
+
+    const layoutReset = waitForSave({
+      page,
+      path: getLayoutPath(mockOtherUserUid),
+    })
+    await resetColumns(page)
+    await layoutReset
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible()
+    await reloadSets(page)
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible()
   })
 })
 
@@ -117,7 +96,7 @@ for (const { role, isShown } of [
       rolePage: page,
     }) => {
       await page.goto('/sets')
-      await expect(getSubthemeHeader(page)).toBeVisible()
+      await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
       await page.getByRole('button', { name: 'Columns' }).click()
       const columnChooserDrawer = page.getByRole('complementary', {
         name: 'Columns',

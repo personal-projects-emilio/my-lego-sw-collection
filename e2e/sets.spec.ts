@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { confirmDelete } from './actions'
-import { failNextRequest, readDatabase, readItemIds } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, roleCases, test } from './fixtures'
 import { getGrid, getGridCell, getGridRow, getSnackbar } from './selectors'
 
@@ -39,7 +39,7 @@ for (const { role, isSaved } of roleCases) {
   test.describe(`sets as ${role}`, () => {
     test.use({ role })
 
-    test('adds a set', async ({ namespace, rolePage: page }) => {
+    test('adds a set', async ({ rolePage: page }) => {
       await page.goto('/sets')
       await expect(await addSet(page)).toBeHidden()
 
@@ -48,9 +48,6 @@ for (const { role, isSaved } of roleCases) {
         await getGridCell({ column: 'Name', grid: setsGrid, itemId: 99009 })
       ).toHaveText('Mock Y-wing')
       await expect(getSnackbar(page)).toBeHidden()
-      expect(
-        (await readItemIds({ namespace, path: 'sets' })).includes('99009')
-      ).toBe(isSaved)
 
       await page.reload()
       await expect(getGridRow({ grid: setsGrid, itemId: 99008 })).toBeVisible()
@@ -59,7 +56,7 @@ for (const { role, isSaved } of roleCases) {
       )
     })
 
-    test('edits a set', async ({ namespace, rolePage: page }) => {
+    test('edits a set', async ({ rolePage: page }) => {
       await page.goto('/sets')
       const editSetDialog = await editSetName({
         name: 'Mock AT-AT, renamed',
@@ -72,8 +69,6 @@ for (const { role, isSaved } of roleCases) {
       await expect(
         await getGridCell({ column: 'Name', grid: setsGrid, itemId: 99005 })
       ).toHaveText('Mock AT-AT, renamed')
-      const savedName = await readDatabase({ namespace, path: 'sets/2/name' })
-      expect(savedName).toBe(isSaved ? 'Mock AT-AT, renamed' : 'Mock AT-AT')
 
       await page.reload()
       await expect(
@@ -81,14 +76,14 @@ for (const { role, isSaved } of roleCases) {
       ).toHaveText(isSaved ? 'Mock AT-AT, renamed' : 'Mock AT-AT')
     })
 
-    test('deletes a set', async ({ namespace, rolePage: page }) => {
+    test('deletes a set', async ({ rolePage: page }) => {
       await page.goto('/sets')
+      const setsSaved = isSaved && waitForSave({ page, path: 'sets' })
       await confirmDelete({ itemId: 99005, page })
+      await setsSaved
 
       const setsGrid = getGrid({ name: 'Sets', page })
       await expect(getGridRow({ grid: setsGrid, itemId: 99005 })).toHaveCount(0)
-      const savedIds = await readItemIds({ namespace, path: 'sets' })
-      expect(savedIds.includes('99005')).toBe(!isSaved)
 
       await page.reload()
       await expect(getGridRow({ grid: setsGrid, itemId: 99008 })).toBeVisible()

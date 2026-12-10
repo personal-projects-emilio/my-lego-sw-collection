@@ -85,38 +85,6 @@ export const seedDatabase = async (namespace: string) => {
   })
 }
 
-export const readDatabase = async ({
-  namespace,
-  path,
-}: {
-  namespace: string
-  path: string
-}): Promise<unknown> => {
-  const response = await fetch(
-    `${databaseEmulatorUrl}/${path}.json?ns=${namespace}`,
-    { headers: adminHeaders }
-  )
-  return response.json()
-}
-
-export const readItemIds = async (params: {
-  namespace: string
-  path: string
-}) => {
-  const items = (await readDatabase(params)) ?? {}
-  return Object.values(items).map(({ id }: { id: number | string }) =>
-    String(id)
-  )
-}
-
-export const readEntryLabels = async (params: {
-  namespace: string
-  path: string
-}) => {
-  const entries = (await readDatabase(params)) ?? {}
-  return Object.values(entries).map(({ label }: { label: string }) => label)
-}
-
 export const failNextRequest = async ({
   method = 'PUT',
   page,
@@ -138,3 +106,10 @@ export const failNextRequest = async ({
     }
   )
 }
+
+export const waitForSave = ({ page, path }: { page: Page; path: string }) =>
+  page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === `/${path}.json` &&
+      response.request().method() !== 'GET'
+  )

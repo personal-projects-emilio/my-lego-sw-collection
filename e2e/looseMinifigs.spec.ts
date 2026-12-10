@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test'
 
-import { failNextRequest, readDatabase, readItemIds } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, test } from './fixtures'
 import {
   getAppTabs,
@@ -26,7 +26,7 @@ const editGridCell = async ({
 test.describe('loose minifigs as owner', () => {
   test.use({ role: 'owner' })
 
-  test('adds a loose minifig', async ({ namespace, rolePage: page }) => {
+  test('adds a loose minifig', async ({ rolePage: page }) => {
     await page.goto('/loose-minifigs')
     await page.getByRole('link', { name: 'Add loose minifig' }).click()
     const addLooseMinifigDialog = page.getByRole('dialog', {
@@ -45,17 +45,17 @@ test.describe('loose minifigs as owner', () => {
     await expect(addLooseMinifigDialog).toBeHidden()
 
     const looseMinifigsGrid = getGrid({ name: 'Loose minifigs', page })
-    await expect(
-      getGridRow({ grid: looseMinifigsGrid, itemId: 'sw0001a' })
-    ).toBeVisible()
-    expect(await readItemIds({ namespace, path: 'looseMinifigs' })).toContain(
-      'sw0001a'
-    )
+    const addedRow = getGridRow({ grid: looseMinifigsGrid, itemId: 'sw0001a' })
+    await expect(addedRow).toBeVisible()
+
+    await page.reload()
+    await expect(addedRow).toBeVisible()
   })
 
-  test('edits a loose quantity', async ({ namespace, rolePage: page }) => {
+  test('edits a loose quantity', async ({ rolePage: page }) => {
     await page.goto('/loose-minifigs')
     const looseMinifigsGrid = getGrid({ name: 'Loose minifigs', page })
+    const looseMinifigsSaved = waitForSave({ page, path: 'looseMinifigs' })
     await editGridCell({
       cell: await getGridCell({
         column: 'Loose qty',
@@ -64,17 +64,24 @@ test.describe('loose minifigs as owner', () => {
       }),
       value: '5',
     })
-    await expect
-      .poll(() => readDatabase({ namespace, path: 'looseMinifigs/0/quantity' }))
-      .toBe(5)
+    await looseMinifigsSaved
+
+    await page.reload()
+    await expect(
+      await getGridCell({
+        column: 'Loose qty',
+        grid: looseMinifigsGrid,
+        itemId: 'sw0004',
+      })
+    ).toHaveText('5')
   })
 
   test('deletes a loose minifig by setting its quantity to 0', async ({
-    namespace,
     rolePage: page,
   }) => {
     await page.goto('/loose-minifigs')
     const looseMinifigsGrid = getGrid({ name: 'Loose minifigs', page })
+    const looseMinifigsSaved = waitForSave({ page, path: 'looseMinifigs' })
     await editGridCell({
       cell: await getGridCell({
         column: 'Loose qty',
@@ -83,12 +90,15 @@ test.describe('loose minifigs as owner', () => {
       }),
       value: '0',
     })
+    const deletedRow = getGridRow({ grid: looseMinifigsGrid, itemId: 'sw0004' })
+    await expect(deletedRow).toHaveCount(0)
+    await looseMinifigsSaved
+
+    await page.reload()
     await expect(
-      getGridRow({ grid: looseMinifigsGrid, itemId: 'sw0004' })
-    ).toHaveCount(0)
-    await expect
-      .poll(() => readItemIds({ namespace, path: 'looseMinifigs' }))
-      .toEqual(['sw1200'])
+      getGridRow({ grid: looseMinifigsGrid, itemId: 'sw1200' })
+    ).toBeVisible()
+    await expect(deletedRow).toHaveCount(0)
   })
 
   test('shows a snackbar when an edit fails', async ({ rolePage: page }) => {

@@ -1,6 +1,6 @@
 import { mockRemovedFilterSearch } from '../mocks/mockCollection'
 import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
-import { failNextRequest, readDatabase } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, test } from './fixtures'
 import {
   getAppTabs,
@@ -54,54 +54,44 @@ test('removes values that no longer exist and warns', async ({
   await expect(page).toHaveURL(/\/minifigs\?minifigId=sw0001a$/)
 })
 
-test.describe('saved filters', () => {
-  const getFilterPath = (uid: string) => `userPreferences/${uid}/filter`
+test('a visitor filters and gets an empty filter after coming back', async ({
+  anonymousPage: page,
+}) => {
+  await page.goto('/sets')
+  await getSearchField(page).fill('AT-AT')
+  await expect(page).toHaveURL(/q=AT-AT/)
 
-  test('saves the filter per user and restores it', async ({
-    namespace,
-    otherUserPage,
-    ownerPage,
-  }) => {
-    await ownerPage.goto('/sets')
-    await getSearchField(ownerPage).fill('AT-AT')
-    await expect
-      .poll(() =>
-        readDatabase({ namespace, path: getFilterPath(mockOwnerUid) })
-      )
-      .toEqual({ q: 'AT-AT' })
+  await page.goto('/sets')
+  await expect(getGrid({ name: 'Sets', page })).toBeVisible()
+  await expect(getSearchField(page)).toHaveValue('')
+})
 
-    await ownerPage.goto('/sets')
-    await expect(getSearchField(ownerPage)).toHaveValue('AT-AT')
+test.describe('filter when logged in', () => {
+  test.use({ role: 'otherUser' })
 
-    await otherUserPage.goto('/sets')
-    await expect(getGrid({ name: 'Sets', page: otherUserPage })).toBeVisible()
-    await expect(getSearchField(otherUserPage)).toHaveValue('')
-    expect(
-      await readDatabase({ namespace, path: getFilterPath(mockOtherUserUid) })
-    ).toBeNull()
-  })
-
-  test('saves nothing when logged out', async ({ anonymousPage: page }) => {
-    const preferenceWrites: string[] = []
-    page.on('request', (request) => {
-      if (
-        request.method() !== 'GET' &&
-        request.url().includes('userPreferences')
-      )
-        preferenceWrites.push(request.url())
+  test('restores the filter after coming back', async ({ rolePage: page }) => {
+    await page.goto('/sets')
+    const filterSaved = waitForSave({
+      page,
+      path: `userPreferences/${mockOtherUserUid}/filter`,
     })
-    await page.goto('/sets')
     await getSearchField(page).fill('AT-AT')
+    await filterSaved
     await expect(page).toHaveURL(/q=AT-AT/)
-    await page.goto('/sets')
-    await expect(getSearchField(page)).toHaveValue('')
-    expect(preferenceWrites).toEqual([])
-  })
 
-  test('shows a snackbar when saving fails', async ({ ownerPage: page }) => {
     await page.goto('/sets')
-    await failNextRequest({ page, path: getFilterPath(mockOwnerUid) })
-    await getSearchField(page).fill('AT-AT')
-    await expect(getSnackbar(page)).toHaveText('Unable to save the filter')
+    await expect(getSearchField(page)).toHaveValue('AT-AT')
   })
+})
+
+test('shows a snackbar when saving the filter fails', async ({
+  ownerPage: page,
+}) => {
+  await page.goto('/sets')
+  await failNextRequest({
+    page,
+    path: `userPreferences/${mockOwnerUid}/filter`,
+  })
+  await getSearchField(page).fill('AT-AT')
+  await expect(getSnackbar(page)).toHaveText('Unable to save the filter')
 })

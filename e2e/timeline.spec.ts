@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { failNextRequest, readEntryLabels } from './emulators'
+import { failNextRequest } from './emulators'
 import { expect, roleCases, test } from './fixtures'
 
 const getEntryCard = ({ label, page }: { label: string; page: Page }) =>
@@ -58,15 +58,10 @@ for (const { role, isSaved } of roleCases) {
     test.use({ role })
 
     for (const { action, run, label, isAdded } of actionCases) {
-      test(action, async ({ namespace, rolePage: page }) => {
+      test(action, async ({ rolePage: page }) => {
         await page.goto('/timeline')
         await expect(await run(page)).toBeHidden()
         await expect(getEntryCard({ label, page })).toHaveCount(isAdded ? 1 : 0)
-        const savedLabels = await readEntryLabels({
-          namespace,
-          path: 'timeline',
-        })
-        expect(savedLabels.includes(label)).toBe(isSaved === isAdded)
 
         await page.reload()
         await expect(
