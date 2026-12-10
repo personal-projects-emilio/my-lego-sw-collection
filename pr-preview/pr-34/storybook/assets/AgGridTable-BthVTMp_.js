@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,l as r,s as i}from"./blocks-DuHbOixj.js";import{t as a}from"./jsx-runtime-MKhVqBIO.js";import{i as o,r as s}from"./react-DITjJg24.js";import{n as c,t as l}from"./AgGridTable.stories-uZUQYdzL.js";function u(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...o(),...e.components};return(0,f.jsxs)(f.Fragment,{children:[(0,f.jsx)(i,{of:l}),`
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,l as r,s as i}from"./blocks-DuHbOixj.js";import{t as a}from"./jsx-runtime-MKhVqBIO.js";import{i as o,r as s}from"./react-DITjJg24.js";import{n as c,t as l}from"./AgGridTable.stories-zgnLY_2Q.js";function u(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...o(),...e.components};return(0,f.jsxs)(f.Fragment,{children:[(0,f.jsx)(i,{of:l}),`
 `,(0,f.jsx)(n.h1,{id:`aggridtable`,children:`AgGridTable`}),`
 `,(0,f.jsx)(n.p,{children:`The data grid of every collection page, on AG Grid, with the app's theme, column header menus, a Columns panel and an optional total row.`}),`
 `,(0,f.jsx)(t,{}),`
