@@ -29,6 +29,7 @@ type ColumnLayoutGridProps<TData> = AgGridReactProps<TData> & {
   columnFilter?: ColumnFilterActions
   columnLayoutId: ColumnLayoutId
   getTotalRow?: GetTotalRow<TData>
+  label?: string
   onReset?: () => void
 }
 
@@ -39,6 +40,7 @@ const ColumnLayoutGrid = <TData,>({
   defaultColDef,
   getRowId,
   getTotalRow,
+  label,
   onReset,
   ...props
 }: ColumnLayoutGridProps<TData>) => {
@@ -104,7 +106,7 @@ const ColumnLayoutGrid = <TData,>({
 
   return (
     <ColumnLayoutContext.Provider value={actions}>
-      <div className={className}>
+      <section aria-label={label} className={className}>
         <AgGridReact
           key={layout.gridKey}
           {...props}
@@ -148,7 +150,7 @@ const ColumnLayoutGrid = <TData,>({
         >
           Columns
         </Button>
-      </div>
+      </section>
       <ConfirmDialog
         confirmLabel="Reset"
         isPending={layout.isResetting}

@@ -26,6 +26,7 @@ const SetsGrid = () => {
       </ModuleHeader>
       <AgGridTable
         columnLayoutId="sets"
+        label="Sets"
         columnDefs={setsColumnDefs}
         defaultColDef={defaultSetsColumnDefs}
         {...itemsFilter.gridProps}

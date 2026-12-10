@@ -2,7 +2,10 @@ import type { FC } from 'react'
 
 import { Skeleton } from '@mui/material'
 import { Outlet } from '@tanstack/react-router'
-import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  AgGridTable,
+  getItemRowId,
+} from 'components/dataDisplay/AgGridTable/table'
 import {
   ItemsFilterBar,
   useItemsFilter,
@@ -32,8 +35,10 @@ const Sets: FC = () => {
       </ModuleHeader>
       <AgGridTable
         columnLayoutId="sets"
+        label="Sets"
         columnDefs={setsColumnDefs}
         defaultColDef={defaultSetsColumnDefs}
+        getRowId={getItemRowId}
         {...itemsFilter.gridProps}
         rowData={setsList}
       />

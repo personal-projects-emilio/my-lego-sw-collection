@@ -2,7 +2,10 @@ import type { FC } from 'react'
 
 import { Skeleton } from '@mui/material'
 import { Outlet } from '@tanstack/react-router'
-import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  AgGridTable,
+  getItemRowId,
+} from 'components/dataDisplay/AgGridTable/table'
 import {
   ItemsFilterBar,
   useItemsFilter,
@@ -32,9 +35,10 @@ const Minifigs: FC = () => {
       </ModuleHeader>
       <AgGridTable
         columnLayoutId="minifigs"
+        label="Minifigs"
         columnDefs={minifigsColumnDefs}
         defaultColDef={defaultMinifigsColumnDefs}
-        getRowId={({ data }) => data.id}
+        getRowId={getItemRowId}
         {...itemsFilter.gridProps}
         rowData={minifigsList}
       />

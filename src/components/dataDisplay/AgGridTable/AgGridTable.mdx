@@ -19,6 +19,8 @@ The data grid of every collection page, on AG Grid, with the app's theme, column
 - Build columns with the helpers in `column` (`numberColDef`, `buildTagsColDef`, `buildTimelineColDef`, `buildActionsColDef` and the cell renderers) instead of writing cell renderers again.
 - Give it a `columnLayoutId` so the user can arrange the columns. The grid then adds the Columns tab and its drawer: show or hide columns, search them, drag them into order, and reset.
 - Signed in, the layout (order, visibility, widths, pinning, sorting, total row) is saved for that user and that `columnLayoutId`. Logged out, it lasts until the page reloads.
+- Give it a `label` naming the list, like `Sets`. The grid and its Columns tab sit in a region with that name, so screen reader users can jump to it.
+- Pass `getItemRowId` as `getRowId` when rows have an `id`, so edits update rows in place.
 - Reset columns asks first with `ConfirmDialog`, then puts the layout back to the column definitions.
 - Spread `useItemsFilter`'s `gridProps` into the grid so it shares its filter with the `ItemsFilterBar`, and column headers can open a field's filter.
 - Pass `getTotalRow` for a total row. It gets the rows left after filtering and returns the pinned bottom row. The column header menu turns it on and off.
