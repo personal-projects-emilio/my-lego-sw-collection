@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { PiLegoSmiley } from 'react-icons/pi'
 
 import type { ColDef, ValueSetterParams } from 'ag-grid-community'
-import { useAgGridStyles } from 'components/AgGrid'
+import { useAgGridStyles } from 'components/dataDisplay/AgGridTable'
 import {
   buildFilterContext,
   buildTotalContext,
@@ -12,7 +12,7 @@ import {
   type ItemIdCellRenderProps,
   numberColDef,
   OverflowTypographyCellRenderer,
-} from 'components/AgGrid/column'
+} from 'components/dataDisplay/AgGridTable/column'
 import type { CollectionMinifig, LooseMinifig } from 'types/minifigs'
 import { formatFrEuroCurrency } from 'utils/format'
 

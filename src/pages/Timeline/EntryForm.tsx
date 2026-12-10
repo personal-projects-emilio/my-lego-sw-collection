@@ -14,9 +14,9 @@ import {
   type TimelineState,
 } from 'utils/timeline'
 
-import { countLabel, type Counts, pluralize } from './counts'
 import EntryFields from './EntryFields'
 import useEntryPanelStyles from './EntryPanel.styles'
+import { countLabel, type Counts, pluralize } from './TimelineEraSections'
 
 export type EntryFormProps = {
   counts: Counts

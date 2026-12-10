@@ -1,20 +1,19 @@
 import { type FC, type PropsWithChildren, useState } from 'react'
 
-import { Alert, type AlertColor, Snackbar } from '@mui/material'
+import { type AlertColor, Snackbar } from '@mui/material'
+import SnackbarAlert from 'components/feedback/SnackbarAlert'
 
 import {
   autoHideDuration,
   SnackbarContext,
   type SnackbarRequest,
 } from './SnackbarProvider.constants'
-import useSnackbarProviderStyles from './SnackbarProvider.styles'
 
 type QueuedMessage = { key: number; message: string; severity: AlertColor }
 
 let nextKey = 0
 
 const SnackbarProvider: FC<PropsWithChildren> = ({ children }) => {
-  const { classes } = useSnackbarProviderStyles()
   const [queue, setQueue] = useState<QueuedMessage[]>([])
   const [isOpen, setIsOpen] = useState(true)
   const [showSnackbar] = useState(
@@ -51,14 +50,12 @@ const SnackbarProvider: FC<PropsWithChildren> = ({ children }) => {
             },
           }}
         >
-          <Alert
-            classes={{ root: classes.alert, action: classes.action }}
+          <SnackbarAlert
             onClose={() => setIsOpen(false)}
             severity={current.severity}
-            variant="filled"
           >
             {current.message}
-          </Alert>
+          </SnackbarAlert>
         </Snackbar>
       )}
     </SnackbarContext.Provider>

@@ -18,10 +18,11 @@ const fetchBricksetIgnoreList = (idToken: string) =>
     }))
 
 export const useBricksetIgnoreListQuery = () => {
-  const { idToken } = useAuth()
+  const { idToken, isOwner } = useAuth()
   return useQuery({
     queryKey: [queryKeys.bricksetIgnoreList],
-    queryFn: idToken ? () => fetchBricksetIgnoreList(idToken) : skipToken,
+    queryFn:
+      isOwner && idToken ? () => fetchBricksetIgnoreList(idToken) : skipToken,
   })
 }
 

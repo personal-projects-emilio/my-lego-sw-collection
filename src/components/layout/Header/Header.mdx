@@ -1,0 +1,33 @@
+import { Meta, Primary } from '@storybook/addon-docs/blocks'
+
+import MobileCanvas from '../../../../.storybook/MobileCanvas'
+import * as stories from './Header.stories'
+
+<Meta of={stories} />
+
+# Header
+
+The app bar: logo, title and the navigation between pages.
+
+<Primary />
+
+## Small screen
+
+Below the `md` breakpoint: a short title and a burger menu.
+
+<MobileCanvas of={stories.SmallScreen} />
+
+## Use it for
+
+- The top of the layout only. It has no props.
+
+## Rules
+
+- On `md` screens and wider it shows the full title and tabs. Below, a short title and a burger menu.
+- When the tabs don't fit beside the title, they scroll sideways with arrow buttons.
+- Loose minifigs and Resale sets only show for the owner. Switch the Role toolbar to Owner to see them; another signed-in user only gets Logout.
+- Add a page to both `TabsNavigation` and `BurgerMenuNavigation`.
+
+## Limits
+
+- The owner is the account with the `owner` custom claim in Firebase Auth, read from its ID token. No user id is stored in the app.

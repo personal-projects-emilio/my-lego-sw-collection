@@ -1,0 +1,27 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './TagsDrawer.stories'
+
+<Meta of={stories} />
+
+# TagsDrawer
+
+The editor for the tag vocabulary: a tree of tags that can be added, renamed, moved and deleted.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Editing the tag vocabulary that `TagsAutocomplete`, the tags column and the tags filter all use.
+
+## Rules
+
+- Never render it yourself. `TagsDrawerProvider` in the layout renders it, and `TagsDrawerButton` or `useOpenTagsDrawer()` opens it.
+- As the owner, every edit is saved at once. For anyone else, edits only change the data in memory, like the set and minifig forms, and are gone after a reload.
+- The last edit can be undone from the drawer.
+- Deleting a tag goes through a confirmation that says how many items use it.
+- Some tags are protected and can't be deleted, like the Other root and the seasonal tag.
+
+<Stories includePrimary={false} />

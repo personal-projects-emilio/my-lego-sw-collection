@@ -1,0 +1,34 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './TagsAutocomplete.stories'
+
+<Meta of={stories} />
+
+# TagsAutocomplete
+
+Picks tags from the tag vocabulary, shown as a tree grouped by root tag, with a button that opens the tags drawer.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- `store` mode: the tags of one set or minifig, in its form.
+- `filter` mode: the tags filter, where a parent tag matches all its children.
+
+## Rules
+
+- `value` is the stored tag ids. `onChange` gets the new ids, already cleaned up: only the most specific tags are kept, so picking a child drops its parent.
+- Set `itemType` to `sets` or `minifigs` so only tags meant for that kind of item can be picked.
+- Pass `inheritedTags` for tags an item gets from elsewhere, like a minifig from the sets it belongs to. They show as chips that can't be removed, with the reason in a tooltip.
+- Options implied by a tag already picked are disabled, with the reason next to them.
+- In `store` mode the edit button sits at the start of the field and opens the tags drawer, so the field must sit inside `TagsDrawerProvider`. The app root already has it.
+
+## Limits
+
+- It reads the tags from the query cache. Until they load, there are no options.
+- It removes ids that aren't in the vocabulary any more, by calling `onChange` on its own.
+- After three chips, the rest collapse into a “+N” chip with the full list in a tooltip.
+
+<Stories includePrimary={false} />

@@ -1,0 +1,217 @@
+import type { BricksetIgnoreList } from 'types/brickset'
+import type { LooseMinifigsList, MinifigsList } from 'types/minifigs'
+import type { SetsList } from 'types/sets'
+import type { TagsList } from 'types/tags'
+import type { TimelineList } from 'types/timeline'
+import { setFixture, setMinifigFixture } from 'utils/testFixtures'
+
+export const mockTagsList = [
+  { id: 'characters', label: 'Characters', appliesTo: 'both', inherited: true },
+  { id: 'jedi', label: 'Jedi', parent: 'characters' },
+  { id: 'luke-skywalker', label: 'Luke Skywalker', parent: 'jedi' },
+  { id: 'sith', label: 'Sith', parent: 'characters' },
+  { id: 'darth-vader', label: 'Darth Vader', parent: 'sith' },
+  { id: 'vehicles', label: 'Vehicles', appliesTo: 'sets', inherited: false },
+  { id: 'starfighter', label: 'Starfighter', parent: 'vehicles' },
+  { id: 'exclusive', label: 'Exclusive', appliesTo: 'both', inherited: false },
+] satisfies TagsList
+
+export const mockTimelineList = [
+  { id: 'skywalker-saga', label: 'Skywalker Saga' },
+  {
+    id: 'original-trilogy',
+    label: 'Original Trilogy',
+    parent: 'skywalker-saga',
+  },
+  {
+    id: 'a-new-hope',
+    label: 'A New Hope',
+    parent: 'original-trilogy',
+    kind: 'movie',
+    start: 0,
+  },
+  {
+    id: 'empire-strikes-back',
+    label: 'The Empire Strikes Back',
+    parent: 'original-trilogy',
+    kind: 'movie',
+    start: 3,
+  },
+  { id: 'new-republic', label: 'New Republic' },
+  {
+    id: 'the-mandalorian',
+    label: 'The Mandalorian',
+    parent: 'new-republic',
+    kind: 'show',
+    start: 9,
+    end: 11,
+  },
+] satisfies TimelineList
+
+export const mockMinifigsList = [
+  {
+    id: 'sw0001a',
+    characterName: 'Luke Skywalker',
+    name: 'Mock Luke Skywalker, Pilot',
+    tags: ['luke-skywalker'],
+    timeline: ['a-new-hope'],
+  },
+  {
+    id: 'sw0004',
+    characterName: 'Darth Vader',
+    name: 'Mock Darth Vader',
+    tags: ['darth-vader'],
+    timeline: [],
+  },
+  {
+    id: 'sw0101',
+    characterName: 'Rebel Pilot',
+    name: 'Mock Rebel Pilot, shared by two sets',
+    tags: [],
+    timeline: [],
+  },
+  {
+    id: 'sw1200',
+    characterName: 'Din Djarin',
+    name: 'Mock Din Djarin with a long name that does not fit in a narrow column',
+    tags: ['exclusive'],
+    timeline: ['the-mandalorian'],
+  },
+] satisfies MinifigsList
+
+const mockPrices = {
+  bought: 40,
+  brickLinkSoldPriceNew: 80,
+  brickLinkSoldPriceUsed: 55,
+  marketValue: 70,
+  storeValue: 50,
+}
+
+const mockSetContent = {
+  bags: true,
+  box: true,
+  notice: true,
+  partsQuantity: 300,
+}
+
+const buildMockSet = (overrides: Parameters<typeof setFixture>[0]) =>
+  setFixture({
+    location: 'Shelf C',
+    prices: mockPrices,
+    subtheme: 'Original Trilogy',
+    ...overrides,
+    content: { ...mockSetContent, ...overrides.content },
+  })
+
+export const mockSetsList = [
+  buildMockSet({
+    id: 99001,
+    name: 'Mock X-wing, retired',
+    releaseYear: 2019,
+    retired: true,
+    exitDate: '2021-12-31',
+    location: 'Shelf A',
+    tags: ['starfighter'],
+    timeline: ['a-new-hope'],
+    content: {
+      partsQuantity: 474,
+      minifigs: [
+        setMinifigFixture({ id: 'sw0001a', characterName: 'Luke Skywalker' }),
+        setMinifigFixture({ id: 'sw0101', characterName: 'Rebel Pilot' }),
+      ],
+    },
+  }),
+  buildMockSet({
+    id: '99002-2',
+    name: 'Mock TIE Fighter',
+    releaseYear: 2024,
+    ownedQuantity: 2,
+    location: 'Shelf B',
+    note: 'Second copy still sealed',
+    tags: ['starfighter', 'exclusive'],
+    timeline: ['empire-strikes-back'],
+    prices: { ...mockPrices, bought: 30 },
+    content: {
+      bags: null,
+      box: false,
+      partsQuantity: null,
+      minifigs: [
+        setMinifigFixture({
+          id: 'sw0004',
+          characterName: 'Darth Vader',
+          isInFrame: true,
+        }),
+        setMinifigFixture({
+          id: 'sw0101',
+          characterName: 'Rebel Pilot',
+          quantity: 2,
+        }),
+      ],
+    },
+    dimensions: {
+      box: { depth: 9, height: 26, width: 38 },
+      model: { depth: null, height: null, width: null },
+    },
+  }),
+  buildMockSet({
+    id: 99005,
+    name: 'Mock AT-AT',
+    releaseYear: 2020,
+    tags: ['vehicles'],
+    timeline: ['empire-strikes-back'],
+  }),
+  buildMockSet({
+    id: 99006,
+    name: 'Mock Razor Crest',
+    subtheme: 'The Mandalorian',
+    releaseYear: 2023,
+    timeline: ['the-mandalorian'],
+    content: {
+      minifigs: [
+        setMinifigFixture({ id: 'sw1200', characterName: 'Din Djarin' }),
+      ],
+    },
+  }),
+  buildMockSet({
+    id: 99007,
+    name: 'Mock Snowspeeder',
+    releaseYear: 2022,
+    retired: true,
+    exitDate: '2023-12-31',
+    ownedQuantity: 0,
+  }),
+  buildMockSet({
+    id: 99008,
+    name: 'Mock Naboo Starfighter',
+    subtheme: 'Prequel Trilogy',
+    releaseYear: 2021,
+    ownedQuantity: 3,
+    location: 'Shelf A',
+  }),
+] satisfies SetsList
+
+export const mockLooseMinifigsList = [
+  {
+    id: 'sw0004',
+    isInFrame: false,
+    quantity: 2,
+    unitBoughtPrice: 12,
+    unitMarketValue: 18,
+  },
+  {
+    id: 'sw1200',
+    isInFrame: true,
+    quantity: 1,
+    unitBoughtPrice: 25,
+    unitMarketValue: 30,
+  },
+] satisfies LooseMinifigsList
+
+export const mockBricksetIgnoreList = {
+  ids: ['99004-1'],
+  subthemes: ['Mock Ignored Subtheme'],
+  themes: [],
+} satisfies BricksetIgnoreList
+
+export const mockRemovedFilterSearch =
+  '?minifigId=sw0001a,sw9999zz&tags=gone-tag'

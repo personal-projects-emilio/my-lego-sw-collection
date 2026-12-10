@@ -21,7 +21,7 @@ import { assert, isNotNullOrUndefined } from 'utils/typescript'
 
 const useMinifigsMutations = () => {
   const { data: minifigsList } = useMinifigsQuery()
-  const { idToken } = useAuth()
+  const { isOwner } = useAuth()
   const showSnackbar = useSnackbar()
   const { data: setsList } = useSetsQuery()
   const { editSetsList } = useSetsMutations()
@@ -41,7 +41,7 @@ const useMinifigsMutations = () => {
         a.id.localeCompare(b.id)
       )
 
-      if (!idToken) {
+      if (!isOwner) {
         setMinifigsQueryData(updatedMinifigsList)
         return
       }
@@ -51,7 +51,7 @@ const useMinifigsMutations = () => {
         throw cause
       })
     },
-    [idToken, minifigsList, mutateAsync, showSnackbar]
+    [isOwner, minifigsList, mutateAsync, showSnackbar]
   )
 
   const deleteMinifig = useCallback(
@@ -62,7 +62,7 @@ const useMinifigsMutations = () => {
         ({ id }) => id !== minifigId
       )
 
-      if (!idToken) {
+      if (!isOwner) {
         setMinifigsQueryData(updatedMinifigsList)
         return
       }
@@ -84,7 +84,7 @@ const useMinifigsMutations = () => {
       }
     },
     [
-      idToken,
+      isOwner,
       minifigsList,
       mutateAsync,
       looseMinifigsList,
@@ -117,7 +117,7 @@ const useMinifigsMutations = () => {
           : setsList
 
       try {
-        if (!idToken) {
+        if (!isOwner) {
           setMinifigsQueryData(updatedMinifigsList)
         } else {
           await mutateAsync(updatedMinifigsList)
@@ -141,7 +141,7 @@ const useMinifigsMutations = () => {
       }
     },
     [
-      idToken,
+      isOwner,
       minifigsList,
       mutateAsync,
       setsList,
@@ -156,14 +156,14 @@ const useMinifigsMutations = () => {
     async (newMinifigsList: MinifigsList) => {
       assert(isNotNullOrUndefined(minifigsList))
 
-      if (!idToken) {
+      if (!isOwner) {
         setMinifigsQueryData(newMinifigsList)
         return
       }
 
       await mutateAsync(newMinifigsList)
     },
-    [idToken, minifigsList, mutateAsync]
+    [isOwner, minifigsList, mutateAsync]
   )
 
   return {

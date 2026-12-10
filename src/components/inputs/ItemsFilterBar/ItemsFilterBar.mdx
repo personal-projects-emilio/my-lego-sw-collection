@@ -1,0 +1,32 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './ItemsFilterBar.stories'
+
+<Meta of={stories} />
+
+# ItemsFilterBar
+
+The filter row above a grid: a search field, a Filters button that opens the filter drawer, and a chip for each active filter.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- The filter of every collection page: minifigs, loose minifigs, sets, resale sets.
+
+## Rules
+
+- Don't wire it by hand. Call `useItemsFilter` in the page and spread its `barProps` into the bar and its `gridProps` into `AgGridTable`. The bar and the grid then share one filter.
+- The filter lives in the URL search, so a filtered page can be shared or bookmarked.
+- Signed in, the filter is also saved for the user and restored when they sign in again.
+- Values that no longer exist, like a deleted tag, are removed from the filter with a warning snackbar. The Removed values story shows it.
+- A chip can be edited, turned off without losing its value, or removed. The clear button removes them all.
+- Column headers open a field's editor through `request`, which `useItemsFilter` provides.
+
+## Limits
+
+- Only the fields in `fields` can be filtered, and each needs its options in `mapFieldsToOptions` unless it's tags, timeline or yes or no.
+
+<Stories includePrimary={false} />

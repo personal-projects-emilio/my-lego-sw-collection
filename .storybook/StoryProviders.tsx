@@ -1,0 +1,108 @@
+import { type FC, type PropsWithChildren, useState } from 'react'
+
+import { RouterProvider } from '@tanstack/react-router'
+import { fn } from 'storybook/test'
+
+import {
+  mockBricksetIgnoreList,
+  mockLooseMinifigsList,
+  mockMinifigsList,
+  mockSetsList,
+  mockTagsList,
+  mockTimelineList,
+} from '../mocks/mockCollection'
+import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
+import { queryClient } from '../src/api'
+import { queryKeys } from '../src/api/api.constants'
+import { getFilterQueryKey } from '../src/api/filter'
+import { TagsDrawerProvider } from '../src/components/overlays/TagsDrawer'
+import {
+  QueryClientProvider,
+  SnackbarProvider,
+  ThemeProvider,
+} from '../src/providers'
+import { AuthContext } from '../src/providers/AuthProvider/AuthProvider.constants'
+import type { ColumnLayoutId } from '../src/types/columnLayout'
+import type loadStoryRouter from './loadStoryRouter'
+import StoryContext from './StoryContext'
+
+export type StoryRole = 'anonymous' | 'otherUser' | 'owner'
+
+const mapRolesToUserIds = {
+  anonymous: undefined,
+  otherUser: mockOtherUserUid,
+  owner: mockOwnerUid,
+} satisfies Record<StoryRole, string | undefined>
+
+const columnLayoutIds = [
+  'sets',
+  'minifigs',
+  'looseMinifigs',
+] satisfies ColumnLayoutId[]
+
+const fillQueryCache = ({ userId }: { userId?: string }) => {
+  queryClient.clear()
+  queryClient.setQueryData([queryKeys.sets], mockSetsList)
+  queryClient.setQueryData([queryKeys.minifigs], mockMinifigsList)
+  queryClient.setQueryData([queryKeys.looseMinifigs], mockLooseMinifigsList)
+  queryClient.setQueryData([queryKeys.tags], mockTagsList)
+  queryClient.setQueryData([queryKeys.timeline], mockTimelineList)
+  if (userId) {
+    queryClient.setQueryData(getFilterQueryKey(userId), null)
+    columnLayoutIds.forEach((columnLayoutId) =>
+      queryClient.setQueryData(
+        [queryKeys.columnLayout, userId, columnLayoutId],
+        null
+      )
+    )
+  }
+  if (userId !== mockOwnerUid) return
+  queryClient.setQueryData(
+    [queryKeys.bricksetIgnoreList],
+    mockBricksetIgnoreList
+  )
+}
+
+type StoryProvidersProps = PropsWithChildren<{
+  role: StoryRole
+  router: Awaited<ReturnType<typeof loadStoryRouter>>
+}>
+
+const StoryProviders: FC<StoryProvidersProps> = ({
+  children,
+  role,
+  router: loadedRouter,
+}) => {
+  const userId = mapRolesToUserIds[role]
+  const [router] = useState(() => {
+    fillQueryCache({ userId })
+    return loadedRouter
+  })
+
+  return (
+    <ThemeProvider>
+      <SnackbarProvider>
+        <QueryClientProvider>
+          <AuthContext.Provider
+            value={{
+              idToken: userId && 'mock-id-token',
+              isOwner: role === 'owner',
+              userId,
+              login: fn(),
+              logout: fn(),
+              isLoading: false,
+            }}
+          >
+            <TagsDrawerProvider>
+              <StoryContext.Provider value={children}>
+                <RouterProvider router={router} />
+              </StoryContext.Provider>
+            </TagsDrawerProvider>
+          </AuthContext.Provider>
+        </QueryClientProvider>
+      </SnackbarProvider>
+    </ThemeProvider>
+  )
+}
+
+export default StoryProviders

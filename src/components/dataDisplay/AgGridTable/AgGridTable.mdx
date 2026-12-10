@@ -1,0 +1,32 @@
+import { Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './AgGridTable.stories'
+
+<Meta of={stories} />
+
+# AgGridTable
+
+The data grid of every collection page, on AG Grid, with the app's theme, column header menus, a Columns panel and an optional total row.
+
+<Primary />
+
+## Use it for
+
+- Any list of items the user sorts, filters or arranges: sets, minifigs, loose minifigs, resale sets.
+
+## Rules
+
+- Build columns with the helpers in `column` (`numberColDef`, `buildTagsColDef`, `buildTimelineColDef`, `buildActionsColDef` and the cell renderers) instead of writing cell renderers again.
+- Give it a `columnLayoutId` so the user can arrange the columns. The grid then adds the Columns tab and its drawer: show or hide columns, search them, drag them into order, and reset.
+- Signed in, the layout (order, visibility, widths, pinning, sorting, total row) is saved for that user and that `columnLayoutId`. Logged out, it lasts until the page reloads.
+- Reset columns asks first with `ConfirmDialog`, then puts the layout back to the column definitions.
+- Spread `useItemsFilter`'s `gridProps` into the grid so it shares its filter with the `ItemsFilterBar`, and column headers can open a field's filter.
+- Pass `getTotalRow` for a total row. It gets the rows left after filtering and returns the pinned bottom row. The column header menu turns it on and off.
+
+## Limits
+
+- On wide screens the Columns drawer sits beside the grid. Below the `md` breakpoint it opens over it.
+- Columns with a locked position show a lock in the Columns drawer and can't be dragged.
+- Both stories use the Sets grid with the mock collection.
+
+<Stories includePrimary={false} />

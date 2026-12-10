@@ -6,9 +6,8 @@ import { useCollection, useTimeline } from 'hooks'
 import { makeStyles } from 'tss-react/mui'
 import type { EntryDraft } from 'utils/timeline'
 
-import { countItems } from './counts'
 import EntryPanel from './EntryPanel'
-import TimelineEraSections from './TimelineEraSections'
+import TimelineEraSections, { countItems } from './TimelineEraSections'
 
 const useTimelineStyles = makeStyles({ name: 'Timeline' })((theme) => ({
   root: {

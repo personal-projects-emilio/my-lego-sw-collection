@@ -1,0 +1,33 @@
+import { Controls, Meta, Primary, Stories } from '@storybook/addon-docs/blocks'
+
+import * as stories from './Autocomplete.stories'
+
+<Meta of={stories} />
+
+# Autocomplete
+
+An autocomplete over a list of strings, single or multiple, that can also take new values.
+
+<Primary />
+
+<Controls />
+
+## Use it for
+
+- Picking from a known list of strings, like a subtheme or a character name.
+- Lists that can grow, with `freeSolo`: typing a value that isn't there offers it as a new option.
+
+## Rules
+
+- `onChange` gets the value, not an event: a string or `null` when single, a string array when `multiple`.
+- Multiple values come back without duplicates and sorted, so don't rely on the order they were picked in.
+- Options already picked are disabled, so nothing is picked twice.
+- Use `textFieldProps` for the label, helper text, error and placeholder.
+- For tags, use `TagsAutocomplete`, which knows the tag tree.
+
+## Limits
+
+- Options are plain strings. For objects, use MUI's `Autocomplete` directly.
+- The list opens on focus and the first option is highlighted, so Enter always picks something when there is a match.
+
+<Stories includePrimary={false} />

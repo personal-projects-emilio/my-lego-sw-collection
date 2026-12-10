@@ -15,7 +15,7 @@ import {
   FormTextField,
   TagsAutocomplete,
 } from 'components/inputs'
-import { TimelineField } from 'components/Timeline'
+import { TimelineField } from 'components/inputs/TimelineField'
 import { useCollection, useCollectionOptions } from 'hooks'
 import { useMinifigsMutations } from 'pages/Minifigs/hooks'
 import {

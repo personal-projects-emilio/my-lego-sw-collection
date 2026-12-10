@@ -4,14 +4,14 @@ const keyboardStep = 32
 
 type DrawerWidthOptions = {
   storageKey: string
-  defaultWidth: number
+  initialWidth: number
   minWidth: number
   maxWidth?: number
 }
 
 const useDrawerWidth = ({
   storageKey,
-  defaultWidth,
+  initialWidth,
   minWidth,
   maxWidth = window.innerWidth,
 }: DrawerWidthOptions) => {
@@ -20,9 +20,9 @@ const useDrawerWidth = ({
 
   const [storedWidth, setStoredWidth] = useState(() => {
     try {
-      return Number(localStorage.getItem(storageKey)) || defaultWidth
+      return Number(localStorage.getItem(storageKey)) || initialWidth
     } catch {
-      return defaultWidth
+      return initialWidth
     }
   })
   const width = clamp(storedWidth)
@@ -49,7 +49,7 @@ const useDrawerWidth = ({
     'aria-valuenow': width,
     role: 'separator',
     tabIndex: 0,
-    onDoubleClick: () => store(resize(defaultWidth)),
+    onDoubleClick: () => store(resize(initialWidth)),
     onKeyDown: (event: KeyboardEvent) => {
       const step = { ArrowLeft: keyboardStep, ArrowRight: -keyboardStep }[
         event.key

@@ -13,7 +13,7 @@ const verbFirstMessage =
   'Start function names with a verb (getItems, isOpen, toLabel), not a noun.'
 
 export default config(
-  { ignores: ['dist', 'pnpm-lock.yaml'] },
+  { ignores: ['coverage', 'dist', 'pnpm-lock.yaml'] },
   {
     extends: [
       js.configs.recommended,

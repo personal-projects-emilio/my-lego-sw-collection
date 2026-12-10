@@ -13,26 +13,32 @@ import {
 import type { LoginInputs } from 'types/auth'
 
 import { AuthContext } from './AuthProvider.constants'
-
-type Session = { idToken: string; userId: string }
+import createSessionListener, { type Session } from './createSessionListener'
 
 const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
   const { history } = useRouter()
   const [session, setSession] = useState<Session>()
   const [isReady, setIsReady] = useState(false)
+  const [userSwitchCount, setUserSwitchCount] = useState(0)
 
   useEffect(
     () =>
-      onIdTokenChanged(auth, async (user) => {
-        setSession(
-          user
-            ? { idToken: await user.getIdToken(), userId: user.uid }
-            : undefined
-        )
-        setIsReady(true)
-      }),
+      onIdTokenChanged(
+        auth,
+        createSessionListener({
+          onSession: (nextSession) => {
+            setSession(nextSession)
+            setIsReady(true)
+          },
+          onUserSwitch: () => setUserSwitchCount((count) => count + 1),
+        })
+      ),
     []
   )
+
+  useEffect(() => {
+    if (userSwitchCount) void queryClient.resetQueries()
+  }, [userSwitchCount])
 
   const logout = () => {
     void signOut(auth)
@@ -51,6 +57,7 @@ const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
     <AuthContext.Provider
       value={{
         idToken: session?.idToken,
+        isOwner: session?.isOwner ?? false,
         userId: session?.userId,
         login,
         logout,

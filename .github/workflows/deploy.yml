@@ -1,64 +1,63 @@
 name: Deploy
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Build
+    types:
+      - completed
     branches:
       - develop
 
 jobs:
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    env:
-      VITE_BASE_URL: ${{ secrets.VITE_BASE_URL }}
-      VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: 'pnpm'
-
-      - name: Install and Build
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run build
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-files
-          path: ./dist
-
   deploy:
     name: Deploy
-    needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/develop'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download artifact
+      - name: Check the build is develop's latest successful build
+        id: latest
+        env:
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST_SHA=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch develop --event push --status success --limit 1 --json headSha --jq '.[0].headSha')
+          if [ "$LATEST_SHA" = "$BUILT_SHA" ]; then
+            echo "is-latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipped: $LATEST_SHA is a newer successful build than $BUILT_SHA"
+          fi
+
+      - name: Download the build
+        if: steps.latest.outputs.is-latest == 'true'
         uses: actions/download-artifact@v4
         with:
           name: production-files
           path: ./dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Download the coverage
+        if: steps.latest.outputs.is-latest == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: ./dist/coverage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
 
       - name: Deploy to GitHub Pages
+        if: steps.latest.outputs.is-latest == 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: ./dist
