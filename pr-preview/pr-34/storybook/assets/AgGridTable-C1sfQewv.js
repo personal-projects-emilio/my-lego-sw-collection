@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,l as r,s as i}from"./blocks-DuHbOixj.js";import{t as a}from"./jsx-runtime-MKhVqBIO.js";import{i as o,r as s}from"./react-DITjJg24.js";import{n as c,t as l}from"./AgGridTable.stories-zgnLY_2Q.js";function u(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...o(),...e.components};return(0,f.jsxs)(f.Fragment,{children:[(0,f.jsx)(i,{of:l}),`
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,l as r,s as i}from"./blocks-DuHbOixj.js";import{t as a}from"./jsx-runtime-MKhVqBIO.js";import{i as o,r as s}from"./react-DITjJg24.js";import{n as c,t as l}from"./AgGridTable.stories-K8ZaP-PG.js";function u(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...o(),...e.components};return(0,f.jsxs)(f.Fragment,{children:[(0,f.jsx)(i,{of:l}),`
 `,(0,f.jsx)(n.h1,{id:`aggridtable`,children:`AgGridTable`}),`
 `,(0,f.jsx)(n.p,{children:`The data grid of every collection page, on AG Grid, with the app's theme, column header menus, a Columns panel and an optional total row.`}),`
 `,(0,f.jsx)(t,{}),`
@@ -19,6 +19,6 @@ import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,l as r,s
 `,(0,f.jsxs)(n.ul,{children:[`
 `,(0,f.jsxs)(n.li,{children:[`On wide screens the Columns drawer sits beside the grid. Below the `,(0,f.jsx)(n.code,{children:`md`}),` breakpoint it opens over it.`]}),`
 `,(0,f.jsx)(n.li,{children:`Columns with a locked position show a lock in the Columns drawer and can't be dragged.`}),`
-`,(0,f.jsx)(n.li,{children:`The Default story is the Sets grid with the mock collection, and Total row is a Resale sets grid with more mock rows.`}),`
+`,(0,f.jsx)(n.li,{children:`Both stories use the Sets grid with the mock collection.`}),`
 `]}),`
 `,(0,f.jsx)(r,{includePrimary:!1})]})}function d(e={}){let{wrapper:t}={...o(),...e.components};return t?(0,f.jsx)(t,{...e,children:(0,f.jsx)(u,{...e})}):u(e)}var f;function p(){return(p=e((()=>{f=a(),s(),n(),c()})))()}p();export{d as default};
