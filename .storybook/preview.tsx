@@ -9,6 +9,7 @@ import { themes } from 'storybook/theming'
 import { api, queryClient } from '../src/api'
 import DocsCanvas from './DocsCanvas'
 import DocsPage from './DocsPage'
+import loadStoryRouter from './loadStoryRouter'
 import StoryProviders, { type StoryRole } from './StoryProviders'
 
 api.defaults.adapter = async (config) => {
@@ -22,14 +23,26 @@ queryClient.setDefaultOptions({
 })
 
 export default {
+  loaders: [
+    async ({ parameters }) => ({
+      storyRouter: await loadStoryRouter(parameters.route ?? '/'),
+    }),
+  ],
   decorators: [
-    (Story, { globals, parameters, viewMode }) => {
+    (Story, { globals, loaded, parameters, viewMode }) => {
       const role: StoryRole = globals.role ?? 'anonymous'
       const route: string = parameters.route ?? '/'
       return (
-        <StoryProviders key={`${role} ${route}`} role={role} route={route}>
+        <StoryProviders
+          key={`${role} ${route}`}
+          role={role}
+          router={loaded.storyRouter}
+        >
           {viewMode === 'docs' ? (
-            <DocsCanvas height={parameters.docs?.story?.height}>
+            <DocsCanvas
+              height={parameters.docs?.story?.height}
+              isMobile={globals.viewport?.value === 'mobile1'}
+            >
               <Story />
             </DocsCanvas>
           ) : (

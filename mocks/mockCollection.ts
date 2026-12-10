@@ -4,8 +4,7 @@ import type { ResaleSetsList } from 'types/resale'
 import type { SetsList } from 'types/sets'
 import type { TagsList } from 'types/tags'
 import type { TimelineList } from 'types/timeline'
-
-const noDimensions = { depth: null, height: null, width: null }
+import { setFixture, setMinifigFixture } from 'utils/testFixtures'
 
 export const mockTagsList = [
   { id: 'characters', label: 'Characters', appliesTo: 'both', inherited: true },
@@ -89,156 +88,107 @@ const mockPrices = {
   storeValue: 50,
 }
 
-const mockSetDefaults = {
-  retired: false,
-  exitDate: null,
-  location: 'Shelf C',
-  note: '',
-  tags: [],
-  timeline: [],
-  prices: mockPrices,
-  bricksetImagePath: null,
-  EAN: null,
-  UPC: null,
-  content: {
-    bags: true,
-    box: true,
-    notice: true,
-    partsQuantity: 300,
-    minifigs: [],
-  },
-  dimensions: { box: noDimensions, model: noDimensions },
+const mockSetContent = {
+  bags: true,
+  box: true,
+  notice: true,
+  partsQuantity: 300,
 }
 
+const buildMockSet = (overrides: Parameters<typeof setFixture>[0]) =>
+  setFixture({
+    location: 'Shelf C',
+    prices: mockPrices,
+    subtheme: 'Original Trilogy',
+    ...overrides,
+    content: { ...mockSetContent, ...overrides.content },
+  })
+
 export const mockSetsList = [
-  {
+  buildMockSet({
     id: 99001,
     name: 'Mock X-wing, retired',
-    subtheme: 'Original Trilogy',
     releaseYear: 2019,
     retired: true,
     exitDate: '2021-12-31',
-    ownedQuantity: 1,
     location: 'Shelf A',
-    note: '',
     tags: ['starfighter'],
     timeline: ['a-new-hope'],
-    prices: mockPrices,
-    bricksetImagePath: null,
-    EAN: null,
-    UPC: null,
     content: {
-      bags: true,
-      box: true,
-      notice: true,
       partsQuantity: 474,
       minifigs: [
-        {
-          id: 'sw0001a',
-          characterName: 'Luke Skywalker',
-          quantity: 1,
-          isInFrame: false,
-        },
-        {
-          id: 'sw0101',
-          characterName: 'Rebel Pilot',
-          quantity: 1,
-          isInFrame: false,
-        },
+        setMinifigFixture({ id: 'sw0001a', characterName: 'Luke Skywalker' }),
+        setMinifigFixture({ id: 'sw0101', characterName: 'Rebel Pilot' }),
       ],
     },
-    dimensions: { box: noDimensions, model: noDimensions },
-  },
-  {
+  }),
+  buildMockSet({
     id: '99002-2',
     name: 'Mock TIE Fighter',
-    subtheme: 'Original Trilogy',
     releaseYear: 2024,
-    retired: false,
-    exitDate: null,
     ownedQuantity: 2,
     location: 'Shelf B',
     note: 'Second copy still sealed',
     tags: ['starfighter', 'exclusive'],
     timeline: ['empire-strikes-back'],
     prices: { ...mockPrices, bought: 30 },
-    bricksetImagePath: null,
-    EAN: null,
-    UPC: null,
     content: {
       bags: null,
       box: false,
-      notice: true,
       partsQuantity: null,
       minifigs: [
-        {
+        setMinifigFixture({
           id: 'sw0004',
           characterName: 'Darth Vader',
-          quantity: 1,
           isInFrame: true,
-        },
-        {
+        }),
+        setMinifigFixture({
           id: 'sw0101',
           characterName: 'Rebel Pilot',
           quantity: 2,
-          isInFrame: false,
-        },
+        }),
       ],
     },
     dimensions: {
       box: { depth: 9, height: 26, width: 38 },
-      model: noDimensions,
+      model: { depth: null, height: null, width: null },
     },
-  },
-  {
-    ...mockSetDefaults,
+  }),
+  buildMockSet({
     id: 99005,
     name: 'Mock AT-AT',
-    subtheme: 'Original Trilogy',
     releaseYear: 2020,
-    ownedQuantity: 1,
     tags: ['vehicles'],
     timeline: ['empire-strikes-back'],
-  },
-  {
-    ...mockSetDefaults,
+  }),
+  buildMockSet({
     id: 99006,
     name: 'Mock Razor Crest',
     subtheme: 'The Mandalorian',
     releaseYear: 2023,
-    ownedQuantity: 1,
     timeline: ['the-mandalorian'],
     content: {
-      ...mockSetDefaults.content,
       minifigs: [
-        {
-          id: 'sw1200',
-          characterName: 'Din Djarin',
-          quantity: 1,
-          isInFrame: false,
-        },
+        setMinifigFixture({ id: 'sw1200', characterName: 'Din Djarin' }),
       ],
     },
-  },
-  {
-    ...mockSetDefaults,
+  }),
+  buildMockSet({
     id: 99007,
     name: 'Mock Snowspeeder',
-    subtheme: 'Original Trilogy',
     releaseYear: 2022,
     retired: true,
     exitDate: '2023-12-31',
     ownedQuantity: 0,
-  },
-  {
-    ...mockSetDefaults,
+  }),
+  buildMockSet({
     id: 99008,
     name: 'Mock Naboo Starfighter',
     subtheme: 'Prequel Trilogy',
     releaseYear: 2021,
     ownedQuantity: 3,
     location: 'Shelf A',
-  },
+  }),
 ] satisfies SetsList
 
 export const mockLooseMinifigsList = [

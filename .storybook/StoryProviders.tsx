@@ -1,18 +1,6 @@
-import {
-  createContext,
-  type FC,
-  type PropsWithChildren,
-  type ReactNode,
-  useContext,
-  useState,
-} from 'react'
+import { type FC, type PropsWithChildren, useState } from 'react'
 
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
+import { RouterProvider } from '@tanstack/react-router'
 import { fn } from 'storybook/test'
 
 import {
@@ -36,6 +24,8 @@ import {
 } from '../src/providers'
 import { AuthContext } from '../src/providers/AuthProvider/AuthProvider.constants'
 import type { ColumnLayoutId } from '../src/types/columnLayout'
+import type loadStoryRouter from './loadStoryRouter'
+import StoryContext from './StoryContext'
 
 export type StoryRole = 'anonymous' | 'otherUser' | 'owner'
 
@@ -51,10 +41,6 @@ const columnLayoutIds = [
   'looseMinifigs',
   'resaleSets',
 ] satisfies ColumnLayoutId[]
-
-const StoryContext = createContext<ReactNode>(null)
-
-const StoryOutlet: FC = () => useContext(StoryContext)
 
 const fillQueryCache = ({ userId }: { userId?: string }) => {
   queryClient.clear()
@@ -82,17 +68,18 @@ const fillQueryCache = ({ userId }: { userId?: string }) => {
 
 type StoryProvidersProps = PropsWithChildren<{
   role: StoryRole
-  route: string
+  router: Awaited<ReturnType<typeof loadStoryRouter>>
 }>
 
-const StoryProviders: FC<StoryProvidersProps> = ({ children, role, route }) => {
+const StoryProviders: FC<StoryProvidersProps> = ({
+  children,
+  role,
+  router: loadedRouter,
+}) => {
   const userId = mapRolesToUserIds[role]
   const [router] = useState(() => {
     fillQueryCache({ userId })
-    return createRouter({
-      history: createMemoryHistory({ initialEntries: [route] }),
-      routeTree: createRootRoute({ component: StoryOutlet }),
-    })
+    return loadedRouter
   })
 
   return (

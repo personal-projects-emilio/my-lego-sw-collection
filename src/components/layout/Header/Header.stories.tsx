@@ -93,7 +93,7 @@ const openBurgerMenu = async (canvas: Canvas) => {
 
 export const SmallScreen: Story = {
   globals: { viewport: { value: 'mobile1' } },
-  parameters: { docs: { story: { height: '360px', inline: false } } },
+  parameters: { docs: { story: { autoplay: true, height: '360px' } } },
   tags: ['!autodocs', '!dev'],
   play: async ({ canvas }) => {
     const menu = await openBurgerMenu(canvas)
@@ -102,6 +102,14 @@ export const SmallScreen: Story = {
         'href',
         href
       )
+  },
+}
+
+export const SmallScreenLoggedOut: Story = {
+  globals: { role: 'anonymous', viewport: { value: 'mobile1' } },
+  tags: ['!autodocs', '!dev'],
+  play: async ({ canvas }) => {
+    const menu = await openBurgerMenu(canvas)
     await expect(menu.getByRole('menuitem', { name: 'Login' })).toHaveAttribute(
       'href',
       '/auth'
