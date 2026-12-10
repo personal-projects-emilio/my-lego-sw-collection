@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e,t){if(e===!1)throw Error(t)}function n(e){return e!=null}var r;function i(){return(i=e((()=>{r=e=>{let t={...e};return Object.keys(t).forEach(e=>{Reflect.get(t,e)===void 0&&Reflect.deleteProperty(t,e)}),t}})))()}export{r as i,i as n,n as r,t};
