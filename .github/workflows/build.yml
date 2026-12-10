@@ -95,10 +95,10 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      - name: Check the app bundle holds no mock code
+      - name: Check the app bundle holds no mock or emulator code
         run: |
-          if grep -rlE 'mock-owner-uid|mock-other-user-uid' dist --exclude-dir=storybook; then
-            echo "::error::Mock code reached the app bundle"
+          if grep -rlE 'mock-owner-uid|mock-other-user-uid|demo-lego-sw-e2e|127\.0\.0\.1:9' dist --exclude-dir=storybook; then
+            echo "::error::Mock or emulator code reached the app bundle"
             exit 1
           fi
 
@@ -107,3 +107,89 @@ jobs:
         with:
           name: production-files
           path: ./dist
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CI: true
+      REPORT_NAME: ${{ github.event_name == 'pull_request' && format('e2e-report-pr-{0}', github.event.pull_request.number) || format('e2e-report-{0}', github.sha) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: 'pnpm install --frozen-lockfile'
+
+      - name: Get the tool versions
+        id: versions
+        run: |
+          echo "playwright=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+          echo "firebase=$(pnpm exec firebase --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.versions.outputs.playwright }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install the Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Cache the Firebase emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ steps.versions.outputs.firebase }}
+
+      - name: Write the database rules
+        env:
+          DATABASE_RULES: ${{ secrets.DATABASE_RULES }}
+        run: |
+          if [ -z "$DATABASE_RULES" ]; then
+            echo "::error::The DATABASE_RULES secret is missing"
+            exit 1
+          fi
+          while IFS= read -r line; do
+            trimmed="$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [ ${#trimmed} -ge 4 ]; then echo "::add-mask::$trimmed"; fi
+          done <<< "$DATABASE_RULES"
+          printf '%s' "$DATABASE_RULES" > e2e/database.rules.json
+
+      - name: End-to-end tests
+        run: pnpm e2e
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.REPORT_NAME }}
+          path: e2e/playwright-report
+          retention-days: 7
+          overwrite: true
