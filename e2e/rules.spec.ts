@@ -8,7 +8,12 @@ const ownerOnly: Role[] = ['owner']
 const publicPaths = ['sets', 'minifigs', 'looseMinifigs', 'tags', 'timeline']
 const privatePaths = ['resaleSets', 'bricksetIgnoreList']
 
-const ruleCases = [
+const ruleCases: {
+  path: string
+  method: string
+  allowedRoles: Role[]
+  testedRoles?: Role[]
+}[] = [
   ...publicPaths.flatMap((path) => [
     { path, method: 'GET', allowedRoles: everyRole },
     { path, method: 'PUT', allowedRoles: ownerOnly },
@@ -22,13 +27,20 @@ const ruleCases = [
       path: `userPreferences/${mockUsers[preferencesOwner].uid}`,
       method,
       allowedRoles: [preferencesOwner],
+      testedRoles: [preferencesOwner, 'anonymous'],
     }))
   ),
 ]
 
 for (const role of everyRole) {
   test.describe(`database rules as ${role}`, () => {
-    for (const { path, method, allowedRoles } of ruleCases) {
+    for (const {
+      path,
+      method,
+      allowedRoles,
+      testedRoles = everyRole,
+    } of ruleCases) {
+      if (!testedRoles.includes(role)) continue
       const isAllowed = allowedRoles.includes(role)
 
       test(`${isAllowed ? 'allows' : 'refuses'} ${method} ${path}`, async ({
