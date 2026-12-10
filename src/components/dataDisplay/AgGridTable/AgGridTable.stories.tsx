@@ -35,7 +35,7 @@ const SetsGrid = () => {
 const meta = {
   component: SetsGrid,
   parameters: {
-    docs: { story: { autoplay: true, height: '600px' } },
+    docs: { story: { height: '600px' } },
     layout: 'fullscreen',
   },
 } satisfies Meta<typeof SetsGrid>
