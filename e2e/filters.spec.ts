@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test'
+
 import { mockRemovedFilterSearch } from '../mocks/mockCollection'
 import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
 import { failNextRequest, waitForSave } from './emulators'
@@ -94,4 +96,70 @@ test('shows a snackbar when saving the filter fails', async ({
   })
   await getSearchField(page).fill('AT-AT')
   await expect(getSnackbar(page)).toHaveText('Unable to save the filter')
+})
+
+const filterBySubtheme = async (page: Page) => {
+  await page.getByRole('button', { name: 'Subtheme column menu' }).click()
+  await page.getByRole('menuitem', { name: 'Filter' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('combobox', { name: 'Subtheme' })
+    .click()
+  await page.getByRole('option', { name: 'The Mandalorian' }).click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+}
+
+const getSubthemeChip = (page: Page) =>
+  page.getByRole('group', { name: 'Subtheme filter' })
+
+const expectOnlyMandalorianSets = async (page: Page) => {
+  const setsGrid = getGrid({ name: 'Sets', page })
+  await expect(getGridRow({ grid: setsGrid, itemId: 99006 })).toBeVisible()
+  await expect(getGridRow({ grid: setsGrid, itemId: 99001 })).toHaveCount(0)
+}
+
+test('filters with a chip and removes it', async ({ anonymousPage: page }) => {
+  await page.goto('/sets')
+  await filterBySubtheme(page)
+  await expect(getSubthemeChip(page)).toContainText('The Mandalorian')
+  await expectOnlyMandalorianSets(page)
+
+  await page.getByRole('button', { name: 'Remove Subtheme filter' }).click()
+  await expect(getSubthemeChip(page)).toHaveCount(0)
+  await expect(
+    getGridRow({ grid: getGrid({ name: 'Sets', page }), itemId: 99001 })
+  ).toBeVisible()
+})
+
+test('a visitor loses a filter chip after coming back', async ({
+  anonymousPage: page,
+}) => {
+  await page.goto('/sets')
+  await filterBySubtheme(page)
+  await expectOnlyMandalorianSets(page)
+
+  await page.goto('/sets')
+  await expect(
+    getGridRow({ grid: getGrid({ name: 'Sets', page }), itemId: 99001 })
+  ).toBeVisible()
+  await expect(getSubthemeChip(page)).toHaveCount(0)
+})
+
+test.describe('filter chip when logged in', () => {
+  test.use({ role: 'otherUser' })
+
+  test('restores the chip after coming back', async ({ rolePage: page }) => {
+    await page.goto('/sets')
+    const filterSaved = waitForSave({
+      page,
+      path: `userPreferences/${mockOtherUserUid}/filter`,
+    })
+    await filterBySubtheme(page)
+    await filterSaved
+
+    await page.goto('/sets')
+    await expect(getSubthemeChip(page)).toContainText('The Mandalorian')
+    await expectOnlyMandalorianSets(page)
+  })
 })

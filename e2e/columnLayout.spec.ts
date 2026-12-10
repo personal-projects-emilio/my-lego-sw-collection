@@ -29,35 +29,170 @@ const reloadSets = async (page: Page) => {
   await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
 }
 
-test('a visitor hides a column and gets it back after a reload', async ({
-  anonymousPage: page,
-}) => {
-  await page.goto('/sets')
-  await hideColumn({ name: 'Subtheme', page })
-  await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
+const openColumnMenu = async ({ name, page }: { name: string; page: Page }) => {
+  await page.getByRole('button', { name: `${name} column menu` }).click()
+  return page.getByRole('menu')
+}
 
-  await reloadSets(page)
-  await expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible()
-})
+const dragHeader = async ({
+  page,
+  source,
+  target,
+}: {
+  page: Page
+  source: string
+  target: string
+}) => {
+  const sourceBox = await getSetsHeader({ name: source, page }).boundingBox()
+  const targetBox = await getSetsHeader({ name: target, page }).boundingBox()
+  if (!sourceBox || !targetBox) throw new Error('Missing a column header')
+  await page.mouse.move(sourceBox.x + 20, sourceBox.y + sourceBox.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(targetBox.x + 10, targetBox.y + targetBox.height / 2, {
+    steps: 15,
+  })
+  await page.mouse.up()
+}
+
+const resizeHeader = async ({ name, page }: { name: string; page: Page }) => {
+  const headerBox = await getSetsHeader({ name, page }).boundingBox()
+  if (!headerBox) throw new Error(`Missing the ${name} column header`)
+  const edgeX = headerBox.x + headerBox.width - 2
+  const middleY = headerBox.y + headerBox.height / 2
+  await page.mouse.move(edgeX, middleY)
+  await page.mouse.down()
+  await page.mouse.move(edgeX + 150, middleY, { steps: 10 })
+  await page.mouse.up()
+}
+
+const getHeaderWidth = async ({ name, page }: { name: string; page: Page }) =>
+  (await getSetsHeader({ name, page }).boundingBox())?.width ?? 0
+
+const getFirstSetRow = (page: Page) =>
+  getGrid({ name: 'Sets', page }).locator('[role="row"][aria-rowindex="2"]')
+
+const getTotalRow = (page: Page) =>
+  getGrid({ name: 'Sets', page })
+    .getByRole('row')
+    .filter({ has: page.getByRole('gridcell') })
+    .filter({ hasNot: page.getByRole('button', { name: /^Edit / }) })
+
+const layoutChanges = [
+  {
+    setting: 'a hidden column',
+    change: async (page) => {
+      const columnMenu = await openColumnMenu({ name: 'Subtheme', page })
+      await columnMenu.getByRole('menuitem', { name: 'Hide column' }).click()
+    },
+    expectChanged: (page) =>
+      expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0),
+    expectDefault: (page) =>
+      expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible(),
+  },
+  {
+    setting: 'a moved column',
+    change: (page) => dragHeader({ page, source: 'Subtheme', target: 'Name' }),
+    expectChanged: (page) =>
+      expect(getSetsHeader({ name: 'Subtheme', page })).toHaveAttribute(
+        'aria-colindex',
+        '2'
+      ),
+    expectDefault: (page) =>
+      expect(getSetsHeader({ name: 'Subtheme', page })).toHaveAttribute(
+        'aria-colindex',
+        '3'
+      ),
+  },
+  {
+    setting: 'a resized column',
+    change: (page) => resizeHeader({ name: 'Name', page }),
+    expectChanged: async (page) =>
+      expect
+        .poll(() => getHeaderWidth({ name: 'Name', page }))
+        .toBeGreaterThan(200),
+    expectDefault: async (page) =>
+      expect.poll(() => getHeaderWidth({ name: 'Name', page })).toBe(120),
+  },
+  {
+    setting: 'a sort',
+    change: async (page) => {
+      const columnMenu = await openColumnMenu({ name: 'Name', page })
+      await columnMenu.getByRole('menuitem', { name: /^Sort by/ }).click()
+      await page.getByRole('menuitemradio', { name: 'Ascending' }).click()
+    },
+    expectChanged: async (page) => {
+      await expect(getSetsHeader({ name: 'Name', page })).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+      )
+      await expect(getFirstSetRow(page)).toContainText('Mock AT-AT')
+    },
+    expectDefault: async (page) => {
+      await expect(getSetsHeader({ name: 'Id', page })).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+      )
+      await expect(getFirstSetRow(page)).toContainText('Mock X-wing')
+    },
+  },
+  {
+    setting: 'a hidden total row',
+    change: async (page) => {
+      const columnMenu = await openColumnMenu({ name: 'Name', page })
+      await columnMenu
+        .getByRole('menuitemcheckbox', { name: 'Show total row' })
+        .click()
+    },
+    expectChanged: (page) => expect(getTotalRow(page)).toHaveCount(0),
+    expectDefault: (page) => expect(getTotalRow(page)).toContainText('674'),
+  },
+] satisfies {
+  setting: string
+  change: (page: Page) => Promise<void>
+  expectChanged: (page: Page) => Promise<void>
+  expectDefault: (page: Page) => Promise<void>
+}[]
+
+for (const { setting, change, expectChanged, expectDefault } of layoutChanges) {
+  test(`a visitor loses ${setting} after a reload`, async ({
+    anonymousPage: page,
+  }) => {
+    await page.goto('/sets')
+    await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
+    await expectDefault(page)
+    await change(page)
+    await expectChanged(page)
+
+    await reloadSets(page)
+    await expectDefault(page)
+  })
+}
 
 test.describe('column layout when logged in', () => {
   test.use({ role: 'otherUser' })
 
-  test('keeps a hidden column hidden after a reload', async ({
-    rolePage: page,
-  }) => {
-    await page.goto('/sets')
-    const layoutSaved = waitForSave({
-      page,
-      path: getLayoutPath(mockOtherUserUid),
-    })
-    await hideColumn({ name: 'Subtheme', page })
-    await layoutSaved
-    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
+  for (const {
+    setting,
+    change,
+    expectChanged,
+    expectDefault,
+  } of layoutChanges) {
+    test(`keeps ${setting} after a reload`, async ({ rolePage: page }) => {
+      await page.goto('/sets')
+      await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
+      await expectDefault(page)
+      const layoutSaved = waitForSave({
+        page,
+        path: getLayoutPath(mockOtherUserUid),
+      })
+      await change(page)
+      await expectChanged(page)
+      await layoutSaved
 
-    await reloadSets(page)
-    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
-  })
+      await reloadSets(page)
+      await expectChanged(page)
+    })
+  }
 
   test('resets the columns and keeps them reset after a reload', async ({
     rolePage: page,
