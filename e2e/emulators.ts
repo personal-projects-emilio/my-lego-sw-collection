@@ -10,7 +10,7 @@ import {
   mockTagsList,
   mockTimelineList,
 } from '../mocks/mockCollection'
-import { type MockUser, mockUsers } from '../mocks/mockUsers'
+import { mockUsers } from '../mocks/mockUsers'
 
 export const emulatorProjectId = 'demo-lego-sw-e2e'
 export const databaseEmulatorUrl = 'http://127.0.0.1:9000'
@@ -45,19 +45,6 @@ export const createMockUsers = async () => {
   const { error } = await response.json()
   if (!response.ok || error?.length)
     throw new Error(`Creating the mock users failed: ${JSON.stringify(error)}`)
-}
-
-export const getIdToken = async ({ email, password }: MockUser) => {
-  const response = await fetch(
-    `${authEmulatorUrl}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key`,
-    {
-      body: JSON.stringify({ email, password, returnSecureToken: true }),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
-    }
-  )
-  const { idToken }: { idToken: string } = await response.json()
-  return idToken
 }
 
 const putAsAdmin = async ({
