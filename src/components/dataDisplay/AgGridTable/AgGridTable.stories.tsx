@@ -3,6 +3,7 @@ import {
   ItemsFilterBar,
   useItemsFilter,
 } from 'components/inputs/ItemsFilterBar'
+import ModuleHeader from 'components/layout/ModuleHeader'
 import { useCollection } from 'hooks'
 import { useSetsColDefs } from 'pages/Sets/hooks'
 import { defaultSetsColumnDefs } from 'pages/Sets/Sets.constants'
@@ -20,7 +21,9 @@ const SetsGrid = () => {
   })
   return (
     <>
-      <ItemsFilterBar {...itemsFilter.barProps} />
+      <ModuleHeader addLabel="Add set" addTo="/sets/add">
+        <ItemsFilterBar {...itemsFilter.barProps} />
+      </ModuleHeader>
       <AgGridTable
         columnLayoutId="sets"
         columnDefs={setsColumnDefs}
