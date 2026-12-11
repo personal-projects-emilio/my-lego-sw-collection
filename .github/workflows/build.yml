@@ -193,3 +193,16 @@ jobs:
           path: e2e/playwright-report
           retention-days: 7
           overwrite: true
+
+      - name: Name the browsable report
+        if: ${{ !cancelled() }}
+        run: cp e2e/playwright-report/index.html "e2e/${REPORT_NAME}.html"
+
+      - name: Upload the browsable report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: e2e/${{ env.REPORT_NAME }}.html
+          archive: false
+          retention-days: 7
+          overwrite: true

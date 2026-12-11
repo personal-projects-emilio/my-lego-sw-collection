@@ -68,7 +68,7 @@ export default class GithubSummaryReporter implements Reporter {
             '',
           ]
         : []),
-      'Screenshots and traces are in the `e2e-report-…` artifact of this run: unzip it and run `pnpm exec playwright show-report <folder>`.',
+      'The full report opens in the browser from the `e2e-report-….html` artifact of this run. Screenshots and traces are in the zipped `e2e-report-…` artifact: unzip it and run `pnpm exec playwright show-report <folder>`.',
       '',
     ]
     appendFileSync(summaryPath, summary.join('\n'))
