@@ -3,7 +3,10 @@ import { type FC, useMemo, useState } from 'react'
 import { Alert, FormControlLabel, Skeleton, Switch } from '@mui/material'
 import { Navigate, Outlet } from '@tanstack/react-router'
 import { useResaleSetsQuery } from 'api/resaleSets'
-import { AgGridTable } from 'components/dataDisplay/AgGridTable/table'
+import {
+  AgGridTable,
+  getItemRowId,
+} from 'components/dataDisplay/AgGridTable/table'
 import {
   ItemsFilterBar,
   useItemsFilter,
@@ -62,9 +65,10 @@ const ResaleSets: FC = () => {
       </ModuleHeader>
       <AgGridTable
         columnLayoutId="resaleSets"
+        label="Resale sets"
         columnDefs={columnDefs}
         defaultColDef={defaultSetsColumnDefs}
-        getRowId={({ data }) => String(data.id)}
+        getRowId={getItemRowId}
         getTotalRow={({ rows: visibleRows }) => ({
           id: 'Total',
           ...getResaleTotals(visibleRows),

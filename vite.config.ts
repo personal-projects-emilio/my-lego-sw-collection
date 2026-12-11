@@ -13,6 +13,20 @@ export default defineConfig(({ mode }) => {
     resolve: { tsconfigPaths: true },
     base: env.VITE_BASE_URL,
     test: {
+      reporters: process.env.GITHUB_ACTIONS
+        ? [
+            'default',
+            [
+              'github-actions',
+              {
+                jobSummary: {
+                  title: 'Storybook tests',
+                  outputPath: process.env.STORYBOOK_SUMMARY,
+                },
+              },
+            ],
+          ]
+        : ['default'],
       coverage: {
         include: ['src/**/*.{ts,tsx}'],
         exclude: [

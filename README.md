@@ -34,6 +34,7 @@ Fill `.env` with the API and Firebase values.
 | `pnpm build`     | Builds the app and Storybook into `dist` |
 | `pnpm lint`      | Lints and fixes                          |
 | `pnpm tsc`       | Type-checks                              |
+| `pnpm e2e`       | Runs the end-to-end tests                |
 
 ## Tests
 
@@ -41,15 +42,17 @@ Fill `.env` with the API and Firebase values.
 - **Story tests**: every story runs in Chromium. Its `play` function tests the component's behaviour, and axe fails it on any accessibility violation.
 - **Coverage**: `pnpm vitest run --coverage` writes a report of both to `coverage/`; open `coverage/index.html`. Storybook's Testing widget can show coverage too, but only for the story tests.
 
-The first `pnpm test` needs Chromium: `pnpm exec playwright install chromium`.
+- **End-to-end tests**: `e2e/*.spec.ts` run every journey in Chromium on a build of the app in `e2e` mode (served by `vite preview`), against the Firebase emulators, under the fake project `demo-lego-sw-e2e`, with the mock users from `mocks/` and your real Realtime Database rules. The rules never enter git: locally, copy them to `e2e/database.rules.json` (gitignored); in CI they come from the `DATABASE_RULES` secret, with every line masked in the logs. No real Firebase project is involved. They need Java 21 for the emulators. Locally they run on 2 workers; the HTML report lands in `e2e/playwright-report`.
+
+The first `pnpm test` or `pnpm e2e` needs Chromium: `pnpm exec playwright install chromium`.
 
 ## CI
 
-| Workflow       | When                          | What                                                                                                                                                               |
-| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Build**      | PRs and pushes to develop     | Lint, unit tests, story tests, coverage of both, build. On a PR, comments the coverage and its change from develop.                                                |
-| **Deploy**     | After Build passes on develop | Publishes the app, Storybook and the coverage report that Build made to GitHub Pages, in one push. A build older than develop's latest successful build is skipped |
-| **PR Preview** | PRs                           | Publishes a preview of the PR under `/pr-preview/pr-<number>/`                                                                                                     |
-| **PR title**   | PRs                           | Checks the title follows Conventional Commits                                                                                                                      |
+| Workflow       | When                          | What                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Build**      | PRs and pushes to develop     | Lint, unit tests, story tests, coverage of both, build. On a PR, comments the coverage and its change from develop. On a PR, also comments the story test results with a link to the Storybook preview. A separate E2E job runs the end-to-end tests, comments their results and failures on the PR, and uploads their report for 7 days: `e2e-report-….html` opens in the browser, the zipped `e2e-report-…` holds screenshots and traces |
+| **Deploy**     | After Build passes on develop | Publishes the app, Storybook and the coverage report that Build made to GitHub Pages, in one push. A build older than develop's latest successful build is skipped                                                                                                                                                                                                                                                                         |
+| **PR Preview** | PRs                           | Publishes a preview of the PR under `/pr-preview/pr-<number>/`. When the PR closes, deletes its e2e reports                                                                                                                                                                                                                                                                                                                                |
+| **PR title**   | PRs                           | Checks the title follows Conventional Commits                                                                                                                                                                                                                                                                                                                                                                                              |
 
 See `CLAUDE.md` for commit and code conventions.

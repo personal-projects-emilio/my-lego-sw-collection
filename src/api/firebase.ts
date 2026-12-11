@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
+import { connectAuthEmulator, getAuth } from 'firebase/auth'
 
 const firebaseApp = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -8,3 +8,8 @@ const firebaseApp = initializeApp({
 })
 
 export const auth = getAuth(firebaseApp)
+
+if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true')
+  connectAuthEmulator(auth, import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_URL, {
+    disableWarnings: true,
+  })
