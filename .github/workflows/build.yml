@@ -66,10 +66,17 @@ jobs:
         run: pnpm exec playwright install-deps chromium
 
       - name: Story tests
-        run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
+        id: story-tests
+        run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=github-actions --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
+
+      - name: Link Storybook
+        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' }}
+        env:
+          STORYBOOK_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}storybook/
+        run: echo "[Open Storybook](${STORYBOOK_URL})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Merge the coverage
-        run: pnpm exec vitest run --merge-reports --coverage
+        run: pnpm exec vitest run --merge-reports --coverage --reporter=default
 
       - name: Get the develop coverage
         id: base-coverage
@@ -208,14 +215,8 @@ jobs:
           retention-days: 7
           overwrite: true
 
-      - name: Link the report and Storybook
+      - name: Link the report
         if: ${{ !cancelled() }}
         env:
           REPORT_URL: ${{ steps.browsable-report.outputs.artifact-url }}
-          STORYBOOK_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}storybook/
-        run: |
-          {
-            echo
-            echo "- [Open the report](${REPORT_URL})"
-            echo "- [Open Storybook](${STORYBOOK_URL})"
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: echo "[Open the report](${REPORT_URL})" >> "$GITHUB_STEP_SUMMARY"
