@@ -21,6 +21,7 @@ jobs:
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      STORYBOOK_SUMMARY: ${{ github.workspace }}/storybook-summary.md
 
     steps:
       - name: Checkout
@@ -69,11 +70,21 @@ jobs:
         id: story-tests
         run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=github-actions --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
 
-      - name: Link Storybook
+      - name: Summarize the story tests
         if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' }}
         env:
           STORYBOOK_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}storybook/
-        run: echo "[Open Storybook](${STORYBOOK_URL})" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          [ -f "$STORYBOOK_SUMMARY" ] || echo "## Storybook tests did not finish" > "$STORYBOOK_SUMMARY"
+          printf '\n[Open Storybook](%s)\n' "$STORYBOOK_URL" >> "$STORYBOOK_SUMMARY"
+          cat "$STORYBOOK_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment the story tests
+        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: storybook
+          path: ${{ env.STORYBOOK_SUMMARY }}
 
       - name: Merge the coverage
         run: pnpm exec vitest run --merge-reports --coverage --reporter=default
@@ -120,8 +131,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write
     env:
       CI: true
+      E2E_SUMMARY: ${{ github.workspace }}/e2e-summary.md
       REPORT_NAME: ${{ github.event_name == 'pull_request' && format('e2e-report-pr-{0}', github.event.pull_request.number) || format('e2e-report-{0}', github.sha) }}
 
     steps:
@@ -215,8 +228,20 @@ jobs:
           retention-days: 7
           overwrite: true
 
-      - name: Link the report
+      - name: Summarize the end-to-end tests
         if: ${{ !cancelled() }}
         env:
           REPORT_URL: ${{ steps.browsable-report.outputs.artifact-url }}
-        run: echo "[Open the report](${REPORT_URL})" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          [ -f "$E2E_SUMMARY" ] || echo "## E2E: did not run" > "$E2E_SUMMARY"
+          if [ -n "$REPORT_URL" ]; then
+            printf '[Open the report](%s). Screenshots and traces are in the zipped `%s` artifact of the run.\n' "$REPORT_URL" "$REPORT_NAME" >> "$E2E_SUMMARY"
+          fi
+          cat "$E2E_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment the end-to-end tests
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: e2e
+          path: ${{ env.E2E_SUMMARY }}

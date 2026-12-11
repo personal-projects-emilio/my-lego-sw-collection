@@ -16,7 +16,15 @@ export default defineConfig(({ mode }) => {
       reporters: process.env.GITHUB_ACTIONS
         ? [
             'default',
-            ['github-actions', { jobSummary: { title: 'Storybook tests' } }],
+            [
+              'github-actions',
+              {
+                jobSummary: {
+                  title: 'Storybook tests',
+                  outputPath: process.env.STORYBOOK_SUMMARY,
+                },
+              },
+            ],
           ]
         : ['default'],
       coverage: {

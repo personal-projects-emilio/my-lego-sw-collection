@@ -41,7 +41,7 @@ export default class GithubSummaryReporter implements Reporter {
   }
 
   onEnd({ duration, status }: FullResult) {
-    const summaryPath = process.env.GITHUB_STEP_SUMMARY
+    const summaryPath = process.env.E2E_SUMMARY
     if (!summaryPath || !this.rootSuite) return
     const tests = this.rootSuite.allTests()
     const counts = Object.entries(mapOutcomesToLabels).map(
@@ -68,8 +68,6 @@ export default class GithubSummaryReporter implements Reporter {
             '',
           ]
         : []),
-      'The full report opens in the browser from the `e2e-report-….html` artifact of this run. Screenshots and traces are in the zipped `e2e-report-…` artifact: unzip it and run `pnpm exec playwright show-report <folder>`.',
-      '',
     ]
     appendFileSync(summaryPath, summary.join('\n'))
   }
