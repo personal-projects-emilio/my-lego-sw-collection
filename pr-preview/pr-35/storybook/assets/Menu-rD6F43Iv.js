@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,i as r,l as i,s as a}from"./blocks-DuHbOixj.js";import{t as o}from"./jsx-runtime-MKhVqBIO.js";import{i as s,r as c}from"./react-DITjJg24.js";import{n as l,t as u}from"./Menu.stories-TsQsTjEv.js";function d(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...s(),...e.components};return(0,p.jsxs)(p.Fragment,{children:[(0,p.jsx)(a,{of:u}),`
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,i as r,l as i,s as a}from"./blocks-DuHbOixj.js";import{t as o}from"./jsx-runtime-MKhVqBIO.js";import{i as s,r as c}from"./react-DITjJg24.js";import{n as l,t as u}from"./Menu.stories-CmTsETjz.js";function d(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...s(),...e.components};return(0,p.jsxs)(p.Fragment,{children:[(0,p.jsx)(a,{of:u}),`
 `,(0,p.jsx)(n.h1,{id:`menu`,children:`Menu`}),`
 `,(0,p.jsx)(n.p,{children:`A menu built from a list of item definitions: actions, radios, switches, links, submenus and dividers.`}),`
 `,(0,p.jsx)(t,{}),`
@@ -16,7 +16,7 @@ import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{c as t,d as n,i as r,l
 `,(0,p.jsxs)(n.li,{children:[`Give every item a unique `,(0,p.jsx)(n.code,{children:`key`}),`.`]}),`
 `,(0,p.jsx)(n.li,{children:`Actions, radios and links close the menu when clicked. Switches keep it open, so several can be flipped in a row.`}),`
 `,(0,p.jsxs)(n.li,{children:[`Mark delete and reset actions `,(0,p.jsx)(n.code,{children:`destructive`}),`, which shows them in red. Put them last, after a divider.`]}),`
-`,(0,p.jsxs)(n.li,{children:[`Use a `,(0,p.jsx)(n.code,{children:`submenu`}),` for a group of choices, like the sort options.`]}),`
+`,(0,p.jsxs)(n.li,{children:[`Use a `,(0,p.jsx)(n.code,{children:`submenu`}),` for a group of choices, like the sort options. It opens on hover, on click or with ArrowRight. ArrowLeft or Escape closes it, and a second Escape closes the menu.`]}),`
 `,(0,p.jsxs)(n.li,{children:[(0,p.jsx)(n.code,{children:`link`}),` items take a route id (`,(0,p.jsx)(n.code,{children:`to: '/sets'`}),`) and an optional `,(0,p.jsx)(n.code,{children:`search`}),` update.`]}),`
 `]}),`
 `,(0,p.jsx)(n.h2,{id:`limits`,children:`Limits`}),`
