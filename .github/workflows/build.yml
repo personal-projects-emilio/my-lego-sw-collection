@@ -199,6 +199,7 @@ jobs:
         run: cp e2e/playwright-report/index.html "e2e/${REPORT_NAME}.html"
 
       - name: Upload the browsable report
+        id: browsable-report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -206,3 +207,15 @@ jobs:
           archive: false
           retention-days: 7
           overwrite: true
+
+      - name: Link the report and Storybook
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.browsable-report.outputs.artifact-url }}
+          STORYBOOK_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}storybook/
+        run: |
+          {
+            echo
+            echo "- [Open the report](${REPORT_URL})"
+            echo "- [Open Storybook](${STORYBOOK_URL})"
+          } >> "$GITHUB_STEP_SUMMARY"
