@@ -157,3 +157,102 @@ test.describe('tags as owner', () => {
     ).toHaveCount(0)
   })
 })
+
+test.describe('tag tree as owner', () => {
+  test.use({ role: 'owner' })
+
+  test('nests, moves, sets inheritance and deletes a root', async ({
+    rolePage: page,
+  }) => {
+    const tagsDrawer = await openTagsDrawer(page)
+    await tagsDrawer.getByRole('button', { name: 'Expand all' }).click()
+    const yodaSaved = waitForSave({ page, path: 'tags' })
+    await tagsDrawer
+      .getByRole('button', { name: 'Add a tag inside Jedi' })
+      .click()
+    const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
+    await tagLabelInput.fill('Mock Yoda')
+    await tagLabelInput.press('Enter')
+    await yodaSaved
+
+    const moveSaved = waitForSave({ page, path: 'tags' })
+    const moveHandle = tagsDrawer.getByRole('button', {
+      name: 'Move Mock Yoda',
+    })
+    const handleBox = await moveHandle.boundingBox()
+    if (!handleBox) throw new Error('The Mock Yoda handle is not visible')
+    const handleX = handleBox.x + handleBox.width / 2
+    const handleY = handleBox.y + handleBox.height / 2
+    await page.mouse.move(handleX, handleY)
+    await page.mouse.down()
+    await page.mouse.move(handleX + 8, handleY)
+    await page.mouse.move(handleX + 32, handleY, { steps: 4 })
+    await page.mouse.up()
+    await expect(tagsDrawer.getByText(/^Moved Mock Yoda into/)).toBeVisible()
+    await moveSaved
+
+    const inheritanceSaved = waitForSave({ page, path: 'tags' })
+    const exclusiveMenu = await openTagActionsMenu({
+      label: 'Exclusive',
+      page,
+      tagsDrawer,
+    })
+    await exclusiveMenu
+      .getByRole('menuitemcheckbox', {
+        name: 'Minifigs inherit it from their sets',
+      })
+      .click()
+    await inheritanceSaved
+    await page.keyboard.press('Escape')
+
+    const vehiclesMenu = await openTagActionsMenu({
+      label: 'Vehicles',
+      page,
+      tagsDrawer,
+    })
+    await vehiclesMenu.getByRole('menuitem', { name: 'Delete' }).click()
+    const deleteVehiclesDialog = page.getByRole('dialog', {
+      name: 'Are you sure you want to delete Vehicles?',
+    })
+    await deleteVehiclesDialog
+      .getByRole('combobox', { name: 'Move its tags to' })
+      .click()
+    await page.getByRole('option', { name: 'Characters' }).click()
+    const deleteSaved = waitForSave({ page, path: 'tags' })
+    await deleteVehiclesDialog.getByRole('button', { name: 'Delete' }).click()
+    await deleteSaved
+
+    const reopenedTagsDrawer = await openTagsDrawer(page)
+    await expect(
+      getTagTree(reopenedTagsDrawer).getByText('Vehicles', { exact: true })
+    ).toHaveCount(0)
+    const reopenedExclusiveMenu = await openTagActionsMenu({
+      label: 'Exclusive',
+      page,
+      tagsDrawer: reopenedTagsDrawer,
+    })
+    await expect(
+      reopenedExclusiveMenu.getByRole('menuitemcheckbox', {
+        name: 'Minifigs inherit it from their sets',
+      })
+    ).toBeChecked()
+    await page.keyboard.press('Escape')
+    await reopenedTagsDrawer.getByRole('button', { name: 'Close' }).click()
+
+    await page
+      .getByRole('dialog', { name: 'Add a set' })
+      .getByRole('combobox', { name: 'Tags' })
+      .click()
+    const charactersGroup = page
+      .getByRole('listbox', { name: 'Tags' })
+      .getByRole('group', { name: 'Characters' })
+    await expect(
+      charactersGroup.getByRole('option', { name: /Starfighter/ })
+    ).toBeVisible()
+    await expect(
+      charactersGroup.getByRole('option', {
+        name: /Luke Skywalker › Mock Yoda$/,
+      })
+    ).toBeVisible()
+  })
+})

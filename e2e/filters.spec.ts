@@ -163,3 +163,105 @@ test.describe('filter chip when logged in', () => {
     await expectOnlyMandalorianSets(page)
   })
 })
+
+test('combines every filter, turns one off and clears them all', async ({
+  anonymousPage: page,
+}) => {
+  await page.goto('/sets')
+  const setsGrid = getGrid({ name: 'Sets', page })
+  const filtersDrawer = page.getByRole('dialog', { name: 'Filters' })
+  const expectSets = async ({
+    hidden,
+    shown,
+  }: {
+    hidden: (number | string)[]
+    shown: (number | string)[]
+  }) => {
+    for (const itemId of shown)
+      await expect(getGridRow({ grid: setsGrid, itemId })).toBeVisible()
+    for (const itemId of hidden)
+      await expect(getGridRow({ grid: setsGrid, itemId })).toHaveCount(0)
+  }
+  const editFilters = async (edit: () => Promise<void>) => {
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await edit()
+    await filtersDrawer.getByRole('button', { name: 'Close' }).click()
+    await expect(filtersDrawer).toBeHidden()
+  }
+  const pickBoolean = async ({
+    choice,
+    field,
+  }: {
+    choice: string
+    field: string
+  }) =>
+    filtersDrawer
+      .getByRole('group', { name: field })
+      .getByRole('button', { name: choice })
+      .click()
+  const pickOption = async ({
+    field,
+    option,
+  }: {
+    field: string
+    option: RegExp
+  }) => {
+    await filtersDrawer.getByRole('combobox', { name: field }).click()
+    await page.getByRole('option', { name: option }).click()
+    await page.keyboard.press('Escape')
+  }
+  const clearAllInDrawer = () =>
+    filtersDrawer.getByRole('button', { name: 'Clear all' }).click()
+
+  await editFilters(() => pickBoolean({ choice: 'Yes', field: 'Retired' }))
+  await expectSets({ shown: [99001, 99007], hidden: [99005] })
+  await editFilters(() => pickBoolean({ choice: 'No', field: 'Owned' }))
+  await expectSets({ shown: [99007], hidden: [99001] })
+
+  await page.getByRole('button', { name: 'Apply Owned filter' }).click()
+  await expectSets({ shown: [99001, 99007], hidden: [99005] })
+  await page.getByRole('button', { name: 'Apply Owned filter' }).click()
+  await expectSets({ shown: [99007], hidden: [99001] })
+
+  await editFilters(async () => {
+    await clearAllInDrawer()
+    await pickOption({ field: 'Character', option: /Rebel Pilot/ })
+  })
+  await expectSets({ shown: [99001, '99002-2'], hidden: [99005] })
+  await editFilters(() => pickOption({ field: 'Minifig ID', option: /sw0004/ }))
+  await expectSets({ shown: ['99002-2'], hidden: [99001] })
+
+  await editFilters(async () => {
+    await clearAllInDrawer()
+    await pickOption({ field: 'Set ID', option: /99008/ })
+  })
+  await expectSets({ shown: [99008], hidden: [99001] })
+
+  await editFilters(async () => {
+    await clearAllInDrawer()
+    await pickOption({ field: 'Tags', option: /Starfighter/ })
+  })
+  await expectSets({ shown: [99001, '99002-2'], hidden: [99005] })
+
+  await editFilters(async () => {
+    await clearAllInDrawer()
+    await filtersDrawer.getByRole('combobox', { name: 'Timeline' }).click()
+    await page
+      .getByRole('group', { name: 'Timeline options' })
+      .getByRole('button', { name: /The Mandalorian/ })
+      .click()
+    await page.keyboard.press('Escape')
+  })
+  await expectSets({ shown: [99006], hidden: [99001] })
+
+  await page.getByRole('button', { name: 'Clear all filters' }).click()
+  await expectSets({ shown: [99001, 99006], hidden: [] })
+
+  await getAppTabs(page).getByRole('tab', { name: 'Minifigs' }).click()
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  await expect(
+    filtersDrawer
+      .getByRole('group', { name: /^Retired/ })
+      .getByRole('img', { name: 'Not applied on this page' })
+  ).toBeVisible()
+})

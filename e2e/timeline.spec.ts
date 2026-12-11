@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { failNextRequest } from './emulators'
+import { failNextRequest, waitForSave } from './emulators'
 import { expect, roleCases, test } from './fixtures'
 
 const getEntryCard = ({ label, page }: { label: string; page: Page }) =>
@@ -92,4 +92,96 @@ test.describe('timeline save errors', () => {
       ).toBeVisible()
     })
   }
+})
+
+test.describe('timeline structure as owner', () => {
+  test.use({ role: 'owner' })
+
+  const addEntryInside = async ({
+    kind,
+    label,
+    page,
+    parent,
+  }: {
+    kind: string
+    label: string
+    page: Page
+    parent?: string
+  }) => {
+    await page.getByRole('button', { name: 'New timeline entry' }).click()
+    const newEntryForm = page.getByRole('form', { name: 'New timeline entry' })
+    await newEntryForm.getByRole('combobox', { name: 'Kind' }).click()
+    await page.getByRole('option', { name: kind }).click()
+    if (parent) {
+      await newEntryForm.getByRole('combobox', { name: 'Parent' }).click()
+      await page.getByRole('option', { name: parent }).click()
+    }
+    await newEntryForm.getByLabel('Start year').fill('-232')
+    await newEntryForm.getByLabel(/^Label/).fill(label)
+    const timelineSaved = waitForSave({ page, path: 'timeline' })
+    await newEntryForm.getByRole('button', { name: 'Save' }).click()
+    await timelineSaved
+    await expect(newEntryForm).toBeHidden()
+  }
+
+  test('builds an era with a trilogy and a title, then deletes an era', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/timeline')
+    await page.getByRole('button', { name: 'New timeline entry' }).click()
+    const newEntryForm = page.getByRole('form', { name: 'New timeline entry' })
+    await expect(
+      newEntryForm.getByRole('button', { name: 'Save' })
+    ).toBeDisabled()
+    await newEntryForm.getByRole('button', { name: 'Cancel' }).click()
+
+    await addEntryInside({
+      kind: 'None (era or trilogy)',
+      label: 'Mock High Republic',
+      page,
+    })
+    await addEntryInside({
+      kind: 'None (era or trilogy)',
+      label: 'Mock Republic Trilogy',
+      page,
+      parent: 'Mock High Republic',
+    })
+    await addEntryInside({
+      kind: 'Movie',
+      label: 'Mock Light of the Jedi',
+      page,
+      parent: 'Mock High Republic › Mock Republic Trilogy',
+    })
+
+    await page.reload()
+    const highRepublicEra = page.getByRole('region', {
+      name: /^Mock High Republic/,
+    })
+    await expect(
+      highRepublicEra.getByRole('button', { name: /^Mock Republic Trilogy/ })
+    ).toBeVisible()
+    await expect(
+      highRepublicEra.getByRole('button', { name: /Mock Light of the Jedi/ })
+    ).toBeVisible()
+
+    await getEntryCard({ label: 'Skywalker Saga', page }).click()
+    const editEntryForm = page.getByRole('form', {
+      name: 'Edit timeline entry',
+    })
+    await editEntryForm.getByRole('button', { name: 'Delete' }).click()
+    await expect(editEntryForm.getByRole('alert')).toContainText(
+      'Its trilogies become eras.'
+    )
+    const timelineSaved = waitForSave({ page, path: 'timeline' })
+    await editEntryForm.getByRole('button', { name: 'Confirm delete' }).click()
+    await timelineSaved
+
+    await page.reload()
+    await expect(
+      page.getByRole('region', { name: /^Original Trilogy/ })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: /^Skywalker Saga/ })
+    ).toHaveCount(0)
+  })
 })

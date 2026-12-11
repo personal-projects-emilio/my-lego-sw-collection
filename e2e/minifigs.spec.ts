@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { confirmDelete } from './actions'
 import { failNextRequest, waitForSave } from './emulators'
 import { expect, roleCases, test } from './fixtures'
-import { getGrid, getGridRow, getSnackbar } from './selectors'
+import { getGrid, getGridCell, getGridRow, getSnackbar } from './selectors'
 
 const getLooseMinifigRow = async ({
   itemId,
@@ -193,4 +193,119 @@ test.describe('minifigs save errors', () => {
       await expect(getSnackbar(page)).toHaveCount(1)
     })
   }
+})
+
+test.describe('minifig form as owner', () => {
+  test.use({ role: 'owner' })
+
+  test('shows every error, then saves every field', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/minifigs')
+    await page.getByRole('link', { name: 'Add minifig' }).click()
+    const addMinifigDialog = page.getByRole('dialog', { name: 'Add a minifig' })
+    const submitButton = addMinifigDialog.getByRole('button', {
+      name: 'Add a minifig',
+    })
+
+    await submitButton.click()
+    await expect(
+      addMinifigDialog.getByText('Id is required', { exact: true })
+    ).toBeVisible()
+    await expect(
+      addMinifigDialog.getByText('Name is required', { exact: true })
+    ).toBeVisible()
+    await expect(
+      addMinifigDialog.getByText('Character name is required')
+    ).toBeVisible()
+
+    await addMinifigDialog.getByLabel(/^Id/).fill('han')
+    await expect(
+      addMinifigDialog.getByText(/This need to be a minifig id/)
+    ).toBeVisible()
+    await addMinifigDialog.getByLabel(/^Id/).fill('sw0004')
+    await expect(
+      addMinifigDialog.getByText('This minifig already exists')
+    ).toBeVisible()
+
+    await addMinifigDialog.getByLabel(/^Id/).fill('sw0002')
+    await addMinifigDialog.getByLabel(/^Name/).fill('Mock Han Solo')
+    await addMinifigDialog
+      .getByRole('combobox', { name: /^Character Name/ })
+      .fill('Han Solo')
+    await page.getByRole('option', { name: 'Han Solo' }).click()
+    await addMinifigDialog.getByRole('combobox', { name: 'Tags' }).click()
+    await page.getByRole('option', { name: 'Jedi', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await addMinifigDialog.getByRole('combobox', { name: 'Timeline' }).click()
+    await page
+      .getByRole('group', { name: 'Timeline options' })
+      .getByRole('button', { name: /A New Hope/ })
+      .click()
+    await page.keyboard.press('Escape')
+    const addSaved = waitForSave({ page, path: 'minifigs' })
+    await submitButton.click()
+    await addSaved
+
+    await page.reload()
+    await page.getByRole('button', { name: 'Edit sw0002' }).click()
+    const editSw0002Dialog = page.getByRole('dialog', { name: 'Edit sw0002' })
+    await expect(editSw0002Dialog.getByLabel(/^Name/)).toHaveValue(
+      'Mock Han Solo'
+    )
+    await expect(
+      editSw0002Dialog.getByRole('combobox', { name: /^Character Name/ })
+    ).toHaveValue('Han Solo')
+    await expect(
+      editSw0002Dialog.getByRole('button', { name: /Jedi/ })
+    ).toBeVisible()
+    await expect(
+      editSw0002Dialog.getByRole('button', { name: /A New Hope/ })
+    ).toBeVisible()
+    await editSw0002Dialog.getByRole('button', { name: 'Cancel' }).click()
+
+    await page.getByRole('button', { name: 'Edit sw0004' }).click()
+    const editSw0004Dialog = page.getByRole('dialog', { name: 'Edit sw0004' })
+    await editSw0004Dialog
+      .getByRole('combobox', { name: /^Character Name/ })
+      .fill('Anakin Skywalker')
+    await page.getByRole('option', { name: 'Anakin Skywalker' }).click()
+    const tagsField = editSw0004Dialog.getByRole('combobox', { name: 'Tags' })
+    await tagsField.click()
+    await tagsField.press('Backspace')
+    await page.getByRole('option', { name: 'Jedi › Luke Skywalker' }).click()
+    await page.keyboard.press('Escape')
+    const editSaved = waitForSave({ page, path: 'minifigs' })
+    await editSw0004Dialog.getByRole('button', { name: 'Edit sw0004' }).click()
+    await editSaved
+
+    await page.reload()
+    await page.getByRole('button', { name: 'Edit sw0004' }).click()
+    await expect(
+      editSw0004Dialog.getByRole('combobox', { name: /^Character Name/ })
+    ).toHaveValue('Anakin Skywalker')
+    await expect(
+      editSw0004Dialog.getByRole('button', { name: /Luke Skywalker/ })
+    ).toBeVisible()
+    await expect(
+      editSw0004Dialog.getByRole('button', { name: /Darth Vader/ })
+    ).toHaveCount(0)
+  })
+
+  test('lists where each minifig is owned', async ({ rolePage: page }) => {
+    await page.goto('/minifigs')
+    const ownedCell = await getGridCell({
+      column: 'Owned',
+      grid: getGrid({ name: 'Minifigs', page }),
+      itemId: 'sw0004',
+    })
+    await ownedCell.getByText(/\d/).hover()
+    const ownedTooltip = page.getByRole('tooltip')
+    await expect(
+      ownedTooltip.getByRole('row').filter({ hasText: '99002-2' })
+    ).toBeVisible()
+    await expect(
+      ownedTooltip.getByRole('row').filter({ hasText: 'Loose' })
+    ).toContainText('2')
+  })
 })

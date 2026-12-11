@@ -283,3 +283,107 @@ test.describe('column layout errors', () => {
     )
   })
 })
+
+test.describe('column tools when logged in', () => {
+  test.use({ role: 'otherUser' })
+
+  test('pins, autosizes, sorts by two columns and chooses columns, then keeps it all', async ({
+    rolePage: page,
+  }) => {
+    const layoutPath = getLayoutPath(mockOtherUserUid)
+    const saveLayout = async (change: () => Promise<void>) => {
+      const layoutSaved = waitForSave({ page, path: layoutPath })
+      await change()
+      await layoutSaved
+    }
+    const expectPinnedLeft = async () => {
+      const nameMenu = await openColumnMenu({ name: 'Name', page })
+      await nameMenu.getByRole('menuitem', { name: /^Pin column/ }).click()
+      await expect(
+        page.getByRole('menuitemradio', { name: 'Left' })
+      ).toBeChecked()
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+    }
+    const expectTwoSorts = async () => {
+      await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+      )
+      await expect(getSetsHeader({ name: 'Release', page })).toHaveAttribute(
+        'aria-sort',
+        'descending'
+      )
+      await expect(getFirstSetRow(page)).toContainText('Mock TIE Fighter')
+    }
+
+    await page.goto('/sets')
+    await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
+
+    await saveLayout(async () => {
+      const nameMenu = await openColumnMenu({ name: 'Name', page })
+      await nameMenu.getByRole('menuitem', { name: /^Pin column/ }).click()
+      await page.getByRole('menuitemradio', { name: 'Left' }).click()
+    })
+    await expectPinnedLeft()
+
+    const defaultReleaseWidth = await getHeaderWidth({ name: 'Release', page })
+    await saveLayout(async () => {
+      const releaseMenu = await openColumnMenu({ name: 'Release', page })
+      await releaseMenu
+        .getByRole('menuitem', { name: 'Autosize this column' })
+        .click()
+    })
+    const autosizedReleaseWidth = await getHeaderWidth({
+      name: 'Release',
+      page,
+    })
+    expect(autosizedReleaseWidth).not.toBe(defaultReleaseWidth)
+
+    await saveLayout(async () => {
+      const subthemeMenu = await openColumnMenu({ name: 'Subtheme', page })
+      await subthemeMenu.getByRole('menuitem', { name: /^Sort by/ }).click()
+      await page.getByRole('menuitemradio', { name: 'Ascending' }).click()
+    })
+    await saveLayout(async () => {
+      const releaseMenu = await openColumnMenu({ name: 'Release', page })
+      await releaseMenu.getByRole('menuitem', { name: /^Add sort by/ }).click()
+      await page.getByRole('menuitemradio', { name: 'Descending' }).click()
+    })
+    await expectTwoSorts()
+
+    await page.getByRole('button', { name: 'Columns' }).click()
+    const columnChooserDrawer = page.getByRole('complementary', {
+      name: 'Columns',
+    })
+    const searchColumns = columnChooserDrawer.getByRole('textbox', {
+      name: 'Search columns',
+    })
+    await searchColumns.fill('Note')
+    await expect(
+      columnChooserDrawer.getByRole('checkbox', { name: 'Name', exact: true })
+    ).toHaveCount(0)
+    await saveLayout(() =>
+      columnChooserDrawer
+        .getByRole('checkbox', { name: 'Notes', exact: true })
+        .uncheck()
+    )
+    await searchColumns.fill('')
+    await expect(
+      columnChooserDrawer.getByRole('checkbox', { name: 'Name', exact: true })
+    ).toBeVisible()
+    await columnChooserDrawer.getByRole('button', { name: 'Close' }).click()
+
+    await reloadSets(page)
+    await expectPinnedLeft()
+    await expect
+      .poll(() => getHeaderWidth({ name: 'Release', page }))
+      .toBe(autosizedReleaseWidth)
+    await expectTwoSorts()
+    await page.getByRole('button', { name: 'Columns' }).click()
+    await expect(
+      columnChooserDrawer.getByRole('checkbox', { name: 'Notes', exact: true })
+    ).not.toBeChecked()
+  })
+})
