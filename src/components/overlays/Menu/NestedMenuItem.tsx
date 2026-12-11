@@ -56,6 +56,12 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
           setOpenedBy(event.detail === 0 ? 'keyboard' : 'pointer')
         }
         onKeyDown={(event) => {
+          if (event.key === 'Escape' && isOpen) {
+            event.preventDefault()
+            event.stopPropagation()
+            closeSubmenu()
+            return
+          }
           if (event.key !== 'ArrowRight') return
           event.preventDefault()
           event.stopPropagation()

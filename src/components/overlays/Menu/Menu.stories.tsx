@@ -241,7 +241,18 @@ export const Default: Story = {
       }
     )
 
-    await step('Escape closes the menu', async () => {
+    await step('Escape closes a clicked submenu, then the menu', async () => {
+      const submenuItem = within(screen.getByRole('menu')).getByRole(
+        'menuitem',
+        { name: /Submenu with shortcut/ }
+      )
+      await userEvent.click(submenuItem)
+      await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() =>
+        expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+      )
+      await expect(submenuItem).toHaveFocus()
       await userEvent.keyboard('{Escape}')
       await assertMenuClosed()
     })
