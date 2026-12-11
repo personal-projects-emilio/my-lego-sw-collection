@@ -13,6 +13,7 @@ export default defineConfig({
   reporter: isCi
     ? [
         ['github'],
+        ['./GithubSummaryReporter.ts'],
         ['html', { open: 'never', outputFolder: 'playwright-report' }],
       ]
     : [
