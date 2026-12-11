@@ -42,7 +42,7 @@ Fill `.env` with the API and Firebase values.
 - **Story tests**: every story runs in Chromium. Its `play` function tests the component's behaviour, and axe fails it on any accessibility violation.
 - **Coverage**: `pnpm vitest run --coverage` writes a report of both to `coverage/`; open `coverage/index.html`. Storybook's Testing widget can show coverage too, but only for the story tests.
 
-- **End-to-end tests**: `e2e/*.spec.ts` run every journey in Chromium against the Firebase emulators, under the fake project `demo-lego-sw-e2e`, with the mock users from `mocks/` and your real Realtime Database rules. The rules never enter git: locally, copy them to `e2e/database.rules.json` (gitignored); in CI they come from the `DATABASE_RULES` secret, with every line masked in the logs. No real Firebase project is involved. They need Java 21 for the emulators. Locally they run on 2 workers; the HTML report lands in `e2e/playwright-report`.
+- **End-to-end tests**: `e2e/*.spec.ts` run every journey in Chromium on a build of the app in `e2e` mode (served by `vite preview`), against the Firebase emulators, under the fake project `demo-lego-sw-e2e`, with the mock users from `mocks/` and your real Realtime Database rules. The rules never enter git: locally, copy them to `e2e/database.rules.json` (gitignored); in CI they come from the `DATABASE_RULES` secret, with every line masked in the logs. No real Firebase project is involved. They need Java 21 for the emulators. Locally they run on 2 workers; the HTML report lands in `e2e/playwright-report`.
 
 The first `pnpm test` or `pnpm e2e` needs Chromium: `pnpm exec playwright install chromium`.
 

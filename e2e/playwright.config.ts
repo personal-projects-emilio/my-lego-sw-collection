@@ -31,7 +31,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec vite --mode e2e --port 5180 --strictPort',
+    command:
+      'pnpm exec vite build --mode e2e --outDir e2e/dist --emptyOutDir && pnpm exec vite preview --mode e2e --outDir e2e/dist --port 5180 --strictPort',
     cwd: '..',
     reuseExistingServer: !isCi,
     url: appUrl,
