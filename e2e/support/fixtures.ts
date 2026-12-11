@@ -1,6 +1,6 @@
 import { type Browser, type Page, test as base } from '@playwright/test'
 
-import { type MockUser, mockUsers } from '../mocks/mockUsers'
+import { type MockUser, mockUsers } from '../../mocks/mockUsers'
 import { databaseEmulatorUrl, seedDatabase } from './emulators'
 
 export const mapRolesToUsers = {
@@ -18,7 +18,7 @@ export const roleCases = [
 ] as const satisfies { role: Role; isSaved: boolean }[]
 
 export const getStorageStatePath = ({ uid }: MockUser) =>
-  new URL(`./.auth/${uid}.json`, import.meta.url).pathname.replace(
+  new URL(`../.auth/${uid}.json`, import.meta.url).pathname.replace(
     /^\/(\w:)/,
     '$1'
   )

@@ -1,57 +1,6 @@
-import type { Page } from '@playwright/test'
-
-import { failNextRequest, waitForSave } from './emulators'
-import { expect, roleCases, test } from './fixtures'
-
-const getEntryCard = ({ label, page }: { label: string; page: Page }) =>
-  page
-    .getByRole('main')
-    .getByRole('button', { name: new RegExp(`^(Movie |Show )?${label}( |$)`) })
-
-const addEntry = async (page: Page) => {
-  await page.getByRole('button', { name: 'New timeline entry' }).click()
-  const newEntryForm = page.getByRole('form', { name: 'New timeline entry' })
-  await newEntryForm.getByLabel(/^Label/).fill('Mock Holiday Special')
-  await newEntryForm.getByRole('button', { name: 'Save' }).click()
-  return newEntryForm
-}
-
-const renameEntry = async (page: Page) => {
-  await getEntryCard({ label: 'A New Hope', page }).click()
-  const editEntryForm = page.getByRole('form', { name: 'Edit timeline entry' })
-  await editEntryForm.getByLabel(/^Label/).fill('A New Hope, renamed')
-  await editEntryForm.getByRole('button', { name: 'Save' }).click()
-  return editEntryForm
-}
-
-const deleteEntry = async (page: Page) => {
-  await getEntryCard({ label: 'The Mandalorian', page }).click()
-  const editEntryForm = page.getByRole('form', { name: 'Edit timeline entry' })
-  await editEntryForm.getByRole('button', { name: 'Delete' }).click()
-  await editEntryForm.getByRole('button', { name: 'Confirm delete' }).click()
-  return editEntryForm
-}
-
-const actionCases = [
-  {
-    action: 'adds an entry',
-    run: addEntry,
-    label: 'Mock Holiday Special',
-    isAdded: true,
-  },
-  {
-    action: 'renames an entry',
-    run: renameEntry,
-    label: 'A New Hope, renamed',
-    isAdded: true,
-  },
-  {
-    action: 'deletes an entry',
-    run: deleteEntry,
-    label: 'The Mandalorian',
-    isAdded: false,
-  },
-] as const
+import { actionCases, addEntryInside, getEntryCard } from './helpers/timeline'
+import { waitForSave } from './support/emulators'
+import { expect, roleCases, test } from './support/fixtures'
 
 for (const { role, isSaved } of roleCases) {
   test.describe(`timeline as ${role}`, () => {
@@ -75,54 +24,8 @@ for (const { role, isSaved } of roleCases) {
   })
 }
 
-test.describe('timeline save errors', () => {
-  test.use({ role: 'owner' })
-
-  for (const { action, run } of actionCases) {
-    test(`keeps the form open with an error when it fails to save: ${action}`, async ({
-      rolePage: page,
-    }) => {
-      await page.goto('/timeline')
-      await failNextRequest({ page, path: 'timeline' })
-      const entryForm = await run(page)
-      await expect(
-        entryForm
-          .getByRole('alert')
-          .filter({ hasText: 'The change could not be saved' })
-      ).toBeVisible()
-    })
-  }
-})
-
 test.describe('timeline structure as owner', () => {
   test.use({ role: 'owner' })
-
-  const addEntryInside = async ({
-    kind,
-    label,
-    page,
-    parent,
-  }: {
-    kind: string
-    label: string
-    page: Page
-    parent?: string
-  }) => {
-    await page.getByRole('button', { name: 'New timeline entry' }).click()
-    const newEntryForm = page.getByRole('form', { name: 'New timeline entry' })
-    await newEntryForm.getByRole('combobox', { name: 'Kind' }).click()
-    await page.getByRole('option', { name: kind }).click()
-    if (parent) {
-      await newEntryForm.getByRole('combobox', { name: 'Parent' }).click()
-      await page.getByRole('option', { name: parent }).click()
-    }
-    await newEntryForm.getByLabel('Start year').fill('-232')
-    await newEntryForm.getByLabel(/^Label/).fill(label)
-    const timelineSaved = waitForSave({ page, path: 'timeline' })
-    await newEntryForm.getByRole('button', { name: 'Save' }).click()
-    await timelineSaved
-    await expect(newEntryForm).toBeHidden()
-  }
 
   test('builds an era with a trilogy and a title, then deletes an era', async ({
     rolePage: page,

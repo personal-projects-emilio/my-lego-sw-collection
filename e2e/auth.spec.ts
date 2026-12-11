@@ -1,29 +1,8 @@
-import type { Page, Request } from '@playwright/test'
-
 import { mockUsers } from '../mocks/mockUsers'
-import { loginAs } from './actions'
-import { expect, test } from './fixtures'
-import { getAppTabs } from './selectors'
-
-const ownerOnlyTabs = ['Loose minifigs', 'Resale sets']
-
-const pages = [
-  '/minifigs',
-  '/sets',
-  '/timeline',
-  '/loose-minifigs',
-  '/resale-sets',
-]
-
-const collectPrivateReads = (page: Page) => {
-  const privateReads: string[] = []
-  page.on('request', (request: Request) => {
-    const { pathname } = new URL(request.url())
-    if (['/resaleSets.json', '/bricksetIgnoreList.json'].includes(pathname))
-      privateReads.push(pathname)
-  })
-  return privateReads
-}
+import { appPaths, collectPrivateReads, ownerOnlyTabs } from './helpers/auth'
+import { loginAs } from './support/actions'
+import { expect, test } from './support/fixtures'
+import { getAppTabs } from './support/selectors'
 
 for (const { role, isOwner, loginTab } of [
   { role: 'owner', isOwner: true, loginTab: 'Logout' },
@@ -52,7 +31,7 @@ for (const { role, isOwner, loginTab } of [
       rolePage: page,
     }) => {
       const privateReads = collectPrivateReads(page)
-      for (const path of pages) {
+      for (const path of appPaths) {
         await page.goto(path)
         await expect(getAppTabs(page)).toBeVisible()
       }

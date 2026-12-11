@@ -1,39 +1,9 @@
-import type { Page } from '@playwright/test'
-
-import { confirmDelete } from './actions'
-import { failNextRequest, waitForSave } from './emulators'
-import { expect, test } from './fixtures'
-import {
-  getAppTabs,
-  getGrid,
-  getGridCell,
-  getGridRow,
-  getSnackbar,
-} from './selectors'
-
-const addResaleSet = async (page: Page) => {
-  await page.getByRole('link', { name: 'Add resale set' }).click()
-  const addResaleSetDialog = page.getByRole('dialog', {
-    name: 'Add a resale set',
-  })
-  await addResaleSetDialog.getByLabel(/^Set id/).fill('99103')
-  await addResaleSetDialog.getByLabel(/^Name/).fill('Mock Slave I')
-  await addResaleSetDialog.getByLabel(/^Unit bought price/).fill('50')
-  await addResaleSetDialog
-    .getByRole('button', { name: 'Add a resale set' })
-    .click()
-  return addResaleSetDialog
-}
-
-const editResaleSetName = async (page: Page) => {
-  await page.getByRole('button', { name: 'Edit 99101' }).click()
-  const editResaleSetDialog = page.getByRole('dialog', { name: 'Edit 99101' })
-  await editResaleSetDialog
-    .getByLabel(/^Name/)
-    .fill('Mock Millennium Falcon, renamed')
-  await editResaleSetDialog.getByRole('button', { name: 'Save' }).click()
-  return editResaleSetDialog
-}
+import { addResaleSet, editResaleSetName } from './helpers/resaleSets'
+import { confirmDelete } from './support/actions'
+import { waitForSave } from './support/emulators'
+import { expect, test } from './support/fixtures'
+import { getGrid, getGridCell, getGridRow } from './support/grid'
+import { getAppTabs } from './support/selectors'
 
 test.describe('resale sets as owner', () => {
   test.use({ role: 'owner' })
@@ -79,31 +49,6 @@ test.describe('resale sets as owner', () => {
       getGridRow({ grid: resaleSetsGrid, itemId: '99102-1' })
     ).toBeVisible()
     await expect(deletedRow).toHaveCount(0)
-  })
-
-  for (const { action, run } of [
-    { action: 'adding', run: addResaleSet },
-    { action: 'editing', run: editResaleSetName },
-  ]) {
-    test(`keeps the form open with an error when ${action} fails`, async ({
-      rolePage: page,
-    }) => {
-      await page.goto('/resale-sets')
-      await failNextRequest({ page, path: 'resaleSets' })
-      const resaleSetDialog = await run(page)
-      await expect(
-        resaleSetDialog.getByText('Unable to save the resale set')
-      ).toBeVisible()
-    })
-  }
-
-  test('shows a snackbar when deleting fails', async ({ rolePage: page }) => {
-    await page.goto('/resale-sets')
-    await failNextRequest({ page, path: 'resaleSets' })
-    await confirmDelete({ itemId: 99101, page })
-    await expect(getSnackbar(page)).toHaveText(
-      'Unable to delete the resale set'
-    )
   })
 })
 

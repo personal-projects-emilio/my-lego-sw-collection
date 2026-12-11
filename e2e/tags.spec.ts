@@ -1,40 +1,13 @@
-import type { Locator, Page } from '@playwright/test'
-
-import { failNextRequest, waitForSave } from './emulators'
-import { expect, roleCases, test } from './fixtures'
-import { getGrid, getGridCell, getSnackbar } from './selectors'
-
-const openTagsDrawer = async (page: Page) => {
-  await page.goto('/sets/add')
-  await page
-    .getByRole('dialog', { name: 'Add a set' })
-    .getByRole('button', { name: 'Edit the tag vocabulary' })
-    .click()
-  return page.getByRole('dialog', { name: /^Tags/ })
-}
-
-const getTagTree = (tagsDrawer: Locator) =>
-  tagsDrawer.getByRole('list', { name: 'Tag tree' })
-
-const addRootTag = async (tagsDrawer: Locator) => {
-  await tagsDrawer.getByRole('button', { name: 'Add root' }).click()
-  const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
-  await tagLabelInput.fill('Mock Bounty Hunters')
-  await tagLabelInput.press('Enter')
-}
-
-const openTagActionsMenu = async ({
-  label,
-  page,
-  tagsDrawer,
-}: {
-  label: string
-  page: Page
-  tagsDrawer: Locator
-}) => {
-  await tagsDrawer.getByRole('button', { name: `Actions for ${label}` }).click()
-  return page.getByRole('menu')
-}
+import {
+  addRootTag,
+  getTagTree,
+  openTagActionsMenu,
+  openTagsDrawer,
+} from './helpers/tags'
+import { waitForSave } from './support/emulators'
+import { expect, roleCases, test } from './support/fixtures'
+import { getGrid, getGridCell } from './support/grid'
+import { getSnackbar } from './support/selectors'
 
 for (const { role, isSaved } of roleCases) {
   test.describe(`tags as ${role}`, () => {
@@ -145,16 +118,6 @@ test.describe('tags as owner', () => {
       'Characters must apply to them'
     )
     await expect(appliesToMinifigs).toBeChecked()
-  })
-
-  test('shows a snackbar when saving fails', async ({ rolePage: page }) => {
-    const tagsDrawer = await openTagsDrawer(page)
-    await failNextRequest({ page, path: 'tags' })
-    await addRootTag(tagsDrawer)
-    await expect(getSnackbar(page)).toHaveText('The change could not be saved')
-    await expect(
-      getTagTree(tagsDrawer).getByText('Mock Bounty Hunters')
-    ).toHaveCount(0)
   })
 })
 

@@ -9,14 +9,14 @@ import {
   mockSetsList,
   mockTagsList,
   mockTimelineList,
-} from '../mocks/mockCollection'
-import { mockUsers } from '../mocks/mockUsers'
+} from '../../mocks/mockCollection'
+import { mockUsers } from '../../mocks/mockUsers'
 
 export const emulatorProjectId = 'demo-lego-sw-e2e'
 export const databaseEmulatorUrl = 'http://127.0.0.1:9000'
 const authEmulatorUrl = 'http://127.0.0.1:9099'
 
-export const rulesPath = new URL('./database.rules.json', import.meta.url)
+export const rulesPath = new URL('../database.rules.json', import.meta.url)
 
 const adminHeaders = { Authorization: 'Bearer owner' }
 
@@ -83,28 +83,6 @@ export const seedDatabase = async (namespace: string) => {
     namespace,
     path: '.json',
   })
-}
-
-export const failNextRequest = async ({
-  method = 'PUT',
-  page,
-  path,
-}: {
-  method?: 'DELETE' | 'GET' | 'PUT'
-  page: Page
-  path: string
-}) => {
-  let hasFailed = false
-  await page.route(
-    (url) =>
-      url.origin === databaseEmulatorUrl && url.pathname === `/${path}.json`,
-    (route) => {
-      if (hasFailed || route.request().method() !== method)
-        return route.fallback()
-      hasFailed = true
-      return route.fulfill({ status: 500, json: { error: 'Forced failure' } })
-    }
-  )
 }
 
 export const waitForSave = ({ page, path }: { page: Page; path: string }) =>

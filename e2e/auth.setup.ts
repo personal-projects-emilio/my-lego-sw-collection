@@ -1,6 +1,6 @@
 import { mockUsers } from '../mocks/mockUsers'
-import { loginAs } from './actions'
-import { getStorageStatePath, test } from './fixtures'
+import { loginAs } from './support/actions'
+import { getStorageStatePath, test } from './support/fixtures'
 
 for (const user of Object.values(mockUsers)) {
   test(`log in as ${user.email}`, async ({ anonymousPage }) => {

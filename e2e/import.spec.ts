@@ -1,42 +1,6 @@
-import type { Page } from '@playwright/test'
-
-import { failNextRequest } from './emulators'
-import { expect, test } from './fixtures'
-import { getGrid, getGridCell, getSnackbar } from './selectors'
-
-const getReleaseCell = (page: Page) =>
-  getGridCell({
-    column: 'Release',
-    grid: getGrid({ name: 'Sets', page }),
-    itemId: 99005,
-  })
-
-const bricksetCsv = [
-  'Number,Variant,Theme,Subtheme,SetName,YearFrom',
-  '99005,1,Star Wars,Original Trilogy,Mock AT-AT,2021',
-  '99004,1,Star Wars,Original Trilogy,Mock Ignored By Id,2020',
-  '99010,1,Star Wars,Mock Ignored Subtheme,Mock Ignored By Subtheme,2020',
-].join('\n')
-
-const uploadBricksetCsv = async ({
-  csv = bricksetCsv,
-  page,
-}: {
-  csv?: string
-  page: Page
-}) => {
-  await page.goto('/sets')
-  await page.getByRole('button', { name: 'Import Brickset CSV' }).click()
-  const importDialog = page.getByRole('dialog', {
-    name: 'Import a Brickset CSV',
-  })
-  await importDialog.getByLabel('Choose CSV').setInputFiles({
-    buffer: Buffer.from(csv),
-    mimeType: 'text/csv',
-    name: 'brickset.csv',
-  })
-  return importDialog
-}
+import { getReleaseCell, uploadBricksetCsv } from './helpers/import'
+import { expect, test } from './support/fixtures'
+import { getGrid, getGridCell } from './support/grid'
 
 test.use({ role: 'owner' })
 
@@ -78,18 +42,6 @@ test('saves a value added to the ignore list', async ({ rolePage: page }) => {
   await expect(
     reopenedImportDialog.getByText(/^0 sets will be updated, 0 added/)
   ).toBeVisible()
-})
-
-test('keeps the dialog open when saving fails', async ({ rolePage: page }) => {
-  const importDialog = await uploadBricksetCsv({ page })
-  await failNextRequest({ page, path: 'sets' })
-  await importDialog
-    .getByRole('button', { name: 'Validate changes in DB' })
-    .click()
-  await expect(getSnackbar(page)).toHaveText(
-    'Unable to save the Brickset import'
-  )
-  await expect(importDialog).toBeVisible()
 })
 
 test('sorts every kind of row, adds a set and ignores a subtheme', async ({

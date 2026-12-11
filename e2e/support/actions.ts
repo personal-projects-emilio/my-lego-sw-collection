@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-import type { MockUser } from '../mocks/mockUsers'
+import type { MockUser } from '../../mocks/mockUsers'
 import { getAppTabs } from './selectors'
 
 export const loginAs = async ({

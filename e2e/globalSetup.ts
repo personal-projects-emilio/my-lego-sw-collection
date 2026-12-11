@@ -1,6 +1,6 @@
 import { access } from 'node:fs/promises'
 
-import { createMockUsers, rulesPath } from './emulators'
+import { createMockUsers, rulesPath } from './support/emulators'
 
 const checkRulesFile = () =>
   access(rulesPath).catch(() => {
