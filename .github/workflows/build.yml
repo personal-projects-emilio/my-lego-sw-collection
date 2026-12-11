@@ -235,7 +235,7 @@ jobs:
         run: |
           [ -f "$E2E_SUMMARY" ] || echo "## E2E: did not run" > "$E2E_SUMMARY"
           if [ -n "$REPORT_URL" ]; then
-            printf '[Open the report](%s). Screenshots and traces are in the zipped `%s` artifact of the run.\n' "$REPORT_URL" "$REPORT_NAME" >> "$E2E_SUMMARY"
+            printf '\n[Open the report](%s). Screenshots and traces are in the zipped `%s` artifact of the run.\n' "$REPORT_URL" "$REPORT_NAME" >> "$E2E_SUMMARY"
           fi
           cat "$E2E_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
 
