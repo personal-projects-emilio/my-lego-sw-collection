@@ -11,16 +11,10 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { FirebaseError } from 'firebase/app'
 import { useAuth } from 'providers/AuthProvider'
 import { makeStyles } from 'tss-react/mui'
 import { authValidationSchema, type LoginInputs } from 'types/auth'
-
-const wrongCredentialCodes = [
-  'auth/invalid-credential',
-  'auth/user-not-found',
-  'auth/wrong-password',
-]
+import { getLoginErrorMessage } from 'utils/auth'
 
 const useAuthStyles = makeStyles({ name: 'Auth' })((theme) => ({
   container: {
@@ -57,13 +51,7 @@ const Auth: FC = () => {
   const onSubmit: SubmitHandler<LoginInputs> = (data) =>
     login(data, {
       onError: (error) =>
-        setError('root', {
-          message:
-            error instanceof FirebaseError &&
-            wrongCredentialCodes.includes(error.code)
-              ? 'Wrong email or password'
-              : 'Unable to log in, try again',
-        }),
+        setError('root', { message: getLoginErrorMessage(error) }),
     })
 
   return (

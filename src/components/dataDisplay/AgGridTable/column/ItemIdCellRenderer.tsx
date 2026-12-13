@@ -35,8 +35,8 @@ export type ItemIdCellRenderProps = {
 
 const ItemIdCellRenderer = ({
   value: id,
-  data,
   icon,
+  node,
   variant,
 }: CustomCellRendererProps<{ bricksetImagePath?: string | null }, ItemId> &
   ItemIdCellRenderProps) => {
@@ -56,7 +56,7 @@ const ItemIdCellRenderer = ({
           className={classes.image}
           src={src}
           onError={({ currentTarget }) => {
-            const fallbackSrc = data?.bricksetImagePath
+            const fallbackSrc = node.data?.bricksetImagePath
             if (!fallbackSrc || currentTarget.src === fallbackSrc) return
             currentTarget.src = fallbackSrc
             currentTarget.alt = `${variant} ${String(id)} brickset picture`

@@ -46,10 +46,12 @@ test.describe('tags as owner', () => {
     await tagActionsMenu.getByRole('menuitem', { name: 'Rename' }).click()
     const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
     await tagLabelInput.fill('Exclusive edition')
+    const renameSaved = waitForSave({ page, path: 'tags' })
     await tagLabelInput.press('Enter')
     await expect(
       getTagTree(tagsDrawer).getByText('Exclusive edition')
     ).toBeVisible()
+    await renameSaved
 
     const undoSaved = waitForSave({ page, path: 'tags' })
     await tagsDrawer.getByRole('button', { name: 'Undo' }).click()
@@ -78,7 +80,7 @@ test.describe('tags as owner', () => {
       tagsDrawer,
     })
     await tagActionsMenu.getByRole('menuitem', { name: 'Delete' }).click()
-    const setsSaved = waitForSave({ page, path: 'sets' })
+    const tagsSaved = waitForSave({ page, path: 'tags' })
     await page
       .getByRole('dialog', {
         name: 'Are you sure you want to delete Starfighter?',
@@ -86,7 +88,7 @@ test.describe('tags as owner', () => {
       .getByRole('button', { name: 'Delete' })
       .click()
     await expect(getTagTree(tagsDrawer).getByText('Starfighter')).toHaveCount(0)
-    await setsSaved
+    await tagsSaved
 
     await page.goto('/sets')
     await expect(

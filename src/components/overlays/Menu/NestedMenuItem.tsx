@@ -56,7 +56,7 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
           setOpenedBy(event.detail === 0 ? 'keyboard' : 'pointer')
         }
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && isOpen) {
+          if (isOpen && ['ArrowLeft', 'Escape'].includes(event.key)) {
             event.preventDefault()
             event.stopPropagation()
             closeSubmenu()
@@ -67,7 +67,10 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
           event.stopPropagation()
           setOpenedBy('keyboard')
         }}
-        onMouseEnter={() => setOpenedBy('pointer')}
+        onMouseEnter={(event) => {
+          event.currentTarget.focus()
+          setOpenedBy('pointer')
+        }}
         onMouseLeave={(event) => {
           if (
             !isInside({

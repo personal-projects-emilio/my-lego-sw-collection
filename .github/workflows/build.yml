@@ -8,6 +8,10 @@ on:
     branches:
       - develop
 
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build
@@ -206,7 +210,7 @@ jobs:
         run: pnpm e2e
 
       - name: Upload the report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('e2e/playwright-report/index.html') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.REPORT_NAME }}
@@ -215,12 +219,12 @@ jobs:
           overwrite: true
 
       - name: Name the browsable report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('e2e/playwright-report/index.html') != '' }}
         run: cp e2e/playwright-report/index.html "e2e/${REPORT_NAME}.html"
 
       - name: Upload the browsable report
         id: browsable-report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('e2e/playwright-report/index.html') != '' }}
         uses: actions/upload-artifact@v7
         with:
           path: e2e/${{ env.REPORT_NAME }}.html

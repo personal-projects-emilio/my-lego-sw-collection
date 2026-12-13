@@ -1,4 +1,5 @@
 import { type Browser, type Page, test as base } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
 
 import { type MockUser, mockUsers } from '../../mocks/mockUsers'
 import { databaseEmulatorUrl, seedDatabase } from './emulators'
@@ -18,10 +19,7 @@ export const roleCases = [
 ] as const satisfies { role: Role; isSaved: boolean }[]
 
 export const getStorageStatePath = ({ uid }: MockUser) =>
-  new URL(`../.auth/${uid}.json`, import.meta.url).pathname.replace(
-    /^\/(\w:)/,
-    '$1'
-  )
+  fileURLToPath(new URL(`../.auth/${uid}.json`, import.meta.url))
 
 const openRolePage = async ({
   browser,
@@ -62,7 +60,6 @@ const buildRolePageFixture =
 type RoleFixtures = {
   anonymousPage: Page
   namespace: string
-  otherUserPage: Page
   ownerPage: Page
   role: Role
   rolePage: Page
@@ -84,7 +81,6 @@ export const test = base.extend<RoleFixtures>({
     await page.context().close()
   },
   anonymousPage: buildRolePageFixture('anonymous'),
-  otherUserPage: buildRolePageFixture('otherUser'),
   ownerPage: buildRolePageFixture('owner'),
 })
 

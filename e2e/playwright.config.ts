@@ -34,7 +34,7 @@ export default defineConfig({
     command:
       'pnpm exec vite build --mode e2e --outDir e2e/dist --emptyOutDir && pnpm exec vite preview --mode e2e --outDir e2e/dist --port 5180 --strictPort',
     cwd: '..',
-    reuseExistingServer: !isCi,
+    reuseExistingServer: false,
     url: appUrl,
   },
 })

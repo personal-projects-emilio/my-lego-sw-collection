@@ -59,9 +59,9 @@ const AgGridTable = <TData,>({
     )
 
   return (
-    <div className={classes.container}>
+    <section aria-label={label} className={classes.container}>
       <AgGridReact theme={theme} {...props} />
-    </div>
+    </section>
   )
 }
 

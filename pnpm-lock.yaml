@@ -360,7 +360,7 @@ importers:
         specifier: ^17.6.0
         version: 17.6.0
       playwright:
-        specifier: ^1.65.1
+        specifier: 1.65.1
         version: 1.65.1
       prettier:
         specifier: 3.9.10

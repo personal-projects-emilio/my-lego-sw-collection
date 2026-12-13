@@ -241,6 +241,30 @@ export const Default: Story = {
       }
     )
 
+    await step(
+      'Escape or ArrowLeft closes a hovered submenu, whatever had focus',
+      async () => {
+        const menu = within(screen.getByRole('menu'))
+        const submenuItem = menu.getByRole('menuitem', {
+          name: /Submenu with shortcut/,
+        })
+        const standardAction = menu.getByRole('menuitem', {
+          name: 'Standard action',
+        })
+        for (const key of ['{Escape}', '{ArrowLeft}']) {
+          await userEvent.hover(standardAction)
+          standardAction.focus()
+          await userEvent.hover(submenuItem)
+          await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+          await userEvent.keyboard(key)
+          await waitFor(() =>
+            expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+          )
+          await expect(submenuItem).toHaveFocus()
+        }
+      }
+    )
+
     await step('Escape closes a clicked submenu, then the menu', async () => {
       const submenuItem = within(screen.getByRole('menu')).getByRole(
         'menuitem',
