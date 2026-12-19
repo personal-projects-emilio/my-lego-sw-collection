@@ -1,5 +1,5 @@
 import { mockRemovedFilterSearch } from '../mocks/mockCollection'
-import { mockOtherUserUid } from '../mocks/mockUsers'
+import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
 import {
   clearFiltersInDrawer,
   editFilters,
@@ -12,7 +12,7 @@ import {
   pickFilterOption,
   pickTimelineFilter,
 } from './helpers/filters'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { getGrid, getGridRow } from './support/grid'
 import { getAppTabs, getSearchField, getSnackbar } from './support/selectors'
@@ -59,6 +59,18 @@ test('removes values that no longer exist and warns', async ({
     'Removed from the filter because they no longer exist: Minifig ID: sw9999zz; Tags: gone-tag'
   )
   await expect(page).toHaveURL(/\/minifigs\?minifigId=sw0001a$/)
+})
+
+test('shows a snackbar when saving the filter fails', async ({
+  ownerPage: page,
+}) => {
+  await page.goto('/sets')
+  await failNextRequest({
+    page,
+    path: `userPreferences/${mockOwnerUid}/filter`,
+  })
+  await getSearchField(page).fill('AT-AT')
+  await expect(getSnackbar(page)).toHaveText('Unable to save the filter')
 })
 
 test('a visitor filters and gets an empty filter after coming back', async ({

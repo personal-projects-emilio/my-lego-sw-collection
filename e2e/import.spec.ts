@@ -1,6 +1,8 @@
 import { getReleaseCell, uploadBricksetCsv } from './helpers/import'
+import { failNextRequest } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { getGrid, getGridCell } from './support/grid'
+import { getSnackbar } from './support/selectors'
 
 test.use({ role: 'owner' })
 
@@ -42,6 +44,18 @@ test('saves a value added to the ignore list', async ({ rolePage: page }) => {
   await expect(
     reopenedImportDialog.getByText(/^0 sets will be updated, 0 added/)
   ).toBeVisible()
+})
+
+test('keeps the dialog open when saving fails', async ({ rolePage: page }) => {
+  const importDialog = await uploadBricksetCsv({ page })
+  await failNextRequest({ page, path: 'sets' })
+  await importDialog
+    .getByRole('button', { name: 'Validate changes in DB' })
+    .click()
+  await expect(getSnackbar(page)).toHaveText(
+    'Unable to save the Brickset import'
+  )
+  await expect(importDialog).toBeVisible()
 })
 
 test('sorts every kind of row, adds a set and ignores a subtheme', async ({

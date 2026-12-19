@@ -4,7 +4,7 @@ import {
   openTagActionsMenu,
   openTagsDrawer,
 } from './helpers/tags'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 import { getGrid, getGridCell } from './support/grid'
 import { getSnackbar } from './support/selectors'
@@ -120,6 +120,16 @@ test.describe('tags as owner', () => {
       'Characters must apply to them'
     )
     await expect(appliesToMinifigs).toBeChecked()
+  })
+
+  test('shows a snackbar when saving fails', async ({ rolePage: page }) => {
+    const tagsDrawer = await openTagsDrawer(page)
+    await failNextRequest({ page, path: 'tags' })
+    await addRootTag(tagsDrawer)
+    await expect(getSnackbar(page)).toHaveText('The change could not be saved')
+    await expect(
+      getTagTree(tagsDrawer).getByText('Mock Bounty Hunters')
+    ).toHaveCount(0)
   })
 })
 

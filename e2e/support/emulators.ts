@@ -85,6 +85,28 @@ export const seedDatabase = async (namespace: string) => {
   })
 }
 
+export const failNextRequest = async ({
+  method = 'PUT',
+  page,
+  path,
+}: {
+  method?: 'DELETE' | 'GET' | 'PUT'
+  page: Page
+  path: string
+}) => {
+  let hasFailed = false
+  await page.route(
+    (url) =>
+      url.origin === databaseEmulatorUrl && url.pathname === `/${path}.json`,
+    (route) => {
+      if (hasFailed || route.request().method() !== method)
+        return route.fallback()
+      hasFailed = true
+      return route.fulfill({ status: 500, json: { error: 'Forced failure' } })
+    }
+  )
+}
+
 export const waitForSave = ({ page, path }: { page: Page; path: string }) =>
   page.waitForResponse(
     (response) =>

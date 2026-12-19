@@ -1,7 +1,8 @@
-import { mockOtherUserUid } from '../mocks/mockUsers'
+import { mockOtherUserUid, mockOwnerUid } from '../mocks/mockUsers'
 import {
   expectNamePinnedLeft,
   expectSortedBySubthemeThenRelease,
+  getLayoutPath,
   getSetsColumnWidth,
   getSetsHeader,
   hideColumn,
@@ -11,8 +12,10 @@ import {
   resetColumns,
   saveLayout,
 } from './helpers/columnLayout'
+import { failNextRequest } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { openColumnMenu } from './support/grid'
+import { getSnackbar } from './support/selectors'
 
 for (const { setting, change, expectChanged, expectDefault } of layoutChanges) {
   test(`a visitor loses ${setting} after a reload`, async ({
@@ -177,3 +180,40 @@ for (const { role, isShown } of [
     })
   })
 }
+
+test.describe('column layout errors', () => {
+  test.use({ role: 'owner' })
+
+  test('shows a snackbar when saving fails', async ({ rolePage: page }) => {
+    await page.goto('/sets')
+    await failNextRequest({ page, path: getLayoutPath(mockOwnerUid) })
+    await hideColumn({ name: 'Subtheme', page })
+    await expect(getSnackbar(page)).toHaveText(
+      'Unable to save the column layout'
+    )
+  })
+
+  test('shows a snackbar when resetting fails', async ({ rolePage: page }) => {
+    await page.goto('/sets')
+    await failNextRequest({
+      method: 'DELETE',
+      page,
+      path: getLayoutPath(mockOwnerUid),
+    })
+    await resetColumns(page)
+    await expect(getSnackbar(page)).toHaveText(
+      'Unable to reset the column layout'
+    )
+  })
+
+  test('warns when the layout cannot load', async ({ rolePage: page }) => {
+    await page.route(`**/${getLayoutPath(mockOwnerUid)}.json*`, (route) =>
+      route.fulfill({ status: 500, json: { error: 'Forced failure' } })
+    )
+    await page.goto('/sets')
+    await expect(getSnackbar(page)).toHaveText(
+      'Unable to load your column layout, so column changes are not saved',
+      { timeout: 20_000 }
+    )
+  })
+})

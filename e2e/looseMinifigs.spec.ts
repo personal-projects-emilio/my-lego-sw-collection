@@ -1,7 +1,7 @@
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { editGridCell, getGrid, getGridCell, getGridRow } from './support/grid'
-import { getAppTabs } from './support/selectors'
+import { getAppTabs, getSnackbar } from './support/selectors'
 
 test.describe('loose minifigs as owner', () => {
   test.use({ role: 'owner' })
@@ -79,6 +79,21 @@ test.describe('loose minifigs as owner', () => {
       getGridRow({ grid: looseMinifigsGrid, itemId: 'sw1200' })
     ).toBeVisible()
     await expect(deletedRow).toHaveCount(0)
+  })
+
+  test('shows a snackbar when an edit fails', async ({ rolePage: page }) => {
+    await page.goto('/loose-minifigs')
+    await failNextRequest({ page, path: 'looseMinifigs' })
+    const looseQuantityCell = await getGridCell({
+      column: 'Loose qty',
+      grid: getGrid({ name: 'Loose minifigs', page }),
+      itemId: 'sw0004',
+    })
+    await editGridCell({ cell: looseQuantityCell, value: '5' })
+    await expect(getSnackbar(page)).toHaveText(
+      'Unable to edit the loose minifig'
+    )
+    await expect(looseQuantityCell).toHaveText('2')
   })
 })
 

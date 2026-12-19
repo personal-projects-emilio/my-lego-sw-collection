@@ -1,5 +1,5 @@
 import { actionCases, addEntryInside, getEntryCard } from './helpers/timeline'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 
 for (const { role, isSaved } of roleCases) {
@@ -23,6 +23,25 @@ for (const { role, isSaved } of roleCases) {
     }
   })
 }
+
+test.describe('timeline save errors', () => {
+  test.use({ role: 'owner' })
+
+  for (const { action, run } of actionCases) {
+    test(`keeps the form open with an error when it fails to save: ${action}`, async ({
+      rolePage: page,
+    }) => {
+      await page.goto('/timeline')
+      await failNextRequest({ page, path: 'timeline' })
+      const entryForm = await run(page)
+      await expect(
+        entryForm
+          .getByRole('alert')
+          .filter({ hasText: 'The change could not be saved' })
+      ).toBeVisible()
+    })
+  }
+})
 
 test.describe('timeline structure as owner', () => {
   test.use({ role: 'owner' })

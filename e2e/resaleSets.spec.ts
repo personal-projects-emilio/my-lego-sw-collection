@@ -1,9 +1,9 @@
 import { addResaleSet, editResaleSetName } from './helpers/resaleSets'
 import { confirmDelete } from './support/actions'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { getGrid, getGridCell, getGridRow } from './support/grid'
-import { getAppTabs } from './support/selectors'
+import { getAppTabs, getSnackbar } from './support/selectors'
 
 test.describe('resale sets as owner', () => {
   test.use({ role: 'owner' })
@@ -49,6 +49,31 @@ test.describe('resale sets as owner', () => {
       getGridRow({ grid: resaleSetsGrid, itemId: '99102-1' })
     ).toBeVisible()
     await expect(deletedRow).toHaveCount(0)
+  })
+
+  for (const { action, run } of [
+    { action: 'adding', run: addResaleSet },
+    { action: 'editing', run: editResaleSetName },
+  ]) {
+    test(`keeps the form open with an error when ${action} fails`, async ({
+      rolePage: page,
+    }) => {
+      await page.goto('/resale-sets')
+      await failNextRequest({ page, path: 'resaleSets' })
+      const resaleSetDialog = await run(page)
+      await expect(
+        resaleSetDialog.getByText('Unable to save the resale set')
+      ).toBeVisible()
+    })
+  }
+
+  test('shows a snackbar when deleting fails', async ({ rolePage: page }) => {
+    await page.goto('/resale-sets')
+    await failNextRequest({ page, path: 'resaleSets' })
+    await confirmDelete({ itemId: 99101, page })
+    await expect(getSnackbar(page)).toHaveText(
+      'Unable to delete the resale set'
+    )
   })
 })
 

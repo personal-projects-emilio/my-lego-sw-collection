@@ -1,10 +1,12 @@
+import type { Page } from '@playwright/test'
+
 import {
   addMinifig,
   getLooseMinifigRow,
   renameSw1200,
 } from './helpers/minifigs'
 import { confirmDelete } from './support/actions'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 import { getGrid, getGridCell, getGridRow } from './support/grid'
 import { getSnackbar } from './support/selectors'
@@ -92,6 +94,64 @@ test.describe('minifig cascades as owner', () => {
       await getLooseMinifigRow({ itemId: 'sw0004', page })
     ).toHaveCount(0)
   })
+})
+
+test.describe('minifigs save errors', () => {
+  test.use({ role: 'owner' })
+
+  const errorCases = [
+    {
+      name: 'adding',
+      path: 'minifigs',
+      message: 'Unable to add the minifig',
+      run: addMinifig,
+    },
+    {
+      name: 'renaming fails on the minifigs',
+      path: 'minifigs',
+      message: 'Unable to edit the minifig',
+      run: renameSw1200,
+    },
+    {
+      name: 'renaming fails on the sets',
+      path: 'sets',
+      message: 'Unable to edit the minifig',
+      run: renameSw1200,
+    },
+    {
+      name: 'renaming fails on the loose minifigs',
+      path: 'looseMinifigs',
+      message: 'Unable to edit the minifig',
+      run: renameSw1200,
+    },
+    {
+      name: 'deleting fails on the minifigs',
+      path: 'minifigs',
+      message: 'Unable to delete the minifig',
+      run: (page) => confirmDelete({ itemId: 'sw1200', page }),
+    },
+    {
+      name: 'deleting fails on the loose minifigs',
+      path: 'looseMinifigs',
+      message: 'Unable to delete the minifig',
+      run: (page) => confirmDelete({ itemId: 'sw1200', page }),
+    },
+  ] satisfies {
+    name: string
+    path: string
+    message: string
+    run: (page: Page) => Promise<unknown>
+  }[]
+
+  for (const { name, path, message, run } of errorCases) {
+    test(`reports once when ${name}`, async ({ rolePage: page }) => {
+      await page.goto('/minifigs')
+      await failNextRequest({ page, path })
+      await run(page)
+      await expect(getSnackbar(page)).toHaveText(message)
+      await expect(getSnackbar(page)).toHaveCount(1)
+    })
+  }
 })
 
 test.describe('minifig form as owner', () => {

@@ -1,6 +1,8 @@
+import type { Page } from '@playwright/test'
+
 import { addSet, editSetName } from './helpers/sets'
 import { confirmDelete } from './support/actions'
-import { waitForSave } from './support/emulators'
+import { failNextRequest, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 import { getGrid, getGridCell, getGridRow } from './support/grid'
 import { getSnackbar } from './support/selectors'
@@ -63,6 +65,63 @@ for (const { role, isSaved } of roleCases) {
     })
   })
 }
+
+test.describe('sets save errors', () => {
+  test.use({ role: 'owner' })
+
+  const errorCases = [
+    { action: 'adding', message: 'Unable to add the set', run: addSet },
+    {
+      action: 'editing',
+      message: 'Unable to edit the set',
+      run: (page) =>
+        editSetName({ name: 'Mock AT-AT, renamed', page, setId: 99005 }),
+    },
+    {
+      action: 'deleting',
+      message: 'Unable to delete the set',
+      run: (page) => confirmDelete({ itemId: 99005, page }),
+    },
+  ] satisfies {
+    action: string
+    message: string
+    run: (page: Page) => Promise<unknown>
+  }[]
+
+  for (const { action, message, run } of errorCases) {
+    test(`shows a snackbar when ${action} fails`, async ({
+      rolePage: page,
+    }) => {
+      await page.goto('/sets')
+      await failNextRequest({ page, path: 'sets' })
+      await run(page)
+      await expect(getSnackbar(page)).toHaveText(message)
+    })
+  }
+
+  test('queues two failures one after the other', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/sets')
+    await failNextRequest({ page, path: 'sets' })
+    const addSetDialog = await addSet(page)
+    await expect(getSnackbar(page)).toHaveText('Unable to add the set')
+    await addSetDialog.getByRole('button', { name: 'Cancel' }).click()
+    await failNextRequest({ page, path: 'sets' })
+    await confirmDelete({ itemId: 99005, page })
+    await page
+      .getByRole('dialog', { name: 'Are you sure you want to delete 99005?' })
+      .getByRole('button', { name: 'Cancel' })
+      .click()
+
+    const snackbar = getSnackbar(page)
+    await expect(snackbar).toHaveText('Unable to add the set')
+    await snackbar.getByRole('button', { name: 'Close' }).click()
+    await expect(snackbar).toHaveText('Unable to delete the set')
+    await snackbar.getByRole('button', { name: 'Close' }).click()
+    await expect(snackbar).toBeHidden()
+  })
+})
 
 test.describe('set form as owner', () => {
   test.use({ role: 'owner' })
