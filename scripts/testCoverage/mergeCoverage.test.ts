@@ -7,7 +7,14 @@ import {
   mergeMaps,
 } from './mergeCoverage.ts'
 
-const buildMap = (files: Record<string, number[]>) =>
+const buildMap = ({
+  files,
+  shiftedLines = 0,
+}: {
+  files: Record<string, number[]>
+  /** How many statements start one column later */
+  shiftedLines?: number
+}) =>
   createCoverageMap(
     Object.fromEntries(
       Object.entries(files).map(([path, hits]) => [
@@ -18,7 +25,10 @@ const buildMap = (files: Record<string, number[]>) =>
             hits.map((_, index) => [
               index,
               {
-                start: { line: index + 1, column: 0 },
+                start: {
+                  line: index + 1,
+                  column: index < shiftedLines ? 1 : 0,
+                },
                 end: { line: index + 1, column: 10 },
               },
             ])
@@ -34,8 +44,8 @@ const buildMap = (files: Record<string, number[]>) =>
   )
 
 test('counts a statement run by two kinds of tests once', () => {
-  const unit = buildMap({ 'a.ts': [1, 0, 0] })
-  const merged = mergeMaps([unit, buildMap({ 'a.ts': [2, 3, 0] })])
+  const unit = buildMap({ files: { 'a.ts': [1, 0, 0] } })
+  const merged = mergeMaps([unit, buildMap({ files: { 'a.ts': [2, 3, 0] } })])
   expect(merged.getCoverageSummary().statements).toMatchObject({
     covered: 2,
     total: 3,
@@ -45,8 +55,8 @@ test('counts a statement run by two kinds of tests once', () => {
 
 test('adds the files a part never loads as uncovered', () => {
   const map = addMissingFiles({
-    allFiles: buildMap({ 'a.ts': [1, 1], 'b.ts': [1, 1, 1] }),
-    map: buildMap({ 'a.ts': [1, 0] }),
+    allFiles: buildMap({ files: { 'a.ts': [1, 1], 'b.ts': [1, 1, 1] } }),
+    map: buildMap({ files: { 'a.ts': [1, 0] } }),
   })
   expect(map.files().sort()).toEqual(['a.ts', 'b.ts'])
   expect(map.getCoverageSummary().statements).toMatchObject({
@@ -56,18 +66,42 @@ test('adds the files a part never loads as uncovered', () => {
 })
 
 test.for([
-  { name: 'the same counts', e2e: buildMap({ 'a.ts': [0, 1] }), expected: [] },
+  {
+    name: 'the same counts',
+    e2e: buildMap({ files: { 'a.ts': [0, 1] } }),
+    expected: [],
+  },
   {
     name: 'another count',
-    e2e: buildMap({ 'a.ts': [1, 1, 1] }),
+    e2e: buildMap({ files: { 'a.ts': [1, 1, 1] } }),
     expected: ['a.ts'],
   },
-  { name: 'a file missing in one part', e2e: buildMap({}), expected: [] },
+  {
+    name: 'a file missing in one part',
+    e2e: buildMap({ files: {} }),
+    expected: [],
+  },
 ])('finds mismatched files with $name', ({ e2e, expected }) => {
   expect(
     findMismatchedFiles({
-      unit: buildMap({ 'a.ts': [1, 0] }),
+      unit: buildMap({ files: { 'a.ts': [1, 0] } }),
       e2e,
     })
   ).toEqual(expected)
 })
+
+test.for([
+  { name: 'reports', shiftedLines: 2, expected: ['a.ts'] },
+  { name: 'tolerates', shiftedLines: 1, expected: [] },
+])(
+  '$name $shiftedLines of 100 statements at another position',
+  ({ shiftedLines, expected }) => {
+    const files = { 'a.ts': Array.from({ length: 100 }, () => 1) }
+    expect(
+      findMismatchedFiles({
+        unit: buildMap({ files }),
+        e2e: buildMap({ files, shiftedLines }),
+      })
+    ).toEqual(expected)
+  }
+)

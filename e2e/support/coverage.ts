@@ -34,8 +34,13 @@ export const startCoverage = async (context: BrowserContext) => {
 /** Saves the counters of the page a test ends on. */
 export const saveCoverage = async (page: Page) => {
   if (!isCoverageOn || page.isClosed()) return
-  const coverage = await page.evaluate(() =>
-    window.__coverage__ ? JSON.stringify(window.__coverage__) : undefined
-  )
-  if (coverage) writeRawCoverage(coverage)
+  try {
+    const coverage = await page.evaluate(() =>
+      window.__coverage__ ? JSON.stringify(window.__coverage__) : undefined
+    )
+    if (coverage) writeRawCoverage(coverage)
+  } catch (error) {
+    // The test itself is fine, so this must not fail it
+    console.error('The coverage of a page could not be saved:', error)
+  }
 }

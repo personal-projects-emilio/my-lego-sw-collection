@@ -13,11 +13,13 @@ const mapTestKindsToCommands = {
 
 const runTests = (kind: TestKind): PartStatus => {
   rmSync(getPartDirectory(kind), { force: true, recursive: true })
-  const { status } = spawnSync(mapTestKindsToCommands[kind], {
+  const { signal, status } = spawnSync(mapTestKindsToCommands[kind], {
     env: { ...process.env, COVERAGE: 'true' },
     shell: true,
     stdio: 'inherit',
   })
+  // Ctrl+C stops everything, not only the current tests
+  if (signal || status === 130) process.exit(130)
   return status === 0 ? 'passed' : 'failed'
 }
 
