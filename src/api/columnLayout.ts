@@ -54,8 +54,8 @@ export const deleteColumnLayout = async ({
   idToken,
   ...target
 }: AuthenticatedTarget) => {
-  queryClient.setQueryData(getColumnLayoutQueryKey(target), null)
   await api.delete(getColumnLayoutEndPoint(target), {
     params: { auth: idToken },
   })
+  queryClient.setQueryData(getColumnLayoutQueryKey(target), null)
 }

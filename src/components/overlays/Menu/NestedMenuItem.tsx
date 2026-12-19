@@ -1,5 +1,6 @@
 import {
   type FC,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   useRef,
@@ -44,6 +45,15 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
     itemElement?.focus()
   }
 
+  const onBlur = ({ relatedTarget }: FocusEvent) => {
+    const parentList = itemElement?.parentElement ?? null
+    if (
+      isInside({ element: parentList, target: relatedTarget }) &&
+      !isInside({ element: itemElement, target: relatedTarget })
+    )
+      setOpenedBy(undefined)
+  }
+
   return (
     <>
       <MenuItem
@@ -52,16 +62,26 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         disabled={item.disabled}
+        onBlur={onBlur}
         onClick={(event) =>
           setOpenedBy(event.detail === 0 ? 'keyboard' : 'pointer')
         }
         onKeyDown={(event) => {
+          if (isOpen && ['ArrowLeft', 'Escape'].includes(event.key)) {
+            event.preventDefault()
+            event.stopPropagation()
+            closeSubmenu()
+            return
+          }
           if (event.key !== 'ArrowRight') return
           event.preventDefault()
           event.stopPropagation()
           setOpenedBy('keyboard')
         }}
-        onMouseEnter={() => setOpenedBy('pointer')}
+        onMouseEnter={(event) => {
+          event.currentTarget.focus()
+          setOpenedBy('pointer')
+        }}
         onMouseLeave={(event) => {
           if (
             !isInside({
@@ -98,15 +118,18 @@ const NestedMenuItem: FC<NestedMenuItemProps> = ({
           list: {
             'aria-label': item.label,
             onKeyDown: (event: KeyboardEvent<HTMLUListElement>) => {
+              // Other keys would also reach the parent menu, which moves its own focus
+              if (!['Escape', 'Tab'].includes(event.key))
+                event.stopPropagation()
               if (event.key !== 'ArrowLeft') return
               event.preventDefault()
-              event.stopPropagation()
               closeSubmenu()
             },
           },
           paper: {
             ref: paperRef,
             className: classes.submenuPaper,
+            onBlur,
             onMouseLeave: (event: MouseEvent<HTMLDivElement>) => {
               if (
                 !isInside({ element: itemElement, target: event.relatedTarget })

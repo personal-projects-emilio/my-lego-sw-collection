@@ -241,7 +241,77 @@ export const Default: Story = {
       }
     )
 
-    await step('Escape closes the menu', async () => {
+    await step(
+      'Escape or ArrowLeft closes a hovered submenu, whatever had focus',
+      async () => {
+        const menu = within(screen.getByRole('menu'))
+        const submenuItem = menu.getByRole('menuitem', {
+          name: /Submenu with shortcut/,
+        })
+        const standardAction = menu.getByRole('menuitem', {
+          name: 'Standard action',
+        })
+        for (const key of ['{Escape}', '{ArrowLeft}']) {
+          await userEvent.hover(standardAction)
+          standardAction.focus()
+          await userEvent.hover(submenuItem)
+          await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+          await userEvent.keyboard(key)
+          await waitFor(() =>
+            expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+          )
+          await expect(submenuItem).toHaveFocus()
+        }
+      }
+    )
+
+    await step('Escape closes a clicked submenu, then the menu', async () => {
+      const submenuItem = within(screen.getByRole('menu')).getByRole(
+        'menuitem',
+        { name: /Submenu with shortcut/ }
+      )
+      await userEvent.click(submenuItem)
+      await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() =>
+        expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+      )
+      await expect(submenuItem).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await assertMenuClosed()
+    })
+
+    await step(
+      'Arrowing off a hovered submenu closes it, then Escape closes the menu',
+      async () => {
+        const menu = await openMenu()
+        await userEvent.hover(
+          menu.getByRole('menuitem', { name: /Submenu with shortcut/ })
+        )
+        await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+        await userEvent.keyboard('{ArrowDown}')
+        await waitFor(() =>
+          expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+        )
+        await userEvent.keyboard('{Escape}')
+        await assertMenuClosed()
+      }
+    )
+
+    await step('Typing in a submenu keeps the focus in it', async () => {
+      const menu = await openMenu()
+      menu.getByRole('menuitem', { name: /Submenu with shortcut/ }).focus()
+      await userEvent.keyboard('{ArrowRight}')
+      const radio = await screen.findByRole('menuitemradio', {
+        name: 'Radio checked',
+      })
+      await waitFor(() => expect(radio).toHaveFocus())
+      await userEvent.keyboard('s')
+      await expect(radio).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() =>
+        expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+      )
       await userEvent.keyboard('{Escape}')
       await assertMenuClosed()
     })

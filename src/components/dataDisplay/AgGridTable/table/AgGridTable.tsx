@@ -27,6 +27,7 @@ type AgGridTableProps<TData> = AgGridReactProps<TData> & {
   columnFilter?: ColumnFilterActions
   columnLayoutId?: ColumnLayoutId
   getTotalRow?: GetTotalRow<TData>
+  label?: string
   onReset?: () => void
 }
 
@@ -35,6 +36,7 @@ const AgGridTable = <TData,>({
   columnFilter,
   columnLayoutId,
   getTotalRow,
+  label,
   onReset,
   ...props
 }: AgGridTableProps<TData>) => {
@@ -49,6 +51,7 @@ const AgGridTable = <TData,>({
         columnFilter={columnFilter}
         columnLayoutId={columnLayoutId}
         getTotalRow={getTotalRow}
+        label={label}
         onReset={onReset}
         theme={theme}
         {...props}
@@ -56,9 +59,9 @@ const AgGridTable = <TData,>({
     )
 
   return (
-    <div className={classes.container}>
+    <section aria-label={label} className={classes.container}>
       <AgGridReact theme={theme} {...props} />
-    </div>
+    </section>
   )
 }
 
