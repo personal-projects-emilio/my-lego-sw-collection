@@ -281,6 +281,41 @@ export const Default: Story = {
       await assertMenuClosed()
     })
 
+    await step(
+      'Arrowing off a hovered submenu closes it, then Escape closes the menu',
+      async () => {
+        const menu = await openMenu()
+        await userEvent.hover(
+          menu.getByRole('menuitem', { name: /Submenu with shortcut/ })
+        )
+        await screen.findByRole('menuitemradio', { name: 'Radio checked' })
+        await userEvent.keyboard('{ArrowDown}')
+        await waitFor(() =>
+          expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+        )
+        await userEvent.keyboard('{Escape}')
+        await assertMenuClosed()
+      }
+    )
+
+    await step('Typing in a submenu keeps the focus in it', async () => {
+      const menu = await openMenu()
+      menu.getByRole('menuitem', { name: /Submenu with shortcut/ }).focus()
+      await userEvent.keyboard('{ArrowRight}')
+      const radio = await screen.findByRole('menuitemradio', {
+        name: 'Radio checked',
+      })
+      await waitFor(() => expect(radio).toHaveFocus())
+      await userEvent.keyboard('s')
+      await expect(radio).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() =>
+        expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+      )
+      await userEvent.keyboard('{Escape}')
+      await assertMenuClosed()
+    })
+
     await openMenu()
   },
 }
