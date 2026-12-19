@@ -84,7 +84,7 @@ jobs:
           cat "$STORYBOOK_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment the story tests
-        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: storybook
@@ -244,7 +244,7 @@ jobs:
           cat "$E2E_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment the end-to-end tests
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: e2e
