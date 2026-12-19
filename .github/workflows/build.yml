@@ -263,8 +263,7 @@ jobs:
     continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     env:
       COVERAGE_BASE: ${{ github.workspace }}/coverage-base.json
       COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-summary.md
@@ -305,10 +304,66 @@ jobs:
           E2E_OUTCOME: ${{ needs.e2e.outputs.e2e-outcome }}
         run: pnpm exec tsx scripts/testCoverage/reportCiCoverage.ts
 
+      - name: Summarize the coverage
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$COVERAGE_SUMMARY" ] || echo "## Coverage: the report failed" > "$COVERAGE_SUMMARY"
+          cat "$COVERAGE_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage
+        if: ${{ hashFiles('coverage/coverage-summary.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage
+          retention-days: ${{ github.event_name == 'push' && 90 || 7 }}
+          overwrite: true
+
+      - name: Upload the coverage table
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-table
+          path: ${{ env.COVERAGE_SUMMARY }}
+          retention-days: 7
+          overwrite: true
+
+  # Apart from the Coverage job, so that no code of the PR or its packages runs with a token that can push
+  publish-coverage:
+    name: Publish the coverage
+    needs: coverage
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-summary.md
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the coverage table
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-table
+
+      - name: Download the report
+        id: report
+        # There is no report without every kind of test
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage
+
       # A PR closed during the run has no preview any more, so nothing must be published
       - name: Check the PR is still open
         id: pr
-        if: ${{ github.event.pull_request.head.repo.full_name == github.repository && hashFiles('coverage/index.html') != '' }}
+        if: ${{ steps.report.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/${{ github.event.pull_request.number }}" --jq .state)" >> "$GITHUB_OUTPUT"
@@ -323,7 +378,7 @@ jobs:
           target-folder: pr-preview/pr-${{ github.event.pull_request.number }}/coverage
           force: false
 
-      - name: Summarize the coverage
+      - name: Link the report
         if: ${{ !cancelled() }}
         env:
           REPORT_URL: ${{ steps.publish.outcome == 'success' && format('https://{0}.github.io/{1}/pr-preview/pr-{2}/coverage/', github.repository_owner, github.event.repository.name, github.event.pull_request.number) || '' }}
@@ -332,18 +387,10 @@ jobs:
           if [ -n "$REPORT_URL" ]; then
             printf '\n[Open the report](%s)\n' "$REPORT_URL" >> "$COVERAGE_SUMMARY"
           fi
-          cat "$COVERAGE_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment the coverage
-        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ !cancelled() }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: coverage
           path: ${{ env.COVERAGE_SUMMARY }}
-
-      - name: Upload the coverage
-        if: ${{ github.event_name == 'push' && hashFiles('coverage/coverage-summary.json') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: ./coverage
