@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { Button, Dialog, DialogContent, DialogTitle } from '@mui/material'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
@@ -10,6 +12,25 @@ const SnackbarTrigger = ({ requests }: { requests: SnackbarRequest[] }) => {
     <Button onClick={() => requests.forEach(showSnackbar)} variant="contained">
       Show messages
     </Button>
+  )
+}
+
+const NestedDialogs = ({ requests }: { requests: SnackbarRequest[] }) => {
+  const [isNestedOpen, setIsNestedOpen] = useState(false)
+  return (
+    <Dialog open>
+      <DialogTitle>Add a set</DialogTitle>
+      <DialogContent>
+        <SnackbarTrigger requests={requests} />
+        <Button onClick={() => setIsNestedOpen(true)}>Open details</Button>
+        <Dialog open={isNestedOpen}>
+          <DialogTitle>Details</DialogTitle>
+          <DialogContent>
+            <Button onClick={() => setIsNestedOpen(false)}>Hide details</Button>
+          </DialogContent>
+        </Dialog>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -56,18 +77,21 @@ export const Default: Story = {
 export const InsideDialog: Story = {
   tags: ['!autodocs', '!dev'],
   args: { requests: [{ message: 'Unable to add the set' }] },
-  render: (args) => (
-    <Dialog open>
-      <DialogTitle>Add a set</DialogTitle>
-      <DialogContent>
-        <SnackbarTrigger {...args} />
-      </DialogContent>
-    </Dialog>
-  ),
+  render: (args) => <NestedDialogs {...args} />,
   play: async () => {
     await showMessages()
     await expect(await screen.findByRole('alert')).toHaveTextContent(
       'Unable to add the set'
     )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open details' }))
+    const hideDetails = await screen.findByRole('button', {
+      name: 'Hide details',
+    })
+    await expect(await screen.findByRole('alert')).toBeVisible()
+
+    await userEvent.click(hideDetails)
+    await waitFor(() => expect(hideDetails).not.toBeInTheDocument())
+    await expect(await screen.findByRole('alert')).toBeVisible()
   },
 }
