@@ -71,20 +71,19 @@ jobs:
         run: pnpm exec playwright install-deps chromium
 
       - name: Story tests
-        id: story-tests
         run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=github-actions --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
 
       - name: Summarize the story tests
-        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' }}
+        if: ${{ !cancelled() }}
         env:
           STORYBOOK_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}storybook/
         run: |
-          [ -f "$STORYBOOK_SUMMARY" ] || echo "## Storybook tests did not finish" > "$STORYBOOK_SUMMARY"
+          [ -f "$STORYBOOK_SUMMARY" ] || echo "## Storybook tests: did not run or finish" > "$STORYBOOK_SUMMARY"
           printf '\n[Open Storybook](%s)\n' "$STORYBOOK_URL" >> "$STORYBOOK_SUMMARY"
           cat "$STORYBOOK_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment the story tests
-        if: ${{ !cancelled() && steps.story-tests.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: storybook

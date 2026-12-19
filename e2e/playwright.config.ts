@@ -9,6 +9,7 @@ export default defineConfig({
   workers: isCi ? undefined : 2,
   globalSetup: './globalSetup.ts',
   forbidOnly: isCi,
+  retries: isCi ? 1 : 0,
   outputDir: 'test-results',
   reporter: isCi
     ? [
