@@ -57,7 +57,7 @@ test('removes values that no longer exist and warns', async ({
   await expect(page).toHaveURL(/\/minifigs\?minifigId=sw0001a$/)
 })
 
-test('shows a snackbar when saving the filter fails', async ({
+test('reports a failed filter save and drops it after coming back', async ({
   ownerPage: page,
 }) => {
   await page.goto('/sets')
@@ -67,6 +67,10 @@ test('shows a snackbar when saving the filter fails', async ({
   })
   await getSearchField(page).fill('AT-AT')
   await expect(getSnackbar(page)).toHaveText('Unable to save the filter')
+
+  await page.goto('/sets')
+  await expect(getGrid({ name: 'Sets', page })).toBeVisible()
+  await expect(getSearchField(page)).toHaveValue('')
 })
 
 test('a visitor filters and gets an empty filter after coming back', async ({

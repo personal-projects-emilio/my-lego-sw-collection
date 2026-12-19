@@ -12,10 +12,16 @@ export const openTagsDrawer = async (page: Page) => {
 export const getTagTree = (tagsDrawer: Locator) =>
   tagsDrawer.getByRole('list', { name: 'Tag tree' })
 
-export const addRootTag = async (tagsDrawer: Locator) => {
+export const addRootTag = async ({
+  label = 'Mock Bounty Hunters',
+  tagsDrawer,
+}: {
+  label?: string
+  tagsDrawer: Locator
+}) => {
   await tagsDrawer.getByRole('button', { name: 'Add root' }).click()
   const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
-  await tagLabelInput.fill('Mock Bounty Hunters')
+  await tagLabelInput.fill(label)
   await tagLabelInput.press('Enter')
 }
 

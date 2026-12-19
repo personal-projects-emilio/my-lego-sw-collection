@@ -95,13 +95,28 @@ test.describe('sets save errors', () => {
   }[]
 
   for (const { action, message, run } of errorCases) {
-    test(`shows a snackbar when ${action} fails`, async ({
+    test(`reports it and changes nothing when ${action} fails`, async ({
       rolePage: page,
     }) => {
       await page.goto('/sets')
       await failNextRequest({ page, path: 'sets' })
       await run(page)
       await expect(getSnackbar(page)).toHaveText(message)
+
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Cancel' })
+        .click()
+      const expectUnchanged = async () => {
+        const grid = getGrid({ name: 'Sets', page })
+        await expect(
+          await getGridCell({ column: 'Name', grid, itemId: 99005 })
+        ).toHaveText('Mock AT-AT')
+        await expect(getGridRow({ grid, itemId: 99009 })).toHaveCount(0)
+      }
+      await expectUnchanged()
+      await page.reload()
+      await expectUnchanged()
     })
   }
 
@@ -111,7 +126,10 @@ test.describe('sets save errors', () => {
     await page.goto('/sets')
     await failNextRequest({ page, path: 'sets' })
     const addSetDialog = await addSet(page)
-    await expect(getSnackbar(page)).toHaveText('Unable to add the set')
+    const snackbar = getSnackbar(page)
+    await expect(snackbar).toHaveText('Unable to add the set')
+    // MUI stops the auto-hide timer while the window is out of focus
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
     await addSetDialog.getByRole('button', { name: 'Cancel' }).click()
     await failNextRequest({ page, path: 'sets' })
     await confirmDelete({ itemId: 99005, page })
@@ -120,7 +138,6 @@ test.describe('sets save errors', () => {
       .getByRole('button', { name: 'Cancel' })
       .click()
 
-    const snackbar = getSnackbar(page)
     await expect(snackbar).toHaveText('Unable to add the set')
     await snackbar.getByRole('button', { name: 'Close' }).click()
     await expect(snackbar).toHaveText('Unable to delete the set')

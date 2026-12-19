@@ -34,6 +34,8 @@ for (const { role, isOwner, loginTab } of [
       for (const path of appPaths) {
         await page.goto(path)
         await expect(getAppTabs(page)).toBeVisible()
+        // Leaves time for a read sent after the tabs render
+        await page.waitForLoadState('networkidle')
       }
       if (isOwner) {
         await page.goto('/sets')

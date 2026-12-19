@@ -17,7 +17,7 @@ for (const { role, isSaved } of roleCases) {
     test('adds a root tag', async ({ rolePage: page }) => {
       const tagsDrawer = await openTagsDrawer(page)
       const tagsSaved = isSaved && waitForSave({ page, path: 'tags' })
-      await addRootTag(tagsDrawer)
+      await addRootTag({ tagsDrawer })
       await expect(
         getTagTree(tagsDrawer).getByText('Mock Bounty Hunters')
       ).toBeVisible()
@@ -98,6 +98,19 @@ test.describe('tags as owner', () => {
     })
     await expect(getTagTree(tagsDrawer).getByText('Starfighter')).toHaveCount(0)
 
+    const reopenedTagsDrawer = await openTagsDrawer(page)
+    await reopenedTagsDrawer.getByRole('button', { name: 'Expand all' }).click()
+    await expect(
+      getTagTree(reopenedTagsDrawer).getByText('Starfighter')
+    ).toHaveCount(0)
+
+    // A new tag with the same label gets the same id, so it would show up on a set that kept it
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () =>
+        addRootTag({ label: 'Starfighter', tagsDrawer: reopenedTagsDrawer }),
+    })
     await page.goto('/sets')
     await expect(
       await getGridCell({
@@ -106,11 +119,6 @@ test.describe('tags as owner', () => {
         itemId: 99001,
       })
     ).not.toContainText('Starfighter')
-    const reopenedTagsDrawer = await openTagsDrawer(page)
-    await reopenedTagsDrawer.getByRole('button', { name: 'Expand all' }).click()
-    await expect(
-      getTagTree(reopenedTagsDrawer).getByText('Starfighter')
-    ).toHaveCount(0)
   })
 
   test('refuses an edit with a warning', async ({ rolePage: page }) => {
@@ -133,7 +141,7 @@ test.describe('tags as owner', () => {
   test('shows a snackbar when saving fails', async ({ rolePage: page }) => {
     const tagsDrawer = await openTagsDrawer(page)
     await failNextRequest({ page, path: 'tags' })
-    await addRootTag(tagsDrawer)
+    await addRootTag({ tagsDrawer })
     await expect(getSnackbar(page)).toHaveText('The change could not be saved')
     await expect(
       getTagTree(tagsDrawer).getByText('Mock Bounty Hunters')

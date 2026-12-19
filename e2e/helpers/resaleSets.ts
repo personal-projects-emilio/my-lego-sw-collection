@@ -1,6 +1,7 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { openEditDialog } from '../support/actions'
+import { getGrid, getGridCell, getGridRow } from '../support/grid'
 
 export const addResaleSet = async (page: Page) => {
   await page.getByRole('link', { name: 'Add resale set' }).click()
@@ -23,4 +24,18 @@ export const editResaleSetName = async (page: Page) => {
     .fill('Mock Millennium Falcon, renamed')
   await editResaleSetDialog.getByRole('button', { name: 'Save' }).click()
   return editResaleSetDialog
+}
+
+export const expectResaleSetsUnchanged = async (page: Page) => {
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  const expectUnchanged = async () => {
+    const grid = getGrid({ name: 'Resale sets', page })
+    await expect(
+      await getGridCell({ column: 'Name', grid, itemId: 99101 })
+    ).toHaveText('Mock Millennium Falcon')
+    await expect(getGridRow({ grid, itemId: 99103 })).toHaveCount(0)
+  }
+  await expectUnchanged()
+  await page.reload()
+  await expectUnchanged()
 }

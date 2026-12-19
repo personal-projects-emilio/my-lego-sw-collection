@@ -171,17 +171,27 @@ test.describe('minifigs save errors', () => {
       ).innerText()
       await failNextRequest({ page, path })
       await run(page)
-      await expect(getSnackbar(page)).toHaveText(message)
-      await expect(getSnackbar(page)).toHaveCount(1)
-      await expect(page.getByRole('dialog')).toBeVisible()
+      const snackbar = getSnackbar(page)
+      await expect(snackbar).toHaveText(message)
+      // A second message would take the place of the first one
+      await snackbar.getByRole('button', { name: 'Close' }).click()
+      await expect(snackbar).toHaveCount(0)
 
-      await page.goto('/minifigs')
-      await expect(await getOwnedCell({ itemId: 'sw1200', page })).toHaveText(
-        owned
-      )
-      const grid = getGrid({ name: 'Minifigs', page })
-      for (const itemId of ['sw0002', 'sw1200a'])
-        await expect(getGridRow({ grid, itemId })).toHaveCount(0)
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Cancel' })
+        .click()
+      const expectUnchanged = async () => {
+        await expect(await getOwnedCell({ itemId: 'sw1200', page })).toHaveText(
+          owned
+        )
+        const grid = getGrid({ name: 'Minifigs', page })
+        for (const itemId of ['sw0002', 'sw1200a'])
+          await expect(getGridRow({ grid, itemId })).toHaveCount(0)
+      }
+      await expectUnchanged()
+      await page.reload()
+      await expectUnchanged()
       await expect(
         await getLooseMinifigRow({ itemId: 'sw1200', page })
       ).toBeVisible()

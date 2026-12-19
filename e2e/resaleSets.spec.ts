@@ -1,4 +1,8 @@
-import { addResaleSet, editResaleSetName } from './helpers/resaleSets'
+import {
+  addResaleSet,
+  editResaleSetName,
+  expectResaleSetsUnchanged,
+} from './helpers/resaleSets'
 import { confirmDelete, openEditDialog, pickOption } from './support/actions'
 import { failNextRequest, saveAndWait } from './support/emulators'
 import { expect, test } from './support/fixtures'
@@ -66,16 +70,20 @@ test.describe('resale sets as owner', () => {
       await expect(
         resaleSetDialog.getByText('Unable to save the resale set')
       ).toBeVisible()
+      await expectResaleSetsUnchanged(page)
     })
   }
 
-  test('shows a snackbar when deleting fails', async ({ rolePage: page }) => {
+  test('reports it and changes nothing when deleting fails', async ({
+    rolePage: page,
+  }) => {
     await page.goto('/resale-sets')
     await failNextRequest({ page, path: 'resaleSets' })
     await confirmDelete({ itemId: 99101, page })
     await expect(getSnackbar(page)).toHaveText(
       'Unable to delete the resale set'
     )
+    await expectResaleSetsUnchanged(page)
   })
 })
 

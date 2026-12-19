@@ -186,13 +186,18 @@ for (const { role, isShown } of [
 test.describe('column layout errors', () => {
   test.use({ role: 'owner' })
 
-  test('shows a snackbar when saving fails', async ({ rolePage: page }) => {
+  test('reports a failed save and drops it after a reload', async ({
+    rolePage: page,
+  }) => {
     await page.goto('/sets')
     await failNextRequest({ page, path: getLayoutPath(mockOwnerUid) })
     await hideColumn({ name: 'Subtheme', page })
     await expect(getSnackbar(page)).toHaveText(
       'Unable to save the column layout'
     )
+
+    await reloadSets(page)
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toBeVisible()
   })
 
   test('keeps the layout and the filter when resetting fails', async ({

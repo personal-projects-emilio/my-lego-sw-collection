@@ -164,8 +164,14 @@ export const layoutChanges = [
       await columnMenu
         .getByRole('menuitemcheckbox', { name: 'Show total row' })
         .click()
+      // The open menu hides the grid from role locators
+      await page.keyboard.press('Escape')
+      await expect(columnMenu).toHaveCount(0)
     },
-    expectChanged: (page) => expect(getTotalRow(page)).toHaveCount(0),
+    expectChanged: async (page) => {
+      await expect(getSetsGrid(page).getByRole('row').nth(1)).toBeVisible()
+      await expect(getTotalRow(page)).toHaveCount(0)
+    },
     expectDefault: (page) => expect(getTotalRow(page)).toContainText('674'),
   },
 ] satisfies {
