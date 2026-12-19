@@ -132,11 +132,15 @@ test.describe('column layout when logged in', () => {
     await expect(
       columnChooserDrawer.getByRole('checkbox', { name: 'Name', exact: true })
     ).toHaveCount(0)
-    await save(() =>
-      columnChooserDrawer
-        .getByRole('checkbox', { name: 'Notes', exact: true })
-        .uncheck()
-    )
+    const notesCheckbox = columnChooserDrawer.getByRole('checkbox', {
+      name: 'Notes',
+      exact: true,
+    })
+    // Not uncheck(): the box only changes once the grid reports the hidden column
+    await save(async () => {
+      await notesCheckbox.click()
+      await expect(notesCheckbox).not.toBeChecked()
+    })
     await searchColumns.fill('')
     await expect(
       columnChooserDrawer.getByRole('checkbox', { name: 'Name', exact: true })
@@ -150,9 +154,7 @@ test.describe('column layout when logged in', () => {
       .toBe(autosizedReleaseWidth)
     await expectSortedBySubthemeThenRelease(page)
     await openColumnChooser(page)
-    await expect(
-      columnChooserDrawer.getByRole('checkbox', { name: 'Notes', exact: true })
-    ).not.toBeChecked()
+    await expect(notesCheckbox).not.toBeChecked()
   })
 })
 
