@@ -2,6 +2,7 @@ import { type Browser, type Page, test as base } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
 import { type MockUser, mockUsers } from '../../mocks/mockUsers'
+import { saveCoverage, startCoverage } from './coverage'
 import { databaseEmulatorUrl, seedDatabase } from './emulators'
 
 export const mapRolesToUsers = {
@@ -43,6 +44,7 @@ const openRolePage = async ({
     /^https:\/\/([\w-]+\.)*(brickset|bricklink)\.com\//,
     (route) => route.abort('blockedbyclient')
   )
+  await startCoverage(context)
   return context.newPage()
 }
 
@@ -54,6 +56,7 @@ const buildRolePageFixture =
   ) => {
     const page = await openRolePage({ browser, namespace, role })
     await use(page)
+    await saveCoverage(page)
     await page.context().close()
   }
 
@@ -78,6 +81,7 @@ export const test = base.extend<RoleFixtures>({
   rolePage: async ({ browser, namespace, role }, use) => {
     const page = await openRolePage({ browser, namespace, role })
     await use(page)
+    await saveCoverage(page)
     await page.context().close()
   },
   anonymousPage: buildRolePageFixture('anonymous'),

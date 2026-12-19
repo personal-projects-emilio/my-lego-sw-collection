@@ -5,6 +5,7 @@
     "lib": ["ES2023"],
     "module": "ESNext",
     "skipLibCheck": true,
+    "types": ["node"],
 
     /* Bundler mode */
     "moduleResolution": "Bundler",
@@ -20,5 +21,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "eslint.config.ts", "prettier.config.ts"]
+  "include": [
+    "scripts",
+    "vite.config.ts",
+    "eslint.config.ts",
+    "prettier.config.ts"
+  ]
 }
