@@ -161,7 +161,8 @@ const ColumnLayoutGrid = <TData,>({
         }
         onClose={() => setIsResetOpen(false)}
         onConfirm={async () => {
-          await layout.reset()
+          const isReset = await layout.reset()
+          if (!isReset) return
           onReset?.()
           setIsResetOpen(false)
         }}

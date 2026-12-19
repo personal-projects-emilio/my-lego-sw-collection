@@ -15,7 +15,7 @@ import {
 import { failNextRequest } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { openColumnMenu } from './support/grid'
-import { getSnackbar } from './support/selectors'
+import { getSearchField, getSnackbar } from './support/selectors'
 
 for (const { setting, change, expectChanged, expectDefault } of layoutChanges) {
   test(`a visitor loses ${setting} after a reload`, async ({
@@ -193,8 +193,16 @@ test.describe('column layout errors', () => {
     )
   })
 
-  test('shows a snackbar when resetting fails', async ({ rolePage: page }) => {
+  test('keeps the layout and the filter when resetting fails', async ({
+    rolePage: page,
+  }) => {
     await page.goto('/sets')
+    await saveLayout({
+      change: () => hideColumn({ name: 'Subtheme', page }),
+      page,
+      uid: mockOwnerUid,
+    })
+    await getSearchField(page).fill('AT-AT')
     await failNextRequest({
       method: 'DELETE',
       page,
@@ -204,6 +212,14 @@ test.describe('column layout errors', () => {
     await expect(getSnackbar(page)).toHaveText(
       'Unable to reset the column layout'
     )
+
+    await page
+      .getByRole('dialog', { name: 'Reset the columns?' })
+      .getByRole('button', { name: 'Cancel' })
+      .click()
+    await expect(getSearchField(page)).toHaveValue('AT-AT')
+    await expect(getSetsHeader({ name: 'Name', page })).toBeVisible()
+    await expect(getSetsHeader({ name: 'Subtheme', page })).toHaveCount(0)
   })
 
   test('warns when the layout cannot load', async ({ rolePage: page }) => {

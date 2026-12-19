@@ -124,18 +124,20 @@ const useColumnLayout = <TData>({
 
   const reset = async () => {
     debouncedSave.cancel()
-    setTotalRowOverride(undefined)
     if (userId && idToken) {
       setIsResetting(true)
       try {
         await deleteColumnLayout({ idToken, userId, columnLayoutId })
       } catch (cause) {
         showSnackbar({ message: 'Unable to reset the column layout', cause })
+        return false
       } finally {
         setIsResetting(false)
       }
     }
+    setTotalRowOverride(undefined)
     setResetCount((count) => count + 1)
+    return true
   }
 
   return {

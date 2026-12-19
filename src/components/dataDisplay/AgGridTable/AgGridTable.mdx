@@ -21,7 +21,7 @@ The data grid of every collection page, on AG Grid, with the app's theme, column
 - Signed in, the layout (order, visibility, widths, pinning, sorting, total row) is saved for that user and that `columnLayoutId`. Logged out, it lasts until the page reloads.
 - Give it a `label` naming the list, like `Sets`. The grid and its Columns tab sit in a region with that name, so screen reader users can jump to it.
 - Pass `getItemRowId` as `getRowId` when rows have an `id`, so edits update rows in place.
-- Reset columns asks first with `ConfirmDialog`, then puts the layout back to the column definitions.
+- Reset columns asks first with `ConfirmDialog`, then puts the layout back to the column definitions. If the reset can't be saved, nothing changes and the dialog stays open.
 - Spread `useItemsFilter`'s `gridProps` into the grid so it shares its filter with the `ItemsFilterBar`, and column headers can open a field's filter.
 - Pass `getTotalRow` for a total row. It gets the rows left after filtering and returns the pinned bottom row. The column header menu turns it on and off.
 
