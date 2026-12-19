@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
-import { waitForSave } from '../support/emulators'
+import { pickOption } from '../support/actions'
+import { saveAndWait } from '../support/emulators'
 
 export const getEntryCard = ({ label, page }: { label: string; page: Page }) =>
   page
@@ -65,16 +66,19 @@ export const addEntryInside = async ({
 }) => {
   await page.getByRole('button', { name: 'New timeline entry' }).click()
   const newEntryForm = page.getByRole('form', { name: 'New timeline entry' })
-  await newEntryForm.getByRole('combobox', { name: 'Kind' }).click()
-  await page.getByRole('option', { name: kind }).click()
-  if (parent) {
-    await newEntryForm.getByRole('combobox', { name: 'Parent' }).click()
-    await page.getByRole('option', { name: parent }).click()
-  }
+  await pickOption({ container: newEntryForm, field: 'Kind', option: kind })
+  if (parent)
+    await pickOption({
+      container: newEntryForm,
+      field: 'Parent',
+      option: parent,
+    })
   await newEntryForm.getByLabel('Start year').fill('-232')
   await newEntryForm.getByLabel(/^Label/).fill(label)
-  const timelineSaved = waitForSave({ page, path: 'timeline' })
-  await newEntryForm.getByRole('button', { name: 'Save' }).click()
-  await timelineSaved
+  await saveAndWait({
+    page,
+    path: 'timeline',
+    run: () => newEntryForm.getByRole('button', { name: 'Save' }).click(),
+  })
   await expect(newEntryForm).toBeHidden()
 }

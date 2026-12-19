@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 
+import { openEditDialog, pickSearchedOption } from '../support/actions'
 import { getGrid, getGridRow } from '../support/grid'
 
 export const getLooseMinifigRow = async ({
@@ -18,10 +19,12 @@ export const addMinifig = async (page: Page) => {
   const addMinifigDialog = page.getByRole('dialog', { name: 'Add a minifig' })
   await addMinifigDialog.getByLabel(/^Id/).fill('sw0002')
   await addMinifigDialog.getByLabel(/^Name/).fill('Mock Han Solo')
-  await addMinifigDialog
-    .getByRole('combobox', { name: /^Character Name/ })
-    .fill('Han Solo')
-  await page.getByRole('option', { name: 'Han Solo' }).click()
+  await pickSearchedOption({
+    container: addMinifigDialog,
+    field: /^Character Name/,
+    option: 'Han Solo',
+    search: 'Han Solo',
+  })
   await addMinifigDialog.getByRole('button', { name: 'Add a minifig' }).click()
   return addMinifigDialog
 }
@@ -35,10 +38,7 @@ export const editMinifigId = async ({
   page: Page
   previousId: string
 }) => {
-  await page.getByRole('button', { name: `Edit ${previousId}` }).click()
-  const editMinifigDialog = page.getByRole('dialog', {
-    name: `Edit ${previousId}`,
-  })
+  const editMinifigDialog = await openEditDialog({ itemId: previousId, page })
   await editMinifigDialog.getByLabel(/^Id/).fill(newId)
   await editMinifigDialog
     .getByRole('button', { name: `Edit ${previousId}` })

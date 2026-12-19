@@ -1,7 +1,8 @@
-import { failNextRequest, waitForSave } from './support/emulators'
+import { pickSearchedOption } from './support/actions'
+import { failNextRequest, saveAndWait } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { editGridCell, getGrid, getGridCell, getGridRow } from './support/grid'
-import { getAppTabs, getSnackbar } from './support/selectors'
+import { getSnackbar } from './support/selectors'
 
 test.describe('loose minifigs as owner', () => {
   test.use({ role: 'owner' })
@@ -12,10 +13,12 @@ test.describe('loose minifigs as owner', () => {
     const addLooseMinifigDialog = page.getByRole('dialog', {
       name: 'Add a loose minifig',
     })
-    await addLooseMinifigDialog
-      .getByRole('combobox', { name: /^Minifig/ })
-      .fill('sw0001a')
-    await page.getByRole('option', { name: /^sw0001a/ }).click()
+    await pickSearchedOption({
+      container: addLooseMinifigDialog,
+      field: /^Minifig/,
+      option: /^sw0001a/,
+      search: 'sw0001a',
+    })
     await addLooseMinifigDialog.getByLabel(/^Quantity/).fill('2')
     await addLooseMinifigDialog.getByLabel(/^Unit bought price/).fill('10')
     await addLooseMinifigDialog.getByLabel(/^Unit market value/).fill('15')
@@ -35,25 +38,19 @@ test.describe('loose minifigs as owner', () => {
   test('edits a loose quantity', async ({ rolePage: page }) => {
     await page.goto('/loose-minifigs')
     const looseMinifigsGrid = getGrid({ name: 'Loose minifigs', page })
-    const looseMinifigsSaved = waitForSave({ page, path: 'looseMinifigs' })
-    await editGridCell({
-      cell: await getGridCell({
-        column: 'Loose qty',
-        grid: looseMinifigsGrid,
-        itemId: 'sw0004',
-      }),
-      value: '5',
+    const looseQuantityCell = await getGridCell({
+      column: 'Loose qty',
+      grid: looseMinifigsGrid,
+      itemId: 'sw0004',
     })
-    await looseMinifigsSaved
+    await saveAndWait({
+      page,
+      path: 'looseMinifigs',
+      run: () => editGridCell({ cell: looseQuantityCell, value: '5' }),
+    })
 
     await page.reload()
-    await expect(
-      await getGridCell({
-        column: 'Loose qty',
-        grid: looseMinifigsGrid,
-        itemId: 'sw0004',
-      })
-    ).toHaveText('5')
+    await expect(looseQuantityCell).toHaveText('5')
   })
 
   test('deletes a loose minifig by setting its quantity to 0', async ({
@@ -61,18 +58,18 @@ test.describe('loose minifigs as owner', () => {
   }) => {
     await page.goto('/loose-minifigs')
     const looseMinifigsGrid = getGrid({ name: 'Loose minifigs', page })
-    const looseMinifigsSaved = waitForSave({ page, path: 'looseMinifigs' })
-    await editGridCell({
-      cell: await getGridCell({
-        column: 'Loose qty',
-        grid: looseMinifigsGrid,
-        itemId: 'sw0004',
-      }),
-      value: '0',
+    const looseQuantityCell = await getGridCell({
+      column: 'Loose qty',
+      grid: looseMinifigsGrid,
+      itemId: 'sw0004',
+    })
+    await saveAndWait({
+      page,
+      path: 'looseMinifigs',
+      run: () => editGridCell({ cell: looseQuantityCell, value: '0' }),
     })
     const deletedRow = getGridRow({ grid: looseMinifigsGrid, itemId: 'sw0004' })
     await expect(deletedRow).toHaveCount(0)
-    await looseMinifigsSaved
 
     await page.reload()
     await expect(
@@ -96,22 +93,3 @@ test.describe('loose minifigs as owner', () => {
     await expect(looseQuantityCell).toHaveText('2')
   })
 })
-
-for (const role of ['otherUser', 'anonymous'] as const) {
-  test.describe(`loose minifigs as ${role}`, () => {
-    test.use({ role })
-
-    test('has no tab and sends the page back to minifigs', async ({
-      rolePage: page,
-    }) => {
-      await page.goto('/minifigs')
-      const appTabs = getAppTabs(page)
-      await expect(appTabs.getByRole('tab', { name: 'Minifigs' })).toBeVisible()
-      await expect(
-        appTabs.getByRole('tab', { name: 'Loose minifigs' })
-      ).toHaveCount(0)
-      await page.goto('/loose-minifigs')
-      await expect(page).toHaveURL(/\/minifigs$/)
-    })
-  })
-}

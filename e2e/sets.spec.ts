@@ -1,8 +1,14 @@
 import type { Page } from '@playwright/test'
 
 import { addSet, editSetName } from './helpers/sets'
-import { confirmDelete } from './support/actions'
-import { failNextRequest, waitForSave } from './support/emulators'
+import {
+  confirmDelete,
+  openEditDialog,
+  pickOption,
+  pickSearchedOption,
+  pickTimelineOption,
+} from './support/actions'
+import { failNextRequest, saveAndWait, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 import { getGrid, getGridCell, getGridRow } from './support/grid'
 import { getSnackbar } from './support/selectors'
@@ -156,10 +162,12 @@ test.describe('set form as owner', () => {
 
     await addSetDialog.getByLabel(/^Id/).fill('99009')
     await addSetDialog.getByLabel(/^Name/).fill('Mock Y-wing')
-    await addSetDialog
-      .getByRole('combobox', { name: /^Subtheme/ })
-      .fill('Original')
-    await page.getByRole('option', { name: 'Original Trilogy' }).click()
+    await pickSearchedOption({
+      container: addSetDialog,
+      field: /^Subtheme/,
+      option: 'Original Trilogy',
+      search: 'Original',
+    })
     await addSetDialog.getByLabel(/^Location/).fill('Shelf D')
     await addSetDialog.getByLabel('Notes').fill('Bought at a fair')
     await addSetDialog.getByLabel(/^Release Year/).fill('2023')
@@ -168,16 +176,14 @@ test.describe('set form as owner', () => {
     await addSetDialog.getByLabel('Parts quantity').fill('120')
     await addSetDialog.getByLabel(/^Bought/).fill('25')
 
-    await addSetDialog.getByRole('combobox', { name: 'Tags' }).click()
-    await page.getByRole('option', { name: /Starfighter/ }).click()
+    await pickOption({
+      container: addSetDialog,
+      field: 'Tags',
+      option: /Starfighter/,
+    })
     await page.keyboard.press('Escape')
 
-    await addSetDialog.getByRole('combobox', { name: 'Timeline' }).click()
-    await page
-      .getByRole('group', { name: 'Timeline options' })
-      .getByRole('button', { name: /A New Hope/ })
-      .click()
-    await page.keyboard.press('Escape')
+    await pickTimelineOption({ container: addSetDialog, option: /A New Hope/ })
 
     await addSetDialog
       .getByRole('button', { name: 'Add minifigs to this set' })
@@ -189,10 +195,12 @@ test.describe('set form as owner', () => {
     await expect(
       setMinifigDialog.getByText('This field is required')
     ).toBeVisible()
-    await setMinifigDialog
-      .getByRole('combobox', { name: /^Minifig id/ })
-      .fill('sw0001a')
-    await page.getByRole('option', { name: 'sw0001a' }).click()
+    await pickSearchedOption({
+      container: setMinifigDialog,
+      field: /^Minifig id/,
+      option: 'sw0001a',
+      search: 'sw0001a',
+    })
     await expect(setMinifigDialog.getByLabel('Character name')).toHaveValue(
       'Luke Skywalker'
     )
@@ -205,10 +213,12 @@ test.describe('set form as owner', () => {
     await addSetDialog
       .getByRole('button', { name: 'Add minifigs to this set' })
       .click()
-    await setMinifigDialog
-      .getByRole('combobox', { name: /^Minifig id/ })
-      .fill('sw0001a')
-    await page.getByRole('option', { name: 'sw0001a' }).click()
+    await pickSearchedOption({
+      container: setMinifigDialog,
+      field: /^Minifig id/,
+      option: 'sw0001a',
+      search: 'sw0001a',
+    })
     await setMinifigDialog.getByLabel(/^Quantity/).fill('1')
     await setMinifigDialog.getByRole('button', { name: 'Add' }).click()
     await expect(
@@ -226,14 +236,11 @@ test.describe('set form as owner', () => {
     await editSetMinifigDialog.getByRole('button', { name: 'Edit' }).click()
     await expect(addSetDialog.getByText('sw0001a (x3)')).toBeVisible()
 
-    const setsSaved = waitForSave({ page, path: 'sets' })
-    await submitButton.click()
-    await setsSaved
+    await saveAndWait({ page, path: 'sets', run: () => submitButton.click() })
     await expect(addSetDialog).toBeHidden()
 
     await page.reload()
-    await page.getByRole('button', { name: 'Edit 99009' }).click()
-    const editSetDialog = page.getByRole('dialog', { name: 'Edit 99009' })
+    const editSetDialog = await openEditDialog({ itemId: 99009, page })
     await expect(editSetDialog.getByLabel(/^Name/)).toHaveValue('Mock Y-wing')
     await expect(
       editSetDialog.getByRole('combobox', { name: /^Subtheme/ })
@@ -267,12 +274,15 @@ test.describe('set form as owner', () => {
     await expect(
       editSetDialog.getByRole('checkbox', { name: 'Box' })
     ).not.toBeChecked()
-    const editSaved = waitForSave({ page, path: 'sets' })
-    await editSetDialog.getByRole('button', { name: 'Edit 99009' }).click()
-    await editSaved
+    await saveAndWait({
+      page,
+      path: 'sets',
+      run: () =>
+        editSetDialog.getByRole('button', { name: 'Edit 99009' }).click(),
+    })
 
     await page.reload()
-    await page.getByRole('button', { name: 'Edit 99009' }).click()
+    await openEditDialog({ itemId: 99009, page })
     await expect(editSetDialog.getByText('sw0001a (x3)')).toHaveCount(0)
     await expect(
       editSetDialog.getByRole('checkbox', { name: 'Box' })

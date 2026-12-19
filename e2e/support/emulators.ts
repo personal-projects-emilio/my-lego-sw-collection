@@ -113,3 +113,15 @@ export const waitForSave = ({ page, path }: { page: Page; path: string }) =>
       new URL(response.url()).pathname === `/${path}.json` &&
       response.request().method() !== 'GET'
   )
+
+export const saveAndWait = async ({
+  page,
+  path,
+  run,
+}: {
+  page: Page
+  path: string
+  run: () => Promise<unknown>
+}) => {
+  await Promise.all([waitForSave({ page, path }), run()])
+}

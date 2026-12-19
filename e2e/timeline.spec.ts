@@ -1,5 +1,5 @@
 import { actionCases, addEntryInside, getEntryCard } from './helpers/timeline'
-import { failNextRequest, waitForSave } from './support/emulators'
+import { failNextRequest, saveAndWait } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 
 for (const { role, isSaved } of roleCases) {
@@ -94,9 +94,12 @@ test.describe('timeline structure as owner', () => {
     await expect(editEntryForm.getByRole('alert')).toContainText(
       'Its trilogies become eras.'
     )
-    const timelineSaved = waitForSave({ page, path: 'timeline' })
-    await editEntryForm.getByRole('button', { name: 'Confirm delete' }).click()
-    await timelineSaved
+    await saveAndWait({
+      page,
+      path: 'timeline',
+      run: () =>
+        editEntryForm.getByRole('button', { name: 'Confirm delete' }).click(),
+    })
 
     await page.reload()
     await expect(

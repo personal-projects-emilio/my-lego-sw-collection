@@ -4,7 +4,8 @@ import {
   openTagActionsMenu,
   openTagsDrawer,
 } from './helpers/tags'
-import { failNextRequest, waitForSave } from './support/emulators'
+import { pickOption } from './support/actions'
+import { failNextRequest, saveAndWait, waitForSave } from './support/emulators'
 import { expect, roleCases, test } from './support/fixtures'
 import { getGrid, getGridCell } from './support/grid'
 import { getSnackbar } from './support/selectors'
@@ -46,19 +47,23 @@ test.describe('tags as owner', () => {
     await tagActionsMenu.getByRole('menuitem', { name: 'Rename' }).click()
     const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
     await tagLabelInput.fill('Exclusive edition')
-    const renameSaved = waitForSave({ page, path: 'tags' })
-    await tagLabelInput.press('Enter')
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () => tagLabelInput.press('Enter'),
+    })
     await expect(
       getTagTree(tagsDrawer).getByText('Exclusive edition')
     ).toBeVisible()
-    await renameSaved
 
-    const undoSaved = waitForSave({ page, path: 'tags' })
-    await tagsDrawer.getByRole('button', { name: 'Undo' }).click()
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () => tagsDrawer.getByRole('button', { name: 'Undo' }).click(),
+    })
     await expect(
       getTagTree(tagsDrawer).getByText('Exclusive', { exact: true })
     ).toBeVisible()
-    await undoSaved
 
     const reopenedTagsDrawer = await openTagsDrawer(page)
     await expect(
@@ -80,15 +85,18 @@ test.describe('tags as owner', () => {
       tagsDrawer,
     })
     await tagActionsMenu.getByRole('menuitem', { name: 'Delete' }).click()
-    const tagsSaved = waitForSave({ page, path: 'tags' })
-    await page
-      .getByRole('dialog', {
-        name: 'Are you sure you want to delete Starfighter?',
-      })
-      .getByRole('button', { name: 'Delete' })
-      .click()
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () =>
+        page
+          .getByRole('dialog', {
+            name: 'Are you sure you want to delete Starfighter?',
+          })
+          .getByRole('button', { name: 'Delete' })
+          .click(),
+    })
     await expect(getTagTree(tagsDrawer).getByText('Starfighter')).toHaveCount(0)
-    await tagsSaved
 
     await page.goto('/sets')
     await expect(
@@ -141,16 +149,17 @@ test.describe('tag tree as owner', () => {
   }) => {
     const tagsDrawer = await openTagsDrawer(page)
     await tagsDrawer.getByRole('button', { name: 'Expand all' }).click()
-    const yodaSaved = waitForSave({ page, path: 'tags' })
     await tagsDrawer
       .getByRole('button', { name: 'Add a tag inside Jedi' })
       .click()
     const tagLabelInput = tagsDrawer.getByRole('textbox', { name: 'Tag label' })
     await tagLabelInput.fill('Mock Yoda')
-    await tagLabelInput.press('Enter')
-    await yodaSaved
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () => tagLabelInput.press('Enter'),
+    })
 
-    const moveSaved = waitForSave({ page, path: 'tags' })
     const moveHandle = tagsDrawer.getByRole('button', {
       name: 'Move Mock Yoda',
     })
@@ -162,22 +171,24 @@ test.describe('tag tree as owner', () => {
     await page.mouse.down()
     await page.mouse.move(handleX + 8, handleY)
     await page.mouse.move(handleX + 32, handleY, { steps: 4 })
-    await page.mouse.up()
+    await saveAndWait({ page, path: 'tags', run: () => page.mouse.up() })
     await expect(tagsDrawer.getByText(/^Moved Mock Yoda into/)).toBeVisible()
-    await moveSaved
 
-    const inheritanceSaved = waitForSave({ page, path: 'tags' })
     const exclusiveMenu = await openTagActionsMenu({
       label: 'Exclusive',
       page,
       tagsDrawer,
     })
-    await exclusiveMenu
-      .getByRole('menuitemcheckbox', {
-        name: 'Minifigs inherit it from their sets',
-      })
-      .click()
-    await inheritanceSaved
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () =>
+        exclusiveMenu
+          .getByRole('menuitemcheckbox', {
+            name: 'Minifigs inherit it from their sets',
+          })
+          .click(),
+    })
     await page.keyboard.press('Escape')
 
     const vehiclesMenu = await openTagActionsMenu({
@@ -189,13 +200,17 @@ test.describe('tag tree as owner', () => {
     const deleteVehiclesDialog = page.getByRole('dialog', {
       name: 'Are you sure you want to delete Vehicles?',
     })
-    await deleteVehiclesDialog
-      .getByRole('combobox', { name: 'Move its tags to' })
-      .click()
-    await page.getByRole('option', { name: 'Characters' }).click()
-    const deleteSaved = waitForSave({ page, path: 'tags' })
-    await deleteVehiclesDialog.getByRole('button', { name: 'Delete' }).click()
-    await deleteSaved
+    await pickOption({
+      container: deleteVehiclesDialog,
+      field: 'Move its tags to',
+      option: 'Characters',
+    })
+    await saveAndWait({
+      page,
+      path: 'tags',
+      run: () =>
+        deleteVehiclesDialog.getByRole('button', { name: 'Delete' }).click(),
+    })
 
     const reopenedTagsDrawer = await openTagsDrawer(page)
     await expect(

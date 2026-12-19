@@ -1,4 +1,5 @@
 import { getReleaseCell, uploadBricksetCsv } from './helpers/import'
+import { pickSearchedOption } from './support/actions'
 import { failNextRequest } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { getGrid, getGridCell } from './support/grid'
@@ -23,10 +24,12 @@ test('imports a valid CSV', async ({ rolePage: page }) => {
 
 test('saves a value added to the ignore list', async ({ rolePage: page }) => {
   const importDialog = await uploadBricksetCsv({ page })
-  await importDialog
-    .getByRole('combobox', { name: 'Ignored Themes' })
-    .fill('Star Wars')
-  await page.getByRole('option', { name: 'Star Wars' }).click()
+  await pickSearchedOption({
+    container: importDialog,
+    field: 'Ignored Themes',
+    option: 'Star Wars',
+    search: 'Star Wars',
+  })
   await expect(
     importDialog.getByText(/^0 sets will be updated, 0 added/)
   ).toBeVisible()

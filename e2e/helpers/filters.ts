@@ -1,18 +1,19 @@
 import { expect, type Page } from '@playwright/test'
 
-import { expectGridRows, getGrid } from '../support/grid'
+import { pickOption, pickTimelineOption } from '../support/actions'
+import { expectGridRows, getGrid, openColumnMenu } from '../support/grid'
 
 const getFiltersDrawer = (page: Page) =>
   page.getByRole('dialog', { name: 'Filters' })
 
 export const filterBySubtheme = async (page: Page) => {
-  await page.getByRole('button', { name: 'Subtheme column menu' }).click()
-  await page.getByRole('menuitem', { name: 'Filter' }).click()
-  await page
-    .getByRole('dialog')
-    .getByRole('combobox', { name: 'Subtheme' })
-    .click()
-  await page.getByRole('option', { name: 'The Mandalorian' }).click()
+  const subthemeMenu = await openColumnMenu({ name: 'Subtheme', page })
+  await subthemeMenu.getByRole('menuitem', { name: 'Filter' }).click()
+  await pickOption({
+    container: page.getByRole('dialog'),
+    field: 'Subtheme',
+    option: 'The Mandalorian',
+  })
   await page.keyboard.press('Escape')
   await page.keyboard.press('Escape')
 }
@@ -74,27 +75,17 @@ export const pickFilterOption = async ({
   option: RegExp
   page: Page
 }) => {
-  await getFiltersDrawer(page).getByRole('combobox', { name: field }).click()
-  await page.getByRole('option', { name: option }).click()
+  await pickOption({ container: getFiltersDrawer(page), field, option })
   await page.keyboard.press('Escape')
 }
 
-export const pickTimelineFilter = async ({
+export const pickTimelineFilter = ({
   option,
   page,
 }: {
   option: RegExp
   page: Page
-}) => {
-  await getFiltersDrawer(page)
-    .getByRole('combobox', { name: 'Timeline' })
-    .click()
-  await page
-    .getByRole('group', { name: 'Timeline options' })
-    .getByRole('button', { name: option })
-    .click()
-  await page.keyboard.press('Escape')
-}
+}) => pickTimelineOption({ container: getFiltersDrawer(page), option })
 
 export const clearFiltersInDrawer = (page: Page) =>
   getFiltersDrawer(page).getByRole('button', { name: 'Clear all' }).click()

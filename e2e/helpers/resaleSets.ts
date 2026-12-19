@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { openEditDialog } from '../support/actions'
+
 export const addResaleSet = async (page: Page) => {
   await page.getByRole('link', { name: 'Add resale set' }).click()
   const addResaleSetDialog = page.getByRole('dialog', {
@@ -15,8 +17,7 @@ export const addResaleSet = async (page: Page) => {
 }
 
 export const editResaleSetName = async (page: Page) => {
-  await page.getByRole('button', { name: 'Edit 99101' }).click()
-  const editResaleSetDialog = page.getByRole('dialog', { name: 'Edit 99101' })
+  const editResaleSetDialog = await openEditDialog({ itemId: 99101, page })
   await editResaleSetDialog
     .getByLabel(/^Name/)
     .fill('Mock Millennium Falcon, renamed')

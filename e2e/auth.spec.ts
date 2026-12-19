@@ -49,6 +49,23 @@ for (const { role, isOwner, loginTab } of [
   })
 }
 
+for (const role of ['otherUser', 'anonymous'] as const) {
+  test.describe(`owner pages as ${role}`, () => {
+    test.use({ role })
+
+    for (const { path, redirectPath } of [
+      { path: '/loose-minifigs', redirectPath: '/minifigs' },
+      { path: '/resale-sets', redirectPath: '/sets' },
+    ])
+      test(`sends ${path} back to ${redirectPath}`, async ({
+        rolePage: page,
+      }) => {
+        await page.goto(path)
+        await expect(page).toHaveURL(new RegExp(`${redirectPath}$`))
+      })
+  })
+}
+
 test.describe('login', () => {
   for (const user of Object.values(mockUsers)) {
     test(`logs in and out as ${user.email}`, async ({

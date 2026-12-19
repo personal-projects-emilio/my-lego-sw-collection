@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-import { waitForSave } from '../support/emulators'
+import { saveAndWait } from '../support/emulators'
 import {
   dragColumnHeader,
   getColumnHeader,
@@ -60,7 +60,7 @@ export const resetColumns = async (page: Page) => {
     .click()
 }
 
-export const saveLayout = async ({
+export const saveLayout = ({
   change,
   page,
   uid,
@@ -68,11 +68,7 @@ export const saveLayout = async ({
   change: () => Promise<unknown>
   page: Page
   uid: string
-}) => {
-  const layoutSaved = waitForSave({ page, path: getLayoutPath(uid) })
-  await change()
-  await layoutSaved
-}
+}) => saveAndWait({ page, path: getLayoutPath(uid), run: change })
 
 export const openColumnChooser = async (page: Page) => {
   await page.getByRole('button', { name: 'Columns' }).click()

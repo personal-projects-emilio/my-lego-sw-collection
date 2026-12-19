@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import type { MockUser } from '../../mocks/mockUsers'
 import { getAppTabs } from './selectors'
@@ -31,4 +31,59 @@ export const confirmDelete = async ({
     .getByRole('dialog', { name: `Are you sure you want to delete ${itemId}?` })
     .getByRole('button', { name: 'Delete' })
     .click()
+}
+
+export const openEditDialog = async ({
+  itemId,
+  page,
+}: {
+  itemId: number | string
+  page: Page
+}) => {
+  await page.getByRole('button', { name: `Edit ${itemId}` }).click()
+  return page.getByRole('dialog', { name: `Edit ${itemId}` })
+}
+
+export const pickOption = async ({
+  container,
+  field,
+  option,
+}: {
+  container: Locator
+  field: RegExp | string
+  option: RegExp | string
+}) => {
+  await container.getByRole('combobox', { name: field }).click()
+  await container.page().getByRole('option', { name: option }).click()
+}
+
+export const pickSearchedOption = async ({
+  container,
+  field,
+  option,
+  search,
+}: {
+  container: Locator
+  field: RegExp | string
+  option: RegExp | string
+  search: string
+}) => {
+  await container.getByRole('combobox', { name: field }).fill(search)
+  await container.page().getByRole('option', { name: option }).click()
+}
+
+export const pickTimelineOption = async ({
+  container,
+  option,
+}: {
+  container: Locator
+  option: RegExp
+}) => {
+  const page = container.page()
+  await container.getByRole('combobox', { name: 'Timeline' }).click()
+  await page
+    .getByRole('group', { name: 'Timeline options' })
+    .getByRole('button', { name: option })
+    .click()
+  await page.keyboard.press('Escape')
 }

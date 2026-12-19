@@ -1,9 +1,9 @@
 import { addResaleSet, editResaleSetName } from './helpers/resaleSets'
-import { confirmDelete } from './support/actions'
-import { failNextRequest, waitForSave } from './support/emulators'
+import { confirmDelete, openEditDialog, pickOption } from './support/actions'
+import { failNextRequest, saveAndWait } from './support/emulators'
 import { expect, test } from './support/fixtures'
 import { getGrid, getGridCell, getGridRow } from './support/grid'
-import { getAppTabs, getSnackbar } from './support/selectors'
+import { getSnackbar } from './support/selectors'
 
 test.describe('resale sets as owner', () => {
   test.use({ role: 'owner' })
@@ -37,9 +37,11 @@ test.describe('resale sets as owner', () => {
 
   test('deletes a resale set', async ({ rolePage: page }) => {
     await page.goto('/resale-sets')
-    const resaleSetsSaved = waitForSave({ page, path: 'resaleSets' })
-    await confirmDelete({ itemId: 99101, page })
-    await resaleSetsSaved
+    await saveAndWait({
+      page,
+      path: 'resaleSets',
+      run: () => confirmDelete({ itemId: 99101, page }),
+    })
     const resaleSetsGrid = getGrid({ name: 'Resale sets', page })
     const deletedRow = getGridRow({ grid: resaleSetsGrid, itemId: 99101 })
     await expect(deletedRow).toHaveCount(0)
@@ -76,25 +78,6 @@ test.describe('resale sets as owner', () => {
     )
   })
 })
-
-for (const role of ['otherUser', 'anonymous'] as const) {
-  test.describe(`resale sets as ${role}`, () => {
-    test.use({ role })
-
-    test('has no tab and sends the page back to sets', async ({
-      rolePage: page,
-    }) => {
-      await page.goto('/sets')
-      const appTabs = getAppTabs(page)
-      await expect(appTabs.getByRole('tab', { name: 'Sets' })).toBeVisible()
-      await expect(
-        appTabs.getByRole('tab', { name: 'Resale sets' })
-      ).toHaveCount(0)
-      await page.goto('/resale-sets')
-      await expect(page).toHaveURL(/\/sets$/)
-    })
-  })
-}
 
 test.describe('resale set form as owner', () => {
   test.use({ role: 'owner' })
@@ -155,21 +138,24 @@ test.describe('resale set form as owner', () => {
     await addResaleSetDialog.getByLabel('French name').fill('Faux Esclave I')
     await addResaleSetDialog.getByLabel('Location').fill('Garage')
     await addResaleSetDialog.getByRole('checkbox', { name: 'Retired' }).check()
-    await addResaleSetDialog
-      .getByRole('combobox', { name: 'Set condition' })
-      .click()
-    await page.getByRole('option', { name: 'Opened' }).click()
-    await addResaleSetDialog
-      .getByRole('combobox', { name: 'Box condition' })
-      .click()
-    await page.getByRole('option', { name: 'No box' }).click()
-    const resaleSetsSaved = waitForSave({ page, path: 'resaleSets' })
-    await submitButton.click()
-    await resaleSetsSaved
+    await pickOption({
+      container: addResaleSetDialog,
+      field: 'Set condition',
+      option: 'Opened',
+    })
+    await pickOption({
+      container: addResaleSetDialog,
+      field: 'Box condition',
+      option: 'No box',
+    })
+    await saveAndWait({
+      page,
+      path: 'resaleSets',
+      run: () => submitButton.click(),
+    })
 
     await page.reload()
-    await page.getByRole('button', { name: 'Edit 99103' }).click()
-    const editResaleSetDialog = page.getByRole('dialog', { name: 'Edit 99103' })
+    const editResaleSetDialog = await openEditDialog({ itemId: 99103, page })
     for (const [label, value] of [
       [/^Name/, 'Mock Slave I'],
       ['French name', 'Faux Esclave I'],

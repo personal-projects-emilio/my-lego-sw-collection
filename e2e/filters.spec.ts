@@ -12,17 +12,15 @@ import {
   pickFilterOption,
   pickTimelineFilter,
 } from './helpers/filters'
-import { failNextRequest, waitForSave } from './support/emulators'
+import { failNextRequest, saveAndWait } from './support/emulators'
 import { expect, test } from './support/fixtures'
-import { getGrid, getGridRow } from './support/grid'
+import { getGrid } from './support/grid'
 import { getAppTabs, getSearchField, getSnackbar } from './support/selectors'
 
 test('reads the filter from the URL', async ({ anonymousPage: page }) => {
   await page.goto('/sets?q=X-wing')
   await expect(getSearchField(page)).toHaveValue('X-wing')
-  const setsGrid = getGrid({ name: 'Sets', page })
-  await expect(getGridRow({ grid: setsGrid, itemId: 99001 })).toBeVisible()
-  await expect(getGridRow({ grid: setsGrid, itemId: 99005 })).toHaveCount(0)
+  await expectSets({ hidden: [99005], page, shown: [99001] })
 })
 
 test('writes the filter to the URL and keeps it across pages', async ({
@@ -46,9 +44,7 @@ test('shares a filter link with someone logged out', async ({
 
   await anonymousPage.goto(ownerPage.url())
   await expect(getSearchField(anonymousPage)).toHaveValue('TIE')
-  const setsGrid = getGrid({ name: 'Sets', page: anonymousPage })
-  await expect(getGridRow({ grid: setsGrid, itemId: '99002-2' })).toBeVisible()
-  await expect(getGridRow({ grid: setsGrid, itemId: 99001 })).toHaveCount(0)
+  await expectSets({ hidden: [99001], page: anonymousPage, shown: ['99002-2'] })
 })
 
 test('removes values that no longer exist and warns', async ({
@@ -90,12 +86,11 @@ test.describe('filter when logged in', () => {
 
   test('restores the filter after coming back', async ({ rolePage: page }) => {
     await page.goto('/sets')
-    const filterSaved = waitForSave({
+    await saveAndWait({
       page,
       path: `userPreferences/${mockOtherUserUid}/filter`,
+      run: () => getSearchField(page).fill('AT-AT'),
     })
-    await getSearchField(page).fill('AT-AT')
-    await filterSaved
     await expect(page).toHaveURL(/q=AT-AT/)
 
     await page.goto('/sets')
@@ -111,9 +106,7 @@ test('filters with a chip and removes it', async ({ anonymousPage: page }) => {
 
   await page.getByRole('button', { name: 'Remove Subtheme filter' }).click()
   await expect(getSubthemeChip(page)).toHaveCount(0)
-  await expect(
-    getGridRow({ grid: getGrid({ name: 'Sets', page }), itemId: 99001 })
-  ).toBeVisible()
+  await expectSets({ hidden: [], page, shown: [99001] })
 })
 
 test('a visitor loses a filter chip after coming back', async ({
@@ -124,9 +117,7 @@ test('a visitor loses a filter chip after coming back', async ({
   await expectOnlyMandalorianSets(page)
 
   await page.goto('/sets')
-  await expect(
-    getGridRow({ grid: getGrid({ name: 'Sets', page }), itemId: 99001 })
-  ).toBeVisible()
+  await expectSets({ hidden: [], page, shown: [99001] })
   await expect(getSubthemeChip(page)).toHaveCount(0)
 })
 
@@ -135,12 +126,11 @@ test.describe('filter chip when logged in', () => {
 
   test('restores the chip after coming back', async ({ rolePage: page }) => {
     await page.goto('/sets')
-    const filterSaved = waitForSave({
+    await saveAndWait({
       page,
       path: `userPreferences/${mockOtherUserUid}/filter`,
+      run: () => filterBySubtheme(page),
     })
-    await filterBySubtheme(page)
-    await filterSaved
 
     await page.goto('/sets')
     await expect(getSubthemeChip(page)).toContainText('The Mandalorian')
