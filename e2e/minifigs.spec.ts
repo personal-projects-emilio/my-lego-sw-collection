@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import {
   addMinifig,
   getLooseMinifigRow,
+  getOwnedCell,
   renameSw1200,
 } from './helpers/minifigs'
 import {
@@ -74,9 +75,18 @@ for (const { role, isSaved } of roleCases) {
 test.describe('minifig cascades as owner', () => {
   test.use({ role: 'owner' })
 
-  test('renames the loose copy too', async ({ rolePage: page }) => {
+  test('renames it in its sets and the loose copy too', async ({
+    rolePage: page,
+  }) => {
     await page.goto('/minifigs')
+    const owned = await (
+      await getOwnedCell({ itemId: 'sw1200', page })
+    ).innerText()
     await expect(await renameSw1200(page)).toBeHidden()
+    await page.reload()
+    await expect(await getOwnedCell({ itemId: 'sw1200a', page })).toHaveText(
+      owned
+    )
     await expect(
       await getLooseMinifigRow({ itemId: 'sw1200a', page })
     ).toBeVisible()
@@ -152,14 +162,43 @@ test.describe('minifigs save errors', () => {
   }[]
 
   for (const { name, path, message, run } of errorCases) {
-    test(`reports once when ${name}`, async ({ rolePage: page }) => {
+    test(`reports once and changes nothing when ${name}`, async ({
+      rolePage: page,
+    }) => {
       await page.goto('/minifigs')
+      const owned = await (
+        await getOwnedCell({ itemId: 'sw1200', page })
+      ).innerText()
       await failNextRequest({ page, path })
       await run(page)
       await expect(getSnackbar(page)).toHaveText(message)
       await expect(getSnackbar(page)).toHaveCount(1)
+      await expect(page.getByRole('dialog')).toBeVisible()
+
+      await page.goto('/minifigs')
+      await expect(await getOwnedCell({ itemId: 'sw1200', page })).toHaveText(
+        owned
+      )
+      const grid = getGrid({ name: 'Minifigs', page })
+      for (const itemId of ['sw0002', 'sw1200a'])
+        await expect(getGridRow({ grid, itemId })).toHaveCount(0)
+      await expect(
+        await getLooseMinifigRow({ itemId: 'sw1200', page })
+      ).toBeVisible()
     })
   }
+
+  test('says so when the undo of a failed rename fails too', async ({
+    rolePage: page,
+  }) => {
+    await page.goto('/minifigs')
+    await failNextRequest({ page, path: 'minifigs' })
+    await failNextRequest({ page, path: 'sets', skip: 1 })
+    await renameSw1200(page)
+    await expect(getSnackbar(page)).toHaveText(
+      'The change was only partly saved, so the saved data was reloaded'
+    )
+  })
 })
 
 test.describe('minifig form as owner', () => {

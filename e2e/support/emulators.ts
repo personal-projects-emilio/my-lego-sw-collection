@@ -89,19 +89,22 @@ export const failNextRequest = async ({
   method = 'PUT',
   page,
   path,
+  skip = 0,
 }: {
   method?: 'DELETE' | 'GET' | 'PUT'
   page: Page
   path: string
+  skip?: number
 }) => {
-  let hasFailed = false
+  let requestsLeft = skip + 1
   await page.route(
     (url) =>
       url.origin === databaseEmulatorUrl && url.pathname === `/${path}.json`,
     (route) => {
-      if (hasFailed || route.request().method() !== method)
+      if (requestsLeft === 0 || route.request().method() !== method)
         return route.fallback()
-      hasFailed = true
+      requestsLeft -= 1
+      if (requestsLeft > 0) return route.fallback()
       return route.fulfill({ status: 500, json: { error: 'Forced failure' } })
     }
   )

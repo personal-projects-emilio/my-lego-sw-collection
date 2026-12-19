@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { openEditDialog, pickSearchedOption } from '../support/actions'
-import { getGrid, getGridRow } from '../support/grid'
+import { getGrid, getGridCell, getGridRow } from '../support/grid'
 
 export const getLooseMinifigRow = async ({
   itemId,
@@ -13,6 +13,19 @@ export const getLooseMinifigRow = async ({
   await page.goto('/loose-minifigs')
   return getGridRow({ grid: getGrid({ name: 'Loose minifigs', page }), itemId })
 }
+
+export const getOwnedCell = ({
+  itemId,
+  page,
+}: {
+  itemId: string
+  page: Page
+}) =>
+  getGridCell({
+    column: 'Owned',
+    grid: getGrid({ name: 'Minifigs', page }),
+    itemId,
+  })
 
 export const addMinifig = async (page: Page) => {
   await page.getByRole('link', { name: 'Add minifig' }).click()
