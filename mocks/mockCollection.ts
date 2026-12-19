@@ -1,5 +1,6 @@
 import type { BricksetIgnoreList } from 'types/brickset'
 import type { LooseMinifigsList, MinifigsList } from 'types/minifigs'
+import type { ResaleSetsList } from 'types/resale'
 import type { SetsList } from 'types/sets'
 import type { TagsList } from 'types/tags'
 import type { TimelineList } from 'types/timeline'
@@ -215,3 +216,36 @@ export const mockBricksetIgnoreList = {
 
 export const mockRemovedFilterSearch =
   '?minifigId=sw0001a,sw9999zz&tags=gone-tag'
+
+export const mockResaleSetsList = [
+  {
+    id: 99101,
+    frenchName: 'Faux Faucon Millenium',
+    name: 'Mock Millennium Falcon',
+    officialPrice: 160,
+    retired: false,
+    exitDate: null,
+    quantityBought: 2,
+    unitBoughtPrice: 120,
+    unitSellingPrice: 190,
+    quantitySold: 1,
+    setCondition: 'sealed',
+    boxCondition: 'good',
+    location: 'Garage',
+  },
+  {
+    id: '99102-1',
+    frenchName: 'Faux Destroyer',
+    name: 'Mock Star Destroyer',
+    officialPrice: null,
+    retired: true,
+    exitDate: '2022-12-31',
+    quantityBought: 1,
+    unitBoughtPrice: 80,
+    unitSellingPrice: null,
+    quantitySold: 0,
+    setCondition: 'opened',
+    boxCondition: 'damaged',
+    location: 'Attic',
+  },
+] satisfies ResaleSetsList

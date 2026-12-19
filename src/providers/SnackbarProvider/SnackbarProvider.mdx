@@ -20,6 +20,7 @@ Shows messages one at a time at the bottom of the screen. Any component sends on
 - Pass the caught error as `cause`. It's logged to the console, and the user only sees the message.
 - Messages queue and show one after the other. A message already in the queue isn't added twice.
 - Each message closes after six seconds or with its close button. Clicking elsewhere doesn't close it.
+- The message renders in a portal, so screen readers still announce it while a dialog is open, like a save that failed in a form.
 
 ## Limits
 

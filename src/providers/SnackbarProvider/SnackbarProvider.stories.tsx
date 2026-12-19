@@ -1,4 +1,4 @@
-import { Button } from '@mui/material'
+import { Button, Dialog, DialogContent, DialogTitle } from '@mui/material'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
 
@@ -50,5 +50,24 @@ export const Default: Story = {
 
     await closeAlert()
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  },
+}
+
+export const InsideDialog: Story = {
+  tags: ['!autodocs', '!dev'],
+  args: { requests: [{ message: 'Unable to add the set' }] },
+  render: (args) => (
+    <Dialog open>
+      <DialogTitle>Add a set</DialogTitle>
+      <DialogContent>
+        <SnackbarTrigger {...args} />
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    await showMessages()
+    await expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to add the set'
+    )
   },
 }

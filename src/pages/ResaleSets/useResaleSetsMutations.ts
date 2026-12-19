@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 
 import { useResaleSetsMutation, useResaleSetsQuery } from 'api/resaleSets'
+import { useSnackbar } from 'providers/SnackbarProvider'
 import type { ResaleSet, ResaleSetsList } from 'types/resale'
 import type { Set } from 'types/sets'
 import { assert, isNotNullOrUndefined } from 'utils/typescript'
@@ -11,6 +12,7 @@ const byId = (a: ResaleSet, b: ResaleSet) =>
 const useResaleSetsMutations = () => {
   const { data: resaleSetsList } = useResaleSetsQuery()
   const { mutateAsync, isPending } = useResaleSetsMutation()
+  const showSnackbar = useSnackbar()
 
   const save = useCallback(
     (getList: (list: ResaleSetsList) => ResaleSetsList) => {
@@ -34,8 +36,14 @@ const useResaleSetsMutations = () => {
   )
 
   const deleteResaleSet = useCallback(
-    (setId: Set['id']) => save((list) => list.filter(({ id }) => id !== setId)),
-    [save]
+    (setId: Set['id']) =>
+      save((list) => list.filter(({ id }) => id !== setId)).catch(
+        (cause: unknown) => {
+          showSnackbar({ message: 'Unable to delete the resale set', cause })
+          throw cause
+        }
+      ),
+    [save, showSnackbar]
   )
 
   return {

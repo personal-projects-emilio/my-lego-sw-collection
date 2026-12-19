@@ -1,6 +1,6 @@
 import { type FC, type PropsWithChildren, useState } from 'react'
 
-import { type AlertColor, Snackbar } from '@mui/material'
+import { type AlertColor, Portal, Snackbar } from '@mui/material'
 import SnackbarAlert from 'components/feedback/SnackbarAlert'
 
 import {
@@ -33,30 +33,32 @@ const SnackbarProvider: FC<PropsWithChildren> = ({ children }) => {
     <SnackbarContext.Provider value={showSnackbar}>
       {children}
       {current && (
-        <Snackbar
-          key={current.key}
-          anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
-          autoHideDuration={autoHideDuration}
-          onClose={(_event, reason) => {
-            if (reason !== 'clickaway') setIsOpen(false)
-          }}
-          open={isOpen}
-          slotProps={{
-            transition: {
-              onExited: () => {
-                setQueue(([, ...rest]) => rest)
-                setIsOpen(true)
+        <Portal>
+          <Snackbar
+            key={current.key}
+            anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
+            autoHideDuration={autoHideDuration}
+            onClose={(_event, reason) => {
+              if (reason !== 'clickaway') setIsOpen(false)
+            }}
+            open={isOpen}
+            slotProps={{
+              transition: {
+                onExited: () => {
+                  setQueue(([, ...rest]) => rest)
+                  setIsOpen(true)
+                },
               },
-            },
-          }}
-        >
-          <SnackbarAlert
-            onClose={() => setIsOpen(false)}
-            severity={current.severity}
+            }}
           >
-            {current.message}
-          </SnackbarAlert>
-        </Snackbar>
+            <SnackbarAlert
+              onClose={() => setIsOpen(false)}
+              severity={current.severity}
+            >
+              {current.message}
+            </SnackbarAlert>
+          </Snackbar>
+        </Portal>
       )}
     </SnackbarContext.Provider>
   )

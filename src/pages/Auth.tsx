@@ -9,10 +9,12 @@ import {
   InputAdornment,
   Paper,
   TextField,
+  Typography,
 } from '@mui/material'
 import { useAuth } from 'providers/AuthProvider'
 import { makeStyles } from 'tss-react/mui'
 import { authValidationSchema, type LoginInputs } from 'types/auth'
+import { getLoginErrorMessage } from 'utils/auth'
 
 const useAuthStyles = makeStyles({ name: 'Auth' })((theme) => ({
   container: {
@@ -31,7 +33,12 @@ const Auth: FC = () => {
   const { classes } = useAuthStyles()
   const [showPassword, setShowPassword] = useState(false)
   const { login, isLoading } = useAuth()
-  const { control, handleSubmit } = useForm<LoginInputs>({
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    setError,
+  } = useForm<LoginInputs>({
     defaultValues: {
       email: '',
       password: '',
@@ -41,7 +48,11 @@ const Auth: FC = () => {
     reValidateMode: 'onChange',
   })
 
-  const onSubmit: SubmitHandler<LoginInputs> = (data) => login(data)
+  const onSubmit: SubmitHandler<LoginInputs> = (data) =>
+    login(data, {
+      onError: (error) =>
+        setError('root', { message: getLoginErrorMessage(error) }),
+    })
 
   return (
     <Paper
@@ -102,6 +113,11 @@ const Auth: FC = () => {
           )
         }}
       />
+      {errors.root && (
+        <Typography color="error" role="alert">
+          {errors.root.message}
+        </Typography>
+      )}
       <Button
         className={classes.button}
         color="primary"
