@@ -65,8 +65,11 @@
   "homepage": "/my-lego-sw-collection",
   "license": "MIT",
   "lint-staged": {
-    "**/*.{js, ts, tsx, css, html}": "pnpm lint",
-    "**/*.{js, ts, tsx, css, html, json}": "pnpm prettier"
+    "**/*.{js,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "**/*.{css,html,json}": "prettier --write"
   },
   "name": "my-lego-sw-collection",
   "private": true,
