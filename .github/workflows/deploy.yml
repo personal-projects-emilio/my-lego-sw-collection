@@ -48,7 +48,10 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Download the coverage
+        id: coverage
         if: steps.latest.outputs.is-latest == 'true'
+        # Without a new report, the app still deploys and the last report stays online
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: coverage
@@ -61,5 +64,7 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: ./dist
-          clean-exclude: pr-preview/
+          clean-exclude: |
+            pr-preview/
+            ${{ steps.coverage.outcome == 'failure' && 'coverage/' || '' }}
           force: false

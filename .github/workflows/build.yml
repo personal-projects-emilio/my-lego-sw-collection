@@ -26,6 +26,9 @@ jobs:
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
       STORYBOOK_SUMMARY: ${{ github.workspace }}/storybook-summary.md
+    outputs:
+      unit-outcome: ${{ steps.unit-tests.outcome }}
+      storybook-outcome: ${{ steps.story-tests.outcome }}
 
     steps:
       - name: Checkout
@@ -49,7 +52,8 @@ jobs:
         run: pnpm exec eslint .
 
       - name: Unit tests
-        run: pnpm exec vitest run --project unit --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/unit.json
+        id: unit-tests
+        run: pnpm coverage:unit --reporter=default
 
       - name: Get the Playwright version
         id: playwright
@@ -71,7 +75,8 @@ jobs:
         run: pnpm exec playwright install-deps chromium
 
       - name: Story tests
-        run: pnpm exec vitest run --project storybook --coverage --reporter=default --reporter=github-actions --reporter=blob --outputFile.blob=.vitest/blob/storybook.json
+        id: story-tests
+        run: pnpm coverage:storybook --reporter=default --reporter=github-actions
 
       - name: Summarize the story tests
         if: ${{ !cancelled() }}
@@ -89,37 +94,23 @@ jobs:
           header: storybook
           path: ${{ env.STORYBOOK_SUMMARY }}
 
-      - name: Merge the coverage
-        run: pnpm exec vitest run --merge-reports --coverage --reporter=default
-
-      - name: Get the develop coverage
-        id: base-coverage
-        if: github.event_name == 'pull_request'
-        run: |
-          if curl -fsSL https://personal-projects-emilio.github.io/my-lego-sw-collection/coverage/coverage-summary.json -o coverage-base.json; then
-            echo "path=coverage-base.json" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Report the coverage
-        uses: davelosert/vitest-coverage-report-action@v2
-        with:
-          json-summary-compare-path: ${{ steps.base-coverage.outputs.path }}
-          file-coverage-mode: none
-
-      - name: Upload the coverage
-        if: github.event_name == 'push'
+      - name: Upload the coverage of the unit and story tests
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: coverage
-          path: ./coverage
+          name: coverage-part-build
+          path: coverage-parts/*/coverage-final.json
+          if-no-files-found: ignore
+          retention-days: 1
+          overwrite: true
 
       - name: Build
         run: pnpm run build
 
-      - name: Check the app bundle holds no mock or emulator code
+      - name: Check the app bundle holds no mock, emulator or coverage code
         run: |
-          if grep -rlE 'mock-owner-uid|mock-other-user-uid|demo-lego-sw-e2e|127\.0\.0\.1:9' dist --exclude-dir=storybook; then
-            echo "::error::Mock or emulator code reached the app bundle"
+          if grep -rlE 'mock-owner-uid|mock-other-user-uid|demo-lego-sw-e2e|127\.0\.0\.1:9|__coverage__' dist --exclude-dir=storybook; then
+            echo "::error::Mock, emulator or coverage code reached the app bundle"
             exit 1
           fi
 
@@ -139,6 +130,8 @@ jobs:
       CI: true
       E2E_SUMMARY: ${{ github.workspace }}/e2e-summary.md
       REPORT_NAME: ${{ github.event_name == 'pull_request' && format('e2e-report-pr-{0}', github.event.pull_request.number) || format('e2e-report-{0}', github.sha) }}
+    outputs:
+      e2e-outcome: ${{ steps.e2e-tests.outcome }}
 
     steps:
       - name: Checkout
@@ -206,7 +199,20 @@ jobs:
           printf '%s' "$DATABASE_RULES" > e2e/database.rules.json
 
       - name: End-to-end tests
+        id: e2e-tests
+        env:
+          COVERAGE: 'true'
         run: pnpm e2e
+
+      - name: Upload the coverage of the end-to-end tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-part-e2e
+          path: coverage-parts/*/coverage-final.json
+          if-no-files-found: ignore
+          retention-days: 1
+          overwrite: true
 
       - name: Upload the report
         if: ${{ !cancelled() && hashFiles('e2e/playwright-report/index.html') != '' }}
@@ -248,3 +254,146 @@ jobs:
         with:
           header: e2e
           path: ${{ env.E2E_SUMMARY }}
+
+  coverage:
+    name: Coverage
+    needs: [build, e2e]
+    if: ${{ !cancelled() }}
+    # Coverage is only information, so a problem here must not block the deploy
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      COVERAGE_BASE: ${{ github.workspace }}/coverage-base.json
+      COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-summary.md
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: 'pnpm install --frozen-lockfile'
+
+      - name: Download the coverage of every kind of test
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-part-*
+          path: coverage-parts
+          merge-multiple: true
+
+      - name: Get the develop coverage
+        if: github.event_name == 'pull_request'
+        run: curl -fsSL https://personal-projects-emilio.github.io/my-lego-sw-collection/coverage/coverage-summary.json -o "$COVERAGE_BASE" || echo "::notice::No develop coverage to compare with"
+
+      - name: Merge the coverage
+        env:
+          UNIT_OUTCOME: ${{ needs.build.outputs.unit-outcome }}
+          STORYBOOK_OUTCOME: ${{ needs.build.outputs.storybook-outcome }}
+          E2E_OUTCOME: ${{ needs.e2e.outputs.e2e-outcome }}
+        run: pnpm exec tsx scripts/testCoverage/reportCiCoverage.ts
+
+      - name: Summarize the coverage
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$COVERAGE_SUMMARY" ] || echo "## Coverage: the report failed" > "$COVERAGE_SUMMARY"
+          cat "$COVERAGE_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage
+        if: ${{ hashFiles('coverage/coverage-summary.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage
+          retention-days: ${{ github.event_name == 'push' && 90 || 7 }}
+          overwrite: true
+
+      - name: Upload the coverage table
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-table
+          path: ${{ env.COVERAGE_SUMMARY }}
+          retention-days: 7
+          overwrite: true
+
+  # Apart from the Coverage job, so that no code of the PR or its packages runs with a token that can push
+  publish-coverage:
+    name: Publish the coverage
+    needs: coverage
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-table/coverage-summary.md
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # In its own folder, so that nothing in it can replace a file of the checkout, like .git/config
+      - name: Download the coverage table
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-table
+          path: ./coverage-table
+
+      - name: Download the report
+        id: report
+        # There is no report without every kind of test
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage
+
+      # A PR closed during the run has no preview any more, so nothing must be published
+      - name: Check the PR is still open
+        id: pr
+        if: ${{ steps.report.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/${{ github.event.pull_request.number }}" --jq .state)" >> "$GITHUB_OUTPUT"
+
+      # The PR Preview workflow replaces the whole preview on each push and deletes it when the PR closes
+      - name: Publish the report in the PR preview
+        id: publish
+        if: ${{ steps.pr.outputs.state == 'open' }}
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: ./coverage
+          target-folder: pr-preview/pr-${{ github.event.pull_request.number }}/coverage
+          force: false
+
+      - name: Link the report
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.publish.outcome == 'success' && format('https://{0}.github.io/{1}/pr-preview/pr-{2}/coverage/', github.repository_owner, github.event.repository.name, github.event.pull_request.number) || '' }}
+        run: |
+          mkdir -p coverage-table
+          [ -f "$COVERAGE_SUMMARY" ] || echo "## Coverage: the report failed" > "$COVERAGE_SUMMARY"
+          if [ -n "$REPORT_URL" ]; then
+            printf '\n[Open the report](%s)\n' "$REPORT_URL" >> "$COVERAGE_SUMMARY"
+          fi
+
+      - name: Comment the coverage
+        if: ${{ !cancelled() }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: coverage
+          path: ${{ env.COVERAGE_SUMMARY }}

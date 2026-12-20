@@ -27,6 +27,7 @@ dist-ssr
 # Env variables
 .env
 coverage
+coverage-parts
 .vitest
 
 # Playwright
