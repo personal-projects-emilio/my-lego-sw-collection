@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";var t,n;function r(){return(r=e((()=>{({within:t}=__STORYBOOK_MODULE_TEST__),n=({canvas:e,label:n})=>{let r=e.getByRole(`rowheader`,{name:n}).closest(`tr`);if(!r)throw Error(`No variant row named ${n}`);return t(r)}})))()}export{r as n,n as t};
