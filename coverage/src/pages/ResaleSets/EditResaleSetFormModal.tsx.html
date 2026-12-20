@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">10% </span>
+                <span class="strong">80% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/10</span>
+                <span class='fraction'>8/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>2/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">14.28% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/7</span>
+                <span class='fraction'>7/7</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -102,17 +102,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -123,17 +123,17 @@ import { useResaleSetsQuery } from 'api/resaleSets'
 &nbsp;
 import ResaleSetFormModal from './ResaleSetFormModal'
 &nbsp;
-const EditResaleSetFormModal: FC = <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-  const { data: resaleSetsList, isLoading } = <span class="cstat-no" title="statement not covered" >useResaleSetsQuery()</span>
-  const { setId } = <span class="cstat-no" title="statement not covered" >useParams({ from: '/resale-sets/edit/$setId' })</span>
+const EditResaleSetFormModal: FC = () =&gt; {
+  const { data: resaleSetsList, isLoading } = useResaleSetsQuery()
+  const { setId } = useParams({ from: '/resale-sets/edit/$setId' })
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (isLoading) <span class="cstat-no" title="statement not covered" >return null</span></span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (isLoading) <span class="cstat-no" title="statement not covered" >return null</span>
 &nbsp;
-  const resaleSet = <span class="cstat-no" title="statement not covered" >resaleSetsList?.find(<span class="fstat-no" title="function not covered" >({</span> id }) =&gt; <span class="cstat-no" title="statement not covered" >id === setId)</span></span>
+  const resaleSet = resaleSetsList?.find(({ id }) =&gt; id === setId)
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (!resaleSet) <span class="cstat-no" title="statement not covered" >return &lt;Navigate to="/resale-sets" /&gt;</span></span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!resaleSet) <span class="cstat-no" title="statement not covered" >return &lt;Navigate to="/resale-sets" /&gt;</span>
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return &lt;ResaleSetFormModal resaleSet={resaleSet} /&gt;</span>
+  return &lt;ResaleSetFormModal resaleSet={resaleSet} /&gt;
 }
 &nbsp;
 export default EditResaleSetFormModal
@@ -144,7 +144,7 @@ export default EditResaleSetFormModal
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

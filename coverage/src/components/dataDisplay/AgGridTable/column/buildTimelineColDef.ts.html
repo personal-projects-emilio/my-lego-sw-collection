@@ -127,15 +127,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">246x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">497x</span>
+<span class="cline-any cline-yes">1536x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">497x</span>
+<span class="cline-any cline-yes">497x</span>
+<span class="cline-any cline-yes">497x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -145,7 +145,7 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">497x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -157,13 +157,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">29x</span>
+<span class="cline-any cline-yes">1555x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">56x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">1499x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import type { ColDef } from 'ag-grid-community'
@@ -181,13 +181,13 @@ export const buildTimelineColDef = &lt;TData extends TimelineItem&gt;(
   )
   const mapIdsToRanks = new WeakMap&lt;TimelineId[], number[]&gt;()
   const noIds: TimelineId[] = []
-  const getRank = <span class="fstat-no" title="function not covered" >(i</span>ds: TimelineId[] | null | undefined) =&gt; {
+  const <span class="fstat-no" title="function not covered" >getRank = (i</span>ds: TimelineId[] | null | undefined) =&gt; {
     const list = <span class="cstat-no" title="statement not covered" >ids ?? noIds</span>
     const known = <span class="cstat-no" title="statement not covered" >mapIdsToRanks.get(list)</span>
 <span class="cstat-no" title="statement not covered" >    if (known) <span class="cstat-no" title="statement not covered" >return known</span></span>
     const computed = <span class="cstat-no" title="statement not covered" >timeline</span>
       .getLeaves(list)
-      .map(<span class="fstat-no" title="function not covered" >(i</span>d) =&gt; <span class="cstat-no" title="statement not covered" >mapIdsToOrder.get(id) ?? Infinity)</span>
+      .<span class="fstat-no" title="function not covered" >map((i</span>d) =&gt; <span class="cstat-no" title="statement not covered" >mapIdsToOrder.get(id) ?? Infinity)</span>
 <span class="cstat-no" title="statement not covered" >    mapIdsToRanks.set(list, computed)</span>
 <span class="cstat-no" title="statement not covered" >    return computed</span>
   }
@@ -195,10 +195,10 @@ export const buildTimelineColDef = &lt;TData extends TimelineItem&gt;(
     cellRenderer: TimelineCellRenderer,
     colId: 'timeline',
     context: buildFilterContext('timeline'),
-    comparator: <span class="fstat-no" title="function not covered" >(a</span>, b) =&gt; {
+<span class="fstat-no" title="function not covered" >    comparator: (a</span>, b) =&gt; {
       const left = <span class="cstat-no" title="statement not covered" >getRank(a)</span>
       const right = <span class="cstat-no" title="statement not covered" >getRank(b)</span>
-      const index = <span class="cstat-no" title="statement not covered" >left.findIndex(<span class="fstat-no" title="function not covered" >(v</span>alue, i) =&gt; <span class="cstat-no" title="statement not covered" >value !== right[i])</span></span>
+      const index = <span class="cstat-no" title="statement not covered" >left.<span class="fstat-no" title="function not covered" >findIndex((v</span>alue, i) =&gt; <span class="cstat-no" title="statement not covered" >value !== right[i])</span></span>
 <span class="cstat-no" title="statement not covered" >      return index &lt; 0</span>
         ? left.length - right.length
         : (left[index] ?? -Infinity) - (right[index] ?? -Infinity)
@@ -219,7 +219,7 @@ export const buildTimelineColDef = &lt;TData extends TimelineItem&gt;(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

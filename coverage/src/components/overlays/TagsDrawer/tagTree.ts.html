@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">57.14% </span>
+                <span class="strong">92.85% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>8/14</span>
+                <span class='fraction'>13/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">10% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>1/10</span>
+                <span class='fraction'>6/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">40% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>2/5</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">63.63% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>7/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line medium'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -123,29 +123,29 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">246x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">246x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">246x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">246x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">246x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">246x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -171,8 +171,8 @@ export const indent = 24
 &nbsp;
 export const keepInPlace: SortingStrategy = () =&gt; null
 &nbsp;
-export const saveError = <span class="fstat-no" title="function not covered" >(f</span>allback: string) =&gt; <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >(e</span>rror: unknown) =&gt;</span>
-<span class="cstat-no" title="statement not covered" >  error instanceof PartlySavedError ? error.message : fallback</span>
+export const saveError = (fallback: string) =&gt; (error: unknown) =&gt;
+  error instanceof PartlySavedError ? <span class="branch-0 cbranch-no" title="branch not covered" >error.message </span>: fallback
 &nbsp;
 export type Target = 'sets' | 'minifigs'
 &nbsp;
@@ -181,15 +181,15 @@ export const targets = ['sets', 'minifigs'] satisfies Target[]
 type TargetCheck = { appliesTo: Tag['appliesTo']; target: Target }
 &nbsp;
 export const doesApplyToTarget = ({ appliesTo, target }: TargetCheck) =&gt;
-  appliesTo === 'both' || <span class="branch-1 cbranch-no" title="branch not covered" >appliesTo === target</span>
+  appliesTo === 'both' || appliesTo === target
 &nbsp;
-export const toggleAppliesTo = <span class="fstat-no" title="function not covered" >({</span>
+export const toggleAppliesTo = ({
   appliesTo,
   target,
 }: TargetCheck): Tag['appliesTo'] =&gt; {
-  const other: Target = <span class="cstat-no" title="statement not covered" >target === 'sets' ? 'minifigs' : 'sets'</span>
-<span class="cstat-no" title="statement not covered" >  if (!doesApplyToTarget({ appliesTo, target })) <span class="cstat-no" title="statement not covered" >return 'both'</span></span>
-<span class="cstat-no" title="statement not covered" >  return doesApplyToTarget({ appliesTo, target: other }) ? other : appliesTo</span>
+  const other: Target = target === 'sets' ? <span class="branch-0 cbranch-no" title="branch not covered" >'minifigs' </span>: 'sets'
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!doesApplyToTarget({ appliesTo, target })) <span class="cstat-no" title="statement not covered" >return 'both'</span>
+  return doesApplyToTarget({ appliesTo, target: other }) ? other : <span class="branch-1 cbranch-no" title="branch not covered" >appliesTo</span>
 }
 &nbsp;
 export type Editing = { id: TagId } | { parent?: TagId }
@@ -213,7 +213,7 @@ export type RowActions = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

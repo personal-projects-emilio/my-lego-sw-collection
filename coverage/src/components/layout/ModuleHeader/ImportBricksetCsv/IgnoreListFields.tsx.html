@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">11.11% </span>
+                <span class="strong">77.77% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/9</span>
+                <span class='fraction'>7/9</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/10</span>
+                <span class='fraction'>6/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">11.11% </span>
+                <span class="strong">77.77% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/9</span>
+                <span class='fraction'>7/9</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -149,36 +149,36 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">35x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">35x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">105x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">234x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -205,13 +205,13 @@ type IgnoreListFieldsProps = {
   }) =&gt; void
 }
 &nbsp;
-const IgnoreListFields: FC&lt;IgnoreListFieldsProps&gt; = <span class="fstat-no" title="function not covered" >({</span>
+const IgnoreListFields: FC&lt;IgnoreListFieldsProps&gt; = ({
   ignoreList,
   isError,
   rows,
   onChange,
 }) =&gt; {
-<span class="cstat-no" title="statement not covered" >  if (isError &amp;&amp; !ignoreList) {</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (isError &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!ignoreList)</span> {
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;Alert severity="error"&gt;
         Unable to load the ignore list. Check that you are logged in and allowed
@@ -219,22 +219,22 @@ const IgnoreListFields: FC&lt;IgnoreListFieldsProps&gt; = <span class="fstat-no"
       &lt;/Alert&gt;
     )
   }
-<span class="cstat-no" title="statement not covered" >  if (!ignoreList) {</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!ignoreList) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;Typography color="textSecondary"&gt;Loading the ignore list…&lt;/Typography&gt;
     )
   }
-<span class="cstat-no" title="statement not covered" >  return ignoreFields.map(<span class="fstat-no" title="function not covered" >({</span> key, label, column }) =&gt; (</span>
-<span class="cstat-no" title="statement not covered" >    &lt;Autocomplete</span>
+  return ignoreFields.map(({ key, label, column }) =&gt; (
+    &lt;Autocomplete
       key={key}
       multiple
       freeSolo
       options={toUniqueSortedArray({
-        array: (rows ?? []).map(<span class="fstat-no" title="function not covered" >(r</span>ow) =&gt; <span class="cstat-no" title="statement not covered" >row[column])</span>.filter(Boolean),
+        array: (rows ?? []).map((row) =&gt; row[column]).filter(Boolean),
       })}
       value={ignoreList[key]}
-      onChange={<span class="fstat-no" title="function not covered" >(v</span>alues) =&gt;
-<span class="cstat-no" title="statement not covered" >        onChange({ key, values: Array.isArray(values) ? values : [] })</span>
+      onChange={(values) =&gt;
+        onChange({ key, values: Array.isArray(values) ? values : <span class="branch-1 cbranch-no" title="branch not covered" >[] }</span>)
       }
       textFieldProps={{ label, size: 'small' }}
     /&gt;
@@ -249,7 +249,7 @@ export default IgnoreListFields
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

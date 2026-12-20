@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">46.66% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>7/15</span>
+                <span class='fraction'>15/15</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">28.57% </span>
+                <span class="strong">92.85% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>4/14</span>
+                <span class='fraction'>13/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">11.11% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/9</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">50% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>7/14</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -122,39 +122,39 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">913x</span>
+<span class="cline-any cline-yes">913x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">100x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { skipToken, useMutation, useQuery } from '@tanstack/react-query'
 import { useAuth } from 'providers/AuthProvider'
@@ -163,22 +163,22 @@ import type { ResaleSet, ResaleSetsList } from 'types/resale'
 import { endPoints, queryKeys } from './api.constants'
 import { api, queryClient } from './index'
 &nbsp;
-const fillDroppedValues = <span class="fstat-no" title="function not covered" >(r</span>esaleSet: ResaleSet): ResaleSet =&gt; (<span class="cstat-no" title="statement not covered" >{</span>
+const fillDroppedValues = (resaleSet: ResaleSet): ResaleSet =&gt; ({
   ...resaleSet,
   officialPrice: resaleSet.officialPrice ?? null,
   unitSellingPrice: resaleSet.unitSellingPrice ?? null,
   exitDate: resaleSet.exitDate ?? null,
 })
 &nbsp;
-const fetchResaleSets = <span class="fstat-no" title="function not covered" >(i</span>dToken: string) =&gt;
-<span class="cstat-no" title="statement not covered" >  api</span>
+const fetchResaleSets = (idToken: string) =&gt;
+  api
     .get&lt;ResaleSetsList | null&gt;(endPoints.resaleSets, {
       params: { auth: idToken },
     })
-    .then(<span class="fstat-no" title="function not covered" >({</span> data }) =&gt; <span class="cstat-no" title="statement not covered" >(data ?? []).map(fillDroppedValues))</span>
+    .then(({ data }) =&gt; (data ?? <span class="branch-1 cbranch-no" title="branch not covered" >[])</span>.map(fillDroppedValues))
 &nbsp;
-const setResaleSetsQueryData = <span class="fstat-no" title="function not covered" >(d</span>ata: ResaleSetsList) =&gt;
-<span class="cstat-no" title="statement not covered" >  queryClient.setQueryData([queryKeys.resaleSets], data)</span>
+const setResaleSetsQueryData = (data: ResaleSetsList) =&gt;
+  queryClient.setQueryData([queryKeys.resaleSets], data)
 &nbsp;
 export const useResaleSetsQuery = ({
   isEnabled = true,
@@ -187,15 +187,15 @@ export const useResaleSetsQuery = ({
   return useQuery({
     enabled: isEnabled,
     queryKey: [queryKeys.resaleSets],
-    queryFn: isOwner &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >idToken ? <span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >(</span>) =&gt; <span class="cstat-no" title="statement not covered" >f</span>etchResaleSets(idToken) : s</span></span>kipToken,
+    queryFn: isOwner &amp;&amp; idToken ? () =&gt; fetchResaleSets(idToken) : skipToken,
   })
 }
 &nbsp;
-export const useResaleSetsMutation = <span class="fstat-no" title="function not covered" >() =&gt;</span>
-<span class="cstat-no" title="statement not covered" >  useMutation({</span>
-    mutationFn: <span class="fstat-no" title="function not covered" >(d</span>ata: ResaleSetsList) =&gt;
-<span class="cstat-no" title="statement not covered" >      api.put&lt;ResaleSetsList | null&gt;(endPoints.resaleSets, data),</span>
-    onSuccess: <span class="fstat-no" title="function not covered" >(_</span>response, data) =&gt; <span class="cstat-no" title="statement not covered" >setResaleSetsQueryData(data),</span>
+export const useResaleSetsMutation = () =&gt;
+  useMutation({
+    mutationFn: (data: ResaleSetsList) =&gt;
+      api.put&lt;ResaleSetsList | null&gt;(endPoints.resaleSets, data),
+    onSuccess: (_response, data) =&gt; setResaleSetsQueryData(data),
   })
 &nbsp;</pre></td></tr></table></pre>
 
@@ -204,7 +204,7 @@ export const useResaleSetsMutation = <span class="fstat-no" title="function not 
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

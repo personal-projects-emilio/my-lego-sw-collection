@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">7.69% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/13</span>
+                <span class='fraction'>13/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">9.09% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -154,27 +154,27 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">59x</span>
+<span class="cline-any cline-yes">59x</span>
+<span class="cline-any cline-yes">59x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">59x</span>
+<span class="cline-any cline-yes">83x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">59x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">59x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">55x</span>
+<span class="cline-any cline-yes">31x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -214,27 +214,27 @@ import { useAuth } from 'providers/AuthProvider'
 import { looseMinifigsFilterConfig } from './looseMinifigsFilterConfig'
 import useLooseMinifigsColDefs from './useLooseMinifigsColDefs'
 &nbsp;
-const LooseMinifigs: FC = <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-  const { isOwner } = <span class="cstat-no" title="statement not covered" >useAuth()</span>
-  const { minifigsList, isLoading } = <span class="cstat-no" title="statement not covered" >useCollection()</span>
-  const columnDefs = <span class="cstat-no" title="statement not covered" >useLooseMinifigsColDefs()</span>
+const LooseMinifigs: FC = () =&gt; {
+  const { isOwner } = useAuth()
+  const { minifigsList, isLoading } = useCollection()
+  const columnDefs = useLooseMinifigsColDefs()
 &nbsp;
-  const looseMinifigs = <span class="cstat-no" title="statement not covered" >useMemo(</span>
-<span class="fstat-no" title="function not covered" >    () =&gt; <span class="cstat-no" title="statement not covered" >m</span>inifigsList?.filter(<span class="fstat-no" title="function not covered" >({</span> owned }) =&gt; <span class="cstat-no" title="statement not covered" >owned.loose.quantity &gt; 0),</span></span>
+  const looseMinifigs = useMemo(
+    () =&gt; minifigsList?.filter(({ owned }) =&gt; owned.loose.quantity &gt; 0),
     [minifigsList]
   )
 &nbsp;
-  const itemsFilter = <span class="cstat-no" title="statement not covered" >useItemsFilter({</span>
+  const itemsFilter = useItemsFilter({
     config: looseMinifigsFilterConfig,
     items: looseMinifigs,
   })
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (!isOwner) <span class="cstat-no" title="statement not covered" >return &lt;Navigate to="/minifigs" /&gt;</span></span>
+  if (!isOwner) return &lt;Navigate to="/minifigs" /&gt;
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (isLoading)</span>
-<span class="cstat-no" title="statement not covered" >    return &lt;Skeleton variant="rectangular" height="calc(100vh - 48px)" /&gt;</span>
+  if (isLoading)
+    return &lt;Skeleton variant="rectangular" height="calc(100vh - 48px)" /&gt;
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;&gt;
       &lt;ModuleHeader addLabel="Add loose minifig" addTo="/loose-minifigs/add"&gt;
         &lt;ItemsFilterBar {...itemsFilter.barProps} /&gt;
@@ -261,7 +261,7 @@ export default LooseMinifigs
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

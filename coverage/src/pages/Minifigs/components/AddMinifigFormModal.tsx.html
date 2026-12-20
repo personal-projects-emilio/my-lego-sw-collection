@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">10% </span>
+                <span class="strong">80% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/10</span>
+                <span class='fraction'>8/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>4/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">11.11% </span>
+                <span class="strong">88.88% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/9</span>
+                <span class='fraction'>8/9</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -115,21 +115,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">246x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -148,24 +148,24 @@ import pick from 'lodash/pick'
 &nbsp;
 import MinifigFormModal from './MinifigFormModal'
 &nbsp;
-const AddMinifigFormModal: FC = <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-  const { data: minifigsList, isLoading } = <span class="cstat-no" title="statement not covered" >useMinifigsQuery()</span>
-  const { duplicate } = <span class="cstat-no" title="statement not covered" >useSearch({ from: '/minifigs/add' })</span>
+const AddMinifigFormModal: FC = () =&gt; {
+  const { data: minifigsList, isLoading } = useMinifigsQuery()
+  const { duplicate } = useSearch({ from: '/minifigs/add' })
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (isLoading) <span class="cstat-no" title="statement not covered" >return null</span></span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (isLoading) <span class="cstat-no" title="statement not covered" >return null</span>
 &nbsp;
-  const minifigToDuplicate = <span class="cstat-no" title="statement not covered" >minifigsList?.find(</span>
-<span class="fstat-no" title="function not covered" >    (m</span>inifig) =&gt; <span class="cstat-no" title="statement not covered" >minifig.id === duplicate</span>
+  const minifigToDuplicate = minifigsList?.find(
+    (minifig) =&gt; minifig.id === duplicate
   )
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  if (duplicate !== undefined &amp;&amp; !minifigToDuplicate) {</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (duplicate !== undefined &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!minifigToDuplicate)</span> {
 <span class="cstat-no" title="statement not covered" >    return &lt;Navigate to="." search={undefined} replace /&gt;</span>
   }
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;MinifigFormModal
       isEdit={false}
-      {...(minifigToDuplicate &amp;&amp; {
+      {...(minifigToDuplicate &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{</span>
         minifigData: pick(minifigToDuplicate, ['characterName', 'tags']),
       })}
     /&gt;
@@ -180,7 +180,7 @@ export default AddMinifigFormModal
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

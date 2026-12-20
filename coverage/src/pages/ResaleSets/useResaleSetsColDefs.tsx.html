@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">28.57% </span>
+                <span class="strong">78.57% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>4/14</span>
+                <span class='fraction'>11/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">56.25% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/16</span>
+                <span class='fraction'>9/16</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">62.5% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>5/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">28.57% </span>
+                <span class="strong">78.57% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>4/14</span>
+                <span class='fraction'>11/14</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -256,37 +256,34 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">308x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">76x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">69x</span>
+<span class="cline-any cline-yes">69x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">69x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">41x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -329,7 +326,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">54x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -412,15 +412,15 @@ export type ResaleSetRow = ResaleSet &amp; ReturnType&lt;typeof getResaleValues&
 &nbsp;
 const euroColDef = {
   cellDataType: 'number',
-  valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt;
-<span class="cstat-no" title="statement not covered" >    value === null || value === undefined ? '' : formatFrEuroCurrency(value),</span>
+  valueFormatter: ({ value }) =&gt;
+    value === null || value === undefined ? '' : formatFrEuroCurrency(value),
   width: 140,
 } as const satisfies ColDef&lt;ResaleSetRow&gt;
 &nbsp;
 const percentColDef = {
   ...euroColDef,
-  valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt;
-<span class="cstat-no" title="statement not covered" >    value === null || value === undefined</span>
+  valueFormatter: ({ value }) =&gt;
+    value === null || value === undefined
       ? ''
       : formatPercentage(Math.round(value * 100) / 100),
   width: 120,
@@ -431,13 +431,13 @@ const quantityColDef = {
   width: 110,
 } as const satisfies ColDef&lt;ResaleSetRow&gt;
 &nbsp;
-const useResaleSetsColDefs = <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-  const { classes: agGridClasses } = <span class="cstat-no" title="statement not covered" >useAgGridStyles()</span>
-  const { deleteResaleSet, isPending } = <span class="cstat-no" title="statement not covered" >useResaleSetsMutations()</span>
+const useResaleSetsColDefs = () =&gt; {
+  const { classes: agGridClasses } = useAgGridStyles()
+  const { deleteResaleSet, isPending } = useResaleSetsMutations()
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return useMemo(</span>
-<span class="fstat-no" title="function not covered" >    () =&gt;</span>
-<span class="cstat-no" title="statement not covered" >      [</span>
+  return useMemo(
+    () =&gt;
+      [
         {
           cellClass: [agGridClasses.flexAlignCenter, agGridClasses.gap1],
           cellDataType: false,
@@ -483,7 +483,7 @@ const useResaleSetsColDefs = <span class="fstat-no" title="function not covered"
           colId: 'retired',
           context: buildFilterContext('retired'),
           headerName: 'Retired',
-          valueGetter: <span class="fstat-no" title="function not covered" >({</span> data }) =&gt; (<span class="cstat-no" title="statement not covered" >data ? isSetRetired(data) : null),</span>
+          valueGetter: ({ data }) =&gt; (data ? isSetRetired(data) : <span class="branch-1 cbranch-no" title="branch not covered" >null),</span>
           width: 110,
         },
         {
@@ -508,13 +508,13 @@ const useResaleSetsColDefs = <span class="fstat-no" title="function not covered"
         {
           field: 'setCondition',
           headerName: 'Set',
-          valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >capitalize(value ?? ''),</span>
+<span class="fstat-no" title="function not covered" >          valueFormatter: ({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >capitalize(value ?? ''),</span>
           width: 110,
         },
         {
           field: 'boxCondition',
           headerName: 'Box',
-          valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >capitalize(value ?? ''),</span>
+<span class="fstat-no" title="function not covered" >          valueFormatter: ({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >capitalize(value ?? ''),</span>
           width: 110,
         },
         {
@@ -527,7 +527,7 @@ const useResaleSetsColDefs = <span class="fstat-no" title="function not covered"
           cellDataType: 'dateString',
           field: 'exitDate',
           headerName: 'Exit date',
-          valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >formatFrDate(value ?? null),</span>
+<span class="fstat-no" title="function not covered" >          valueFormatter: ({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >formatFrDate(value ?? null),</span>
           width: 120,
         },
       ] as const satisfies Array&lt;ColDef&lt;ResaleSetRow&gt;&gt;,
@@ -543,7 +543,7 @@ export default useResaleSetsColDefs
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

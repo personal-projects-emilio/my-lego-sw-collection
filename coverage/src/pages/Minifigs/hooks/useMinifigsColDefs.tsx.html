@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">9.09% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>3/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">9.09% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -72,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -220,17 +220,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">246x</span>
+<span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-yes">213x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">213x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">189x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -266,7 +264,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">572x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -274,13 +274,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">469x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -340,15 +340,15 @@ import { formatFrNumber } from 'utils/format'
 import { OwnedCellRenderer } from '../components'
 import useMinifigsMutations from './useMinifigsMutations'
 &nbsp;
-const useMinifigsColDefs = <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-  const { classes: agGridClasses } = <span class="cstat-no" title="statement not covered" >useAgGridStyles()</span>
-  const { deleteMinifig, isPending } = <span class="cstat-no" title="statement not covered" >useMinifigsMutations()</span>
-  const tagsVocabulary = <span class="cstat-no" title="statement not covered" >useTagsVocabulary()</span>
-  const timeline = <span class="cstat-no" title="statement not covered" >useTimeline()</span>
+const useMinifigsColDefs = () =&gt; {
+  const { classes: agGridClasses } = useAgGridStyles()
+  const { deleteMinifig, isPending } = useMinifigsMutations()
+  const tagsVocabulary = useTagsVocabulary()
+  const timeline = useTimeline()
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return useMemo(</span>
-<span class="fstat-no" title="function not covered" >    () =&gt;</span>
-<span class="cstat-no" title="statement not covered" >      [</span>
+  return useMemo(
+    () =&gt;
+      [
         {
           cellClass: [agGridClasses.flexAlignCenter, agGridClasses.gap1],
           cellRenderer: ItemIdCellRenderer,
@@ -386,7 +386,7 @@ const useMinifigsColDefs = <span class="fstat-no" title="function not covered" >
           context: {
             ...buildTotalContext&lt;CollectionMinifig&gt;({
               aggregation: 'sum',
-              getValue: <span class="fstat-no" title="function not covered" >({</span> owned }) =&gt; <span class="cstat-no" title="statement not covered" >owned.total,</span>
+              getValue: ({ owned }) =&gt; owned.total,
               formatValue: formatFrNumber,
             }),
             ...buildFilterContext('owned'),
@@ -394,13 +394,13 @@ const useMinifigsColDefs = <span class="fstat-no" title="function not covered" >
           field: 'owned',
           headerName: 'Owned',
           resizable: false,
-          valueFormatter: <span class="fstat-no" title="function not covered" >({</span> value }) =&gt; <span class="cstat-no" title="statement not covered" >value.total,</span>
+          valueFormatter: ({ value }) =&gt; value.total,
           width: 100,
-          getQuickFilterText: <span class="fstat-no" title="function not covered" >({</span>
+          getQuickFilterText: ({
             data: { owned },
           }: GetQuickFilterTextParams&lt;CollectionMinifig&gt;) =&gt;
-<span class="cstat-no" title="statement not covered" >            (owned.inSet ?? []).reduce(</span>
-<span class="fstat-no" title="function not covered" >              (q</span>uickFilterText, { setId }) =&gt; <span class="cstat-no" title="statement not covered" >`${quickFilterText}, ${setId}`,</span>
+            (owned.inSet ?? <span class="branch-1 cbranch-no" title="branch not covered" >[])</span>.reduce(
+              (quickFilterText, { setId }) =&gt; `${quickFilterText}, ${setId}`,
               owned.loose?.quantity &gt; 0 ? 'loose' : ''
             ),
         },
@@ -441,7 +441,7 @@ export default useMinifigsColDefs
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

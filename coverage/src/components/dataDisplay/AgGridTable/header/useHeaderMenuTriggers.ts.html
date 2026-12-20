@@ -34,9 +34,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">52.38% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>11/21</span>
+                <span class='fraction'>10/20</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">61.11% </span>
+                <span class="strong">58.82% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>11/18</span>
+                <span class='fraction'>10/17</span>
             </div>
         
             
@@ -111,38 +111,38 @@
 <a name='L35'></a><a href='#L35'>35</a>
 <a name='L36'></a><a href='#L36'>36</a>
 <a name='L37'></a><a href='#L37'>37</a>
-<a name='L38'></a><a href='#L38'>38</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">22x</span>
+<a name='L38'></a><a href='#L38'>38</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">100x</span>
-<span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5546x</span>
+<span class="cline-any cline-yes">2110x</span>
+<span class="cline-any cline-yes">2110x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-yes">2110x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-yes">24x</span>
-<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">2110x</span>
+<span class="cline-any cline-yes">2110x</span>
+<span class="cline-any cline-yes">2110x</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-yes">131x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -162,13 +162,13 @@ const useHeaderMenuTriggers = ({
   open: (anchor: MenuAnchor) =&gt; void
 }) =&gt; {
   useEffect(() =&gt; {
-    const openFromButton = <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >b</span>uttonRef.current &amp;&amp; open(buttonRef.current)</span>
-    const onContextMenu = <span class="fstat-no" title="function not covered" >(e</span>vent: MouseEvent) =&gt; {
+    const <span class="fstat-no" title="function not covered" >openFromButton = ()</span> =&gt; <span class="cstat-no" title="statement not covered" >buttonRef.current &amp;&amp; open(buttonRef.current)</span>
+    const <span class="fstat-no" title="function not covered" >onContextMenu = (e</span>vent: MouseEvent) =&gt; {
 <span class="cstat-no" title="statement not covered" >      event.preventDefault()</span>
 <span class="cstat-no" title="statement not covered" >      if (event.clientX === 0 &amp;&amp; event.clientY === 0) <span class="cstat-no" title="statement not covered" >return openFromButton()</span></span>
 <span class="cstat-no" title="statement not covered" >      open({ top: event.clientY, left: event.clientX })</span>
     }
-    const onKeyDown = <span class="fstat-no" title="function not covered" >(e</span>vent: KeyboardEvent) =&gt; {
+    const <span class="fstat-no" title="function not covered" >onKeyDown = (e</span>vent: KeyboardEvent) =&gt; {
 <span class="cstat-no" title="statement not covered" >      if (event.target !== eGridHeader) <span class="cstat-no" title="statement not covered" >return</span></span>
 <span class="cstat-no" title="statement not covered" >      if (event.altKey &amp;&amp; event.key === 'ArrowDown') {</span>
 <span class="cstat-no" title="statement not covered" >        event.preventDefault()</span>
@@ -192,7 +192,7 @@ export default useHeaderMenuTriggers
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-19T20:50:57.769Z
+                at 2026-12-20T13:31:52.524Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
