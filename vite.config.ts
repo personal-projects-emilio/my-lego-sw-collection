@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
-import react from '@vitejs/plugin-react-swc'
+import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -13,7 +13,9 @@ export default defineConfig(({ command, mode }) => {
     command === 'build' && mode === 'e2e' && process.env.COVERAGE === 'true'
 
   return {
-    plugins: [react(), ...(isE2eCoverage ? [countCoverage()] : [])],
+    plugins: [react(), isE2eCoverage && countCoverage()],
+    // Tests compile JSX like the build, so every kind of test counts the same code
+    ...(process.env.VITEST && { oxc: { jsx: { development: false } } }),
     resolve: { tsconfigPaths: true },
     base: env.VITE_BASE_URL,
     test: {

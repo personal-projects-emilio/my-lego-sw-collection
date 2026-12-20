@@ -41,54 +41,29 @@ export const addMissingFiles = ({
   return mergeMaps([map, missing])
 }
 
-/** The share of code the merge may count twice, for tiny position differences. */
-const toleratedDuplicates = 0.01
-
 const getFileTotals = ({ file, map }: { file: string; map: CoverageMap }) => {
   const summary = map.fileCoverageFor(file).toSummary()
-  return metrics.map((metric) => summary[metric].total)
+  return metrics.map((metric) => summary[metric].total).join('/')
 }
 
-/** The files the merge counts partly twice, when that is too much to ignore. */
-const findDuplicatedFiles = (maps: CoverageMap[]) => {
-  const merged = mergeMaps(maps)
-  const files = merged.files().map((file) => {
-    const partTotals = maps
-      .filter((map) => map.files().includes(file))
-      .map((map) => getFileTotals({ file, map }))
-    const totals = getFileTotals({ file, map: merged })
-    const duplicates = totals.map(
-      (total, index) =>
-        total - Math.max(...partTotals.map((part) => part[index]))
-    )
-    return { duplicates, file, totals }
-  })
-  const isTolerated = metrics.every((_, index) => {
-    const duplicates = files.reduce(
-      (sum, file) => sum + file.duplicates[index],
-      0
-    )
-    const total = files.reduce((sum, file) => sum + file.totals[index], 0)
-    return duplicates <= total * toleratedDuplicates
-  })
-  return isTolerated
-    ? []
-    : files
-        .filter(({ duplicates }) => duplicates.some((count) => count > 0))
-        .map(({ file }) => file)
-}
-
-/** The files the parts don't count the same way, which makes the total wrong. */
+/**
+ * The files the parts don't count the same way. The merge counts their code
+ * partly twice, which makes the total wrong.
+ */
 export const findMismatchedFiles = (
   parts: Partial<Record<TestKind, CoverageMap>>
 ) => {
   const maps = Object.values(parts)
-  const files = [...new Set(maps.flatMap((map) => map.files()))]
-  const differentFiles = files.filter((file) => {
-    const totals = maps
-      .filter((map) => map.files().includes(file))
-      .map((map) => getFileTotals({ file, map }).join('/'))
-    return new Set(totals).size > 1
-  })
-  return [...new Set([...differentFiles, ...findDuplicatedFiles(maps)])].sort()
+  const merged = mergeMaps(maps)
+  return merged
+    .files()
+    .filter((file) => {
+      const mergedTotals = getFileTotals({ file, map: merged })
+      return maps.some(
+        (map) =>
+          map.files().includes(file) &&
+          getFileTotals({ file, map }) !== mergedTotals
+      )
+    })
+    .sort()
 }

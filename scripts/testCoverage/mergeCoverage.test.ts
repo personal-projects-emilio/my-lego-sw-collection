@@ -90,18 +90,12 @@ test.for([
   ).toEqual(expected)
 })
 
-test.for([
-  { name: 'reports', shiftedLines: 2, expected: ['a.ts'] },
-  { name: 'tolerates', shiftedLines: 1, expected: [] },
-])(
-  '$name $shiftedLines of 100 statements at another position',
-  ({ shiftedLines, expected }) => {
-    const files = { 'a.ts': Array.from({ length: 100 }, () => 1) }
-    expect(
-      findMismatchedFiles({
-        unit: buildMap({ files }),
-        e2e: buildMap({ files, shiftedLines }),
-      })
-    ).toEqual(expected)
-  }
-)
+test('finds files with the same count at other positions', () => {
+  const files = { 'a.ts': [1, 1, 1] }
+  expect(
+    findMismatchedFiles({
+      unit: buildMap({ files }),
+      e2e: buildMap({ files, shiftedLines: 1 }),
+    })
+  ).toEqual(['a.ts'])
+})

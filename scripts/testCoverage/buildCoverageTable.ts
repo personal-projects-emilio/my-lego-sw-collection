@@ -95,7 +95,7 @@ export const buildCoverageTable = ({
       : []),
     ...(mismatchedFiles.length
       ? [
-          `⚠️ The total may be wrong: the kinds of tests don't count some files the same way (${mismatchedFiles.length}, for example \`${mismatchedFiles[0]}\`). Check that \`scripts/testCoverage/countCoverage.ts\` still compiles like the React plugin.`,
+          `⚠️ The total may be wrong: the kinds of tests don't count some files the same way (${mismatchedFiles.length}, for example \`${mismatchedFiles[0]}\`). Check that Vitest and the e2e build still compile the code the same way in \`vite.config.ts\`.`,
           '',
         ]
       : []),
