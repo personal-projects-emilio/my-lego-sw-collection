@@ -339,17 +339,19 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-summary.md
+      COVERAGE_SUMMARY: ${{ github.workspace }}/coverage-table/coverage-summary.md
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # In its own folder, so that nothing in it can replace a file of the checkout, like .git/config
       - name: Download the coverage table
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: coverage-table
+          path: ./coverage-table
 
       - name: Download the report
         id: report
@@ -383,6 +385,7 @@ jobs:
         env:
           REPORT_URL: ${{ steps.publish.outcome == 'success' && format('https://{0}.github.io/{1}/pr-preview/pr-{2}/coverage/', github.repository_owner, github.event.repository.name, github.event.pull_request.number) || '' }}
         run: |
+          mkdir -p coverage-table
           [ -f "$COVERAGE_SUMMARY" ] || echo "## Coverage: the report failed" > "$COVERAGE_SUMMARY"
           if [ -n "$REPORT_URL" ]; then
             printf '\n[Open the report](%s)\n' "$REPORT_URL" >> "$COVERAGE_SUMMARY"
