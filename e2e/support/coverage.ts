@@ -19,12 +19,21 @@ const writeRawCoverage = (coverage: string) => {
   writeFileSync(resolve(rawDirectory, `${randomUUID()}.json`), coverage)
 }
 
-/** Saves the counters before each page load, which would reset them. */
-export const startCoverage = async (context: BrowserContext) => {
+/**
+ * Saves the counters before each page load, which would reset them. Playwright
+ * never receives what a page sends on `pagehide`, so it has to be `beforeunload`.
+ */
+export const startCoverage = async ({
+  context,
+  onSave = writeRawCoverage,
+}: {
+  context: BrowserContext
+  onSave?: (coverage: string) => void
+}) => {
   if (!isCoverageOn) return
-  await context.exposeFunction('saveCoverage', writeRawCoverage)
+  await context.exposeFunction('saveCoverage', onSave)
   await context.addInitScript(() => {
-    window.addEventListener('pagehide', () => {
+    window.addEventListener('beforeunload', () => {
       if (window.__coverage__)
         void window.saveCoverage?.(JSON.stringify(window.__coverage__))
     })

@@ -44,7 +44,7 @@ const openRolePage = async ({
     /^https:\/\/([\w-]+\.)*(brickset|bricklink)\.com\//,
     (route) => route.abort('blockedbyclient')
   )
-  await startCoverage(context)
+  await startCoverage({ context })
   return context.newPage()
 }
 
